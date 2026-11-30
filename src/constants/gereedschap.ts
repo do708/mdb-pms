@@ -25,6 +25,34 @@ export function isToolCategory(value: string): value is ToolCategory {
     return (TOOL_CATEGORIES as readonly string[]).includes(value);
 }
 
+export function formatToolCode(category: ToolCategory, seq: number): string {
+    return `MDB-${category}-${String(seq).padStart(5, "0")}`;
+}
+
+/** Haal `MDB-G-00001` uit een code of QR-URL. */
+export function parseToolAssetCode(raw: string): string | null {
+    let text = raw.trim();
+    try {
+        text = decodeURIComponent(text);
+    } catch {
+        /* ongewijzigd */
+    }
+    text = text.trim().toUpperCase();
+    const match = text.match(/MDB-([A-Z])-(\d{1,8})/);
+    if (!match) {
+        return null;
+    }
+    const category = match[1];
+    if (!isToolCategory(category)) {
+        return null;
+    }
+    const seq = Number.parseInt(match[2], 10);
+    if (!Number.isFinite(seq) || seq < 1) {
+        return null;
+    }
+    return formatToolCode(category, seq);
+}
+
 /** Opgeslagen / afgeleide statussen. */
 export const TOOL_STATUSES = [
     "nog_te_keuren",

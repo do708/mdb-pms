@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
 import StatusBadge from "@/components/gereedschap/StatusBadge";
+import { parseToolAssetCode } from "@/constants/gereedschap";
 
 type PublicAsset = {
     code: string;
@@ -31,7 +32,11 @@ function formatNl(iso: string | null): string {
 
 export default function PublicAssetPage() {
     const params = useParams();
-    const code = String(params.code ?? "").toUpperCase();
+    const rawParam = params.code;
+    const raw = Array.isArray(rawParam)
+        ? rawParam.join("/")
+        : String(rawParam ?? "");
+    const code = parseToolAssetCode(raw) || raw.toUpperCase();
 
     const [asset, setAsset] = useState<PublicAsset | null>(null);
     const [error, setError] = useState("");

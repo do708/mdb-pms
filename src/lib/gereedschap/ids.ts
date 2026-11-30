@@ -1,12 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import {
+    formatToolCode,
     isToolCategory,
     type ToolCategory,
 } from "@/constants/gereedschap";
 
-export function formatToolCode(category: ToolCategory, seq: number): string {
-    return `MDB-${category}-${String(seq).padStart(5, "0")}`;
-}
+export { formatToolCode, parseToolAssetCode } from "@/constants/gereedschap";
 
 /**
  * Wijs het volgende sequentiële nummer toe binnen een transactie.

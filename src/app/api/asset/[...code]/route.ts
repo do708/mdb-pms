@@ -1,18 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
+import { parseToolAssetCode } from "@/constants/gereedschap";
 import { serializeAsset } from "@/lib/gereedschap/serialize";
 import { computeToolStatus } from "@/lib/gereedschap/status";
 
-type Ctx = { params: Promise<{ code: string }> };
+type Ctx = { params: Promise<{ code: string | string[] }> };
 
 /** Publieke read-only status voor QR-portal. */
 export async function GET(_request: NextRequest, context: Ctx) {
     try {
-        const { code: raw } = await context.params;
-        const code = decodeURIComponent(raw).trim().toUpperCase();
+        const { code: rawParam } = await context.params;
+        const raw = Array.isArray(rawParam) ? rawParam.join("/") : rawParam;
+        const code = parseToolAssetCode(raw);
 
-        if (!/^MDB-[GLTEM]-\d{5}$/.test(code)) {
+        if (!code) {
             return NextResponse.json(
                 { error: "Ongeldige assetcode" },
                 { status: 400 }
