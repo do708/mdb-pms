@@ -1171,23 +1171,6 @@ function opleverSections(
           .map((t)=>row(t.naam, textAnswer(`Aantal: ${spareMap[t.key]}`)))
           .join("");
 
-      const geplandLabel =
-          data.evalue8GeplandUitgevoerd === "ja"
-              ? "Ja"
-              : data.evalue8GeplandUitgevoerd === "nee"
-                ? "Nee"
-                : data.evalue8GeplandUitgevoerd === "gedeeltelijk"
-                  ? "Gedeeltelijk"
-                  : "";
-      const getestLabel =
-          data.evalue8GetestOpgeleverd === "ja"
-              ? "Ja"
-              : data.evalue8GetestOpgeleverd === "nee"
-                ? "Nee"
-                : data.evalue8GetestOpgeleverd === "nvt"
-                  ? "n.v.t."
-                  : "";
-
       const spareBlok = spare === null && !data.evalue8SpareOpmerkingen ? "" : `
           <tr><td colspan="2" style="padding-top:6px;font-weight:700;color:#0f172a">Reserveapparatuur</td></tr>
           ${spare !== null ? row("Reserveapparatuur geïnstalleerd?", pill(spare)) : ""}
@@ -1196,26 +1179,7 @@ function opleverSections(
           ${data.evalue8SpareOpmerkingen ? row("Opmerkingen", textAnswer(data.evalue8SpareOpmerkingen)) : ""}
       `;
 
-      const afrondingBlok = [
-          geplandLabel
-              ? row("Alle geplande werkzaamheden uitgevoerd?", textAnswer(geplandLabel))
-              : "",
-          getestLabel
-              ? row("Getest en werkend opgeleverd?", textAnswer(getestLabel))
-              : "",
-          data.evalue8VervolgNodig !== null
-              ? row("Vervolgwerkzaamheden noodzakelijk?", pill(data.evalue8VervolgNodig))
-              : "",
-          data.evalue8Bijzonderheden !== null
-              ? row("Bijzonderheden of afwijkingen?", pill(data.evalue8Bijzonderheden))
-              : "",
-      ].filter(Boolean).join("");
-
-      const afrondingHtml = afrondingBlok
-          ? `<tr><td colspan="2" style="padding-top:6px;font-weight:700;color:#0f172a">Oplevering en afronding</td></tr>${afrondingBlok}`
-          : "";
-
-      if(!gekozenRegels && !spareBlok && !afrondingHtml){ return ""; }
+      if(!gekozenRegels && !spareBlok){ return ""; }
 
       return `
         <div class="section">
@@ -1223,7 +1187,6 @@ function opleverSections(
           <table class="qa">
             ${gekozenRegels}
             ${spareBlok}
-            ${afrondingHtml}
           </table>
         </div>`;
   })()}
