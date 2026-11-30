@@ -80,9 +80,6 @@ export default function PublicAssetPage() {
                     <h1 className="text-2xl font-bold text-slate-900">
                         Gereedschapstatus
                     </h1>
-                    <p className="text-sm text-slate-500">
-                        Alleen-lezen keuringsportaal via QR
-                    </p>
                 </header>
 
                 {loading ? (
