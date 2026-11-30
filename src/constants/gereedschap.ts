@@ -1,5 +1,5 @@
 /** Categorieën voor MDB-assetcodes (MDB-{cat}-#####). */
-export const TOOL_CATEGORIES = ["G", "L", "T", "E", "M"] as const;
+export const TOOL_CATEGORIES = ["G", "L", "T", "E", "M", "B"] as const;
 
 export type ToolCategory = (typeof TOOL_CATEGORIES)[number];
 
@@ -9,6 +9,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
     T: "Transport / aanhanger",
     E: "Elektrisch gereedschap (NEN 3140)",
     M: "Meetapparatuur",
+    B: "Brandblusser",
 };
 
 export const TOOL_CATEGORY_NORM: Record<ToolCategory, string> = {
@@ -17,6 +18,7 @@ export const TOOL_CATEGORY_NORM: Record<ToolCategory, string> = {
     T: "Visuele veiligheidskeuring",
     E: "NEN 3140",
     M: "Kalibratie / functionele check",
+    B: "NEN 2559",
 };
 
 export function isToolCategory(value: string): value is ToolCategory {
@@ -95,6 +97,13 @@ export const TOOL_CHECKLISTS: Record<ToolCategory, ChecklistItemDef[]> = {
         { id: "probes", label: "Probes / meetsnoeren intact" },
         { id: "functie", label: "Functionele test geslaagd" },
     ],
+    B: [
+        { id: "manometer", label: "Manometer in het groene gebied" },
+        { id: "verzegeling", label: "Verzegeling / borgpen aanwezig" },
+        { id: "slang", label: "Slang / sproeier onbeschadigd" },
+        { id: "bevestiging", label: "Bevestiging / ophanging veilig" },
+        { id: "houdbaarheid", label: "Houdbaarheid / keuringssticker geldig (NEN 2559)" },
+    ],
 };
 
 /** Dagen vóór geldigheid → status "binnenkort". */
@@ -107,4 +116,5 @@ export const TOOL_VALIDITY_MONTHS: Record<ToolCategory, number> = {
     T: 12,
     E: 12,
     M: 12,
+    B: 12,
 };

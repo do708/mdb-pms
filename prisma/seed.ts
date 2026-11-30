@@ -94,7 +94,7 @@ async function main() {
         console.log(`✓ Seed user ${u.email}`);
     }
 
-    for (const category of ["G", "L", "T", "E", "M"]) {
+    for (const category of ["G", "L", "T", "E", "M", "B"]) {
         await prisma.toolIdSequence.upsert({
             where: { category },
             update: {},

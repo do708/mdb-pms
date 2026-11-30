@@ -582,7 +582,7 @@ model TravelRouteCache {
   updatedAt      DateTime @updatedAt
 }
 
-/// Digitaal gereedschap / veiligheidsmiddel (MDB-G/L/T/E/M)
+/// Digitaal gereedschap / veiligheidsmiddel (MDB-G/L/T/E/M/B)
 model ToolAsset {
   id               String           @id @default(cuid())
   /// Publieke code, bijv. MDB-G-00001
