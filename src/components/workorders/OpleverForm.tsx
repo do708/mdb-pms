@@ -82,6 +82,10 @@ import {
     type OpleverModule,
     type OpleverWerkzaamheid,
 } from "@/lib/workorders/opleverModules";
+import {
+    EVALUE8_SECTIES,
+    EVALUE8_SPARE_TYPES,
+} from "@/lib/workorders/evalue8Formulier";
 
 
 
@@ -387,63 +391,22 @@ function Keuze({
 
 
 // Eén regel in de audio-lijst: label links, aantal-veld rechts.
-// ---------- eValue8 ----------
 
-// De vaste eValue8-installatieregels, gegroepeerd per sectie. Elke regel heeft
-// een sleutel (voor opslag), een naam en een vaste toelichting ter info.
-const EVALUE8_SECTIES:{
-    titel:string;
-    regels:{ key:string; naam:string; toelichting:string }[];
-}[] = [
-    {
-        titel:"Werkplek (WKS)",
-        regels:[
-            { key:"wks_easy", naam:"Installatie WKS Easy", toelichting:"Aansluiting 220v / netwerk max. 1 meter" },
-            { key:"wks_full", naam:"Installatie WKS Full", toelichting:"Aansluiting 220v / netwerk max. 3 meter" },
-            { key:"wks_vervolg_kort", naam:"Vervolginstallatie (Kort)", toelichting:"Tijdsduur < 15 minuten" },
-            { key:"wks_vervolg_lang", naam:"Vervolginstallatie (Lang)", toelichting:"Tijdsduur > 15 minuten" }
-        ]
-    },
-    {
-        titel:"Kiosk",
-        regels:[
-            { key:"kiosk_easy", naam:"Installatie Kiosk Easy", toelichting:"Bekabeling max. 1 meter" },
-            { key:"kiosk_full", naam:"Installatie Kiosk Full", toelichting:"Bekabeling max. 3 meter" },
-            { key:"kiosk_extended", naam:"Installatie Kiosk Extended", toelichting:"Bekabeling max. 10 meter" },
-            { key:"kiosk_demontage", naam:"Demontage Kiosk", toelichting:"Verwijderen van bestaande kiosk" }
-        ]
-    },
-    {
-        titel:"Digital Signage (DS)",
-        regels:[
-            { key:"ds_extra_scherm", naam:"Extra scherm op locatie", toelichting:"Alleen i.c.m. volledige installatie" },
-            { key:"ds_player", naam:"Installatie DS Player", toelichting:"Aansluiten op een bestaand scherm" },
-            { key:"ds_swap", naam:"Installatie DS Swap", toelichting:"Wisselen van scherm of player op bestaande installatie" }
-        ]
-    },
-    {
-        titel:"Service, Software & Storingen",
-        regels:[
-            { key:"balie_software", naam:"Installatie Balie software", toelichting:"Softwarematige installatie" },
-            { key:"storing_type1", naam:"Storing Type 1", toelichting:"Inclusief voorrijkosten + 1 uur installatie" },
-            { key:"storing_type2", naam:"Storing Type 2", toelichting:"Max. 1 uur installatie (excl. voorrijkosten)" }
-        ]
-    }
-];
-
-
-
-// Eén aanvinkbare eValue8-regel met toelichting en aantal.
+// Eén aanvinkbare eValue8-regel met toelichting en aantal of uren.
 function EValue8Regel({
     naam,
     toelichting,
     item,
-    onChange
+    onChange,
+    aantalLabel = "Aantal",
+    placeholder = "",
 }:{
     naam:string;
     toelichting:string;
     item:{ aan:boolean; aantal:string };
     onChange:(item:{ aan:boolean; aantal:string })=>void;
+    aantalLabel?: string;
+    placeholder?: string;
 }){
 
     return (
@@ -500,6 +463,7 @@ function EValue8Regel({
                         ">
                             {naam}
                         </span>
+                        {toelichting ? (
                         <span className="
                             block
                             text-xs
@@ -507,6 +471,7 @@ function EValue8Regel({
                         ">
                             {toelichting}
                         </span>
+                        ) : null}
                     </span>
                 </label>
 
@@ -522,17 +487,20 @@ function EValue8Regel({
                             sm:shrink-0
                             min-w-0
                         ">
-                            <span className="text-xs text-slate-500 shrink-0">Aantal:</span>
+                            <span className="text-xs text-slate-500 shrink-0">
+                                {aantalLabel}:
+                            </span>
                             <input
-                                inputMode="numeric"
+                                inputMode="decimal"
                                 value={item.aantal}
+                                placeholder={placeholder}
                                 onChange={(e)=>
                                     onChange({
                                         aan:item.aan,
                                         aantal:e.target.value
                                     })
                                 }
-                                className="w-16 max-w-full min-w-0 border rounded-lg p-1.5 text-sm box-border"
+                                className="w-24 max-w-full min-w-0 border rounded-lg p-1.5 text-sm box-border"
                             />
                         </div>
                     )
@@ -3911,9 +3879,238 @@ export default function OpleverForm({
                         titel="eValue8"
                         kleur="bg-indigo-50 border-indigo-200"
                     >
-                        <p className="text-sm text-slate-600">
-                            Invullen volgt.
-                        </p>
+                        {EVALUE8_SECTIES.map((sectie) => (
+                            <div key={sectie.titel}>
+                                <p className="text-[13px] font-semibold text-slate-700 bg-white/70 border-l-2 border-indigo-500 px-3 py-1.5 rounded-r mb-1">
+                                    {sectie.titel}
+                                </p>
+                                {sectie.vraag ? (
+                                    <p className="text-xs text-slate-500 mb-2">
+                                        {sectie.vraag}
+                                    </p>
+                                ) : null}
+                                <div className="space-y-2">
+                                    {sectie.regels.map((regel) => (
+                                        <EValue8Regel
+                                            key={regel.key}
+                                            naam={regel.naam}
+                                            toelichting={regel.toelichting}
+                                            aantalLabel={
+                                                regel.invoer === "uren"
+                                                    ? "Aantal gewerkte uren"
+                                                    : "Aantal"
+                                            }
+                                            placeholder={
+                                                regel.invoer === "uren"
+                                                    ? "Bijv. 1.30"
+                                                    : ""
+                                            }
+                                            item={
+                                                data.evalue8[regel.key] ?? {
+                                                    aan: false,
+                                                    aantal: "",
+                                                }
+                                            }
+                                            onChange={(item) =>
+                                                update((draft) => {
+                                                    draft.evalue8 = {
+                                                        ...draft.evalue8,
+                                                        [regel.key]: item,
+                                                    };
+                                                })
+                                            }
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+
+                        <div>
+                            <p className="text-[13px] font-semibold text-slate-700 bg-white/70 border-l-2 border-indigo-500 px-3 py-1.5 rounded-r mb-2">
+                                Reserveapparatuur (spare players)
+                            </p>
+
+                            <Vraag label="Is er reserveapparatuur geïnstalleerd?">
+                                <JaNee
+                                    value={data.evalue8SparePlayer}
+                                    onChange={(v) =>
+                                        update((draft) => {
+                                            draft.evalue8SparePlayer = v;
+                                        })
+                                    }
+                                />
+                            </Vraag>
+
+                            {data.evalue8SparePlayer === true ? (
+                                <div className="mt-3 space-y-3">
+                                    <p className="text-xs font-medium text-slate-600">
+                                        Welk type reserveapparatuur is
+                                        geïnstalleerd? Meerdere antwoorden
+                                        mogelijk.
+                                    </p>
+                                    {EVALUE8_SPARE_TYPES.map((type) => {
+                                        const veld =
+                                            type.key === "btr5"
+                                                ? data.evalue8SpareBtr5
+                                                : type.key === "gd"
+                                                  ? data.evalue8SpareGd
+                                                  : type.key === "kiosk156"
+                                                    ? data.evalue8SpareKiosk156
+                                                    : data.evalue8SpareKiosk21;
+                                        return (
+                                            <EValue8Regel
+                                                key={type.key}
+                                                naam={type.naam}
+                                                toelichting=""
+                                                item={{
+                                                    aan: veld.trim() !== "",
+                                                    aantal: veld,
+                                                }}
+                                                onChange={(item) =>
+                                                    update((draft) => {
+                                                        const next = item.aan
+                                                            ? item.aantal || "1"
+                                                            : "";
+                                                        if (type.key === "btr5") {
+                                                            draft.evalue8SpareBtr5 =
+                                                                next;
+                                                        } else if (
+                                                            type.key === "gd"
+                                                        ) {
+                                                            draft.evalue8SpareGd =
+                                                                next;
+                                                        } else if (
+                                                            type.key ===
+                                                            "kiosk156"
+                                                        ) {
+                                                            draft.evalue8SpareKiosk156 =
+                                                                next;
+                                                        } else {
+                                                            draft.evalue8SpareKiosk21 =
+                                                                next;
+                                                        }
+                                                    })
+                                                }
+                                            />
+                                        );
+                                    })}
+
+                                    <Vraag label="Is de installatie van de reserveapparatuur gemeld bij eValue8?">
+                                        <JaNee
+                                            value={data.evalue8SpareMelding}
+                                            onChange={(v) =>
+                                                update((draft) => {
+                                                    draft.evalue8SpareMelding =
+                                                        v;
+                                                })
+                                            }
+                                        />
+                                    </Vraag>
+                                </div>
+                            ) : null}
+
+                            <label className="block mt-3">
+                                <span className="text-sm font-medium text-slate-700">
+                                    Eventuele opmerkingen
+                                </span>
+                                <textarea
+                                    value={data.evalue8SpareOpmerkingen}
+                                    onChange={(e) =>
+                                        update((draft) => {
+                                            draft.evalue8SpareOpmerkingen =
+                                                e.target.value;
+                                        })
+                                    }
+                                    className={`w-full border border-black/10 rounded-xl p-3 min-h-20 mt-1 ${pastelInputClassName}`}
+                                />
+                            </label>
+                        </div>
+
+                        <div>
+                            <p className="text-[13px] font-semibold text-slate-700 bg-white/70 border-l-2 border-indigo-500 px-3 py-1.5 rounded-r mb-2">
+                                Oplevering en afronding
+                            </p>
+
+                            <Vraag label="Zijn alle geplande werkzaamheden uitgevoerd?">
+                                <Keuze
+                                    value={
+                                        data.evalue8GeplandUitgevoerd === "ja"
+                                            ? "Ja"
+                                            : data.evalue8GeplandUitgevoerd ===
+                                                "nee"
+                                              ? "Nee"
+                                              : data.evalue8GeplandUitgevoerd ===
+                                                  "gedeeltelijk"
+                                                ? "Gedeeltelijk"
+                                                : ""
+                                    }
+                                    options={["Ja", "Nee", "Gedeeltelijk"]}
+                                    onChange={(v) =>
+                                        update((draft) => {
+                                            draft.evalue8GeplandUitgevoerd =
+                                                v === "Ja"
+                                                    ? "ja"
+                                                    : v === "Nee"
+                                                      ? "nee"
+                                                      : "gedeeltelijk";
+                                        })
+                                    }
+                                    kleuren={{
+                                        Ja: "green",
+                                        Nee: "sky",
+                                        Gedeeltelijk: "yellow",
+                                    }}
+                                />
+                            </Vraag>
+
+                            <Vraag label="Is de installatie getest en correct werkend opgeleverd?">
+                                <JaNeeNvt
+                                    value={
+                                        data.evalue8GetestOpgeleverd === "ja"
+                                            ? "Ja"
+                                            : data.evalue8GetestOpgeleverd ===
+                                                "nee"
+                                              ? "Nee"
+                                              : data.evalue8GetestOpgeleverd ===
+                                                  "nvt"
+                                                ? "n.v.t."
+                                                : ""
+                                    }
+                                    onChange={(v) =>
+                                        update((draft) => {
+                                            draft.evalue8GetestOpgeleverd =
+                                                v === "Ja"
+                                                    ? "ja"
+                                                    : v === "Nee"
+                                                      ? "nee"
+                                                      : "nvt";
+                                        })
+                                    }
+                                />
+                            </Vraag>
+
+                            <Vraag label="Zijn er vervolgwerkzaamheden noodzakelijk?">
+                                <JaNee
+                                    value={data.evalue8VervolgNodig}
+                                    onChange={(v) =>
+                                        update((draft) => {
+                                            draft.evalue8VervolgNodig = v;
+                                        })
+                                    }
+                                />
+                            </Vraag>
+
+                            <Vraag label="Zijn er bijzonderheden, afwijkingen of aanvullende werkzaamheden?">
+                                <JaNee
+                                    value={data.evalue8Bijzonderheden}
+                                    onChange={(v) =>
+                                        update((draft) => {
+                                            draft.evalue8Bijzonderheden = v;
+                                        })
+                                    }
+                                />
+                            </Vraag>
+                        </div>
                     </ModuleKaart>
                     )
                     }
@@ -3925,117 +4122,6 @@ export default function OpleverForm({
                 }
 
 
-                {/* ================= eValue8-installatieregels ================= */}
-                {
-                  false && variant === "evalue8" && (
-                    <>
-                        {
-                            EVALUE8_SECTIES.map(sectie=>(
-                                <div key={sectie.titel} className="pt-2">
-
-                                    <p className="
-                                        text-[13px]
-                                        font-semibold
-                                        text-slate-700
-                                        bg-slate-50
-                                        border-l-2
-                                        border-blue-500
-                                        px-3
-                                        py-1.5
-                                        rounded-r
-                                        mb-3
-                                    ">
-                                        {sectie.titel}
-                                    </p>
-
-                                    <div className="space-y-2">
-                                        {
-                                            sectie.regels.map(regel=>(
-                                                <EValue8Regel
-                                                    key={regel.key}
-                                                    naam={regel.naam}
-                                                    toelichting={regel.toelichting}
-                                                    item={
-                                                        data.evalue8[regel.key]
-                                                        ??
-                                                        { aan:false, aantal:"" }
-                                                    }
-                                                    onChange={(item)=>update(draft=>{
-                                                        draft.evalue8 = {
-                                                            ...draft.evalue8,
-                                                            [regel.key]:item
-                                                        };
-                                                    })}
-                                                />
-                                            ))
-                                        }
-                                    </div>
-
-                                </div>
-                            ))
-                        }
-
-
-                        {/* 6. Spare player */}
-                        <div className="pt-2">
-
-                            <p className="
-                                text-[13px]
-                                font-semibold
-                                text-slate-700
-                                bg-slate-50
-                                border-l-2
-                                border-blue-500
-                                px-3
-                                py-1.5
-                                rounded-r
-                                mb-3
-                            ">
-                                Spare player
-                            </p>
-
-                            <Vraag label="Spare player geïnstalleerd?">
-                                <JaNee
-                                    value={data.evalue8SparePlayer}
-                                    onChange={(v)=>update(draft=>{
-                                        draft.evalue8SparePlayer = v;
-                                    })}
-                                />
-                            </Vraag>
-
-                            {
-                                data.evalue8SparePlayer === true && (
-                                    <div className="mt-3 space-y-3">
-
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                            Welk type / formaat (aantal per type)
-                                        </p>
-
-                                        <AudioRegel label="BTR 5" value={data.evalue8SpareBtr5} onChange={(v)=>update(draft=>{draft.evalue8SpareBtr5=v;})} />
-                                        <AudioRegel label="GD" value={data.evalue8SpareGd} onChange={(v)=>update(draft=>{draft.evalue8SpareGd=v;})} />
-                                        <AudioRegel label={'Kiosk Tablet 15,6"'} value={data.evalue8SpareKiosk156} onChange={(v)=>update(draft=>{draft.evalue8SpareKiosk156=v;})} />
-                                        <AudioRegel label={'Kiosk Tablet 21"'} value={data.evalue8SpareKiosk21} onChange={(v)=>update(draft=>{draft.evalue8SpareKiosk21=v;})} />
-
-                                        <div className="pt-1">
-                                            <Vraag label="Melding gemaakt bij eValue8?">
-                                                <JaNee
-                                                    value={data.evalue8SpareMelding}
-                                                    onChange={(v)=>update(draft=>{
-                                                        draft.evalue8SpareMelding = v;
-                                                    })}
-                                                />
-                                            </Vraag>
-                                        </div>
-
-                                    </div>
-                                )
-                            }
-
-                        </div>
-
-                    </>
-                  )
-                }
 
 
                 <ModuleKaart

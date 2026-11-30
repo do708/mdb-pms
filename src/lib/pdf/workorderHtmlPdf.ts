@@ -29,6 +29,10 @@ import {
     werkzaamheidVanActie,
 } from "@/lib/workorders/opleverModules";
 import {
+    EVALUE8_SECTIES,
+    EVALUE8_SPARE_TYPES,
+} from "@/lib/workorders/evalue8Formulier";
+import {
     aantalPanelenVanConfiguratie,
     panelenUitVelden,
     syncVideowallPanelen,
@@ -1133,38 +1137,17 @@ function opleverSections(
 
   ${(()=>{
       const ev = data.evalue8 && typeof data.evalue8 === "object" ? data.evalue8 : {};
-      const secties:{ titel:string; regels:{ key:string; naam:string }[] }[] = [
-          { titel:"Werkplek (WKS)", regels:[
-              { key:"wks_easy", naam:"WKS Easy" },
-              { key:"wks_full", naam:"WKS Full" },
-              { key:"wks_vervolg_kort", naam:"Vervolginstallatie (Kort)" },
-              { key:"wks_vervolg_lang", naam:"Vervolginstallatie (Lang)" }
-          ]},
-          { titel:"Kiosk", regels:[
-              { key:"kiosk_easy", naam:"Kiosk Easy" },
-              { key:"kiosk_full", naam:"Kiosk Full" },
-              { key:"kiosk_extended", naam:"Kiosk Extended" },
-              { key:"kiosk_demontage", naam:"Demontage Kiosk" }
-          ]},
-          { titel:"Digital Signage (DS)", regels:[
-              { key:"ds_extra_scherm", naam:"Extra scherm op locatie" },
-              { key:"ds_player", naam:"Installatie DS Player" },
-              { key:"ds_swap", naam:"Installatie DS Swap" }
-          ]},
-          { titel:"Service, Software & Storingen", regels:[
-              { key:"balie_software", naam:"Installatie Balie software" },
-              { key:"storing_type1", naam:"Storing Type 1" },
-              { key:"storing_type2", naam:"Storing Type 2" }
-          ]}
-      ];
-
-      const gekozenRegels = secties
+      const gekozenRegels = EVALUE8_SECTIES
           .map(sectie=>{
               const rijen = sectie.regels
                   .map(r=>{
                       const item = ev[r.key];
                       if(item && item.aan){
-                          return row(r.naam, textAnswer(`Aantal: ${item.aantal || "1"}`));
+                          const label =
+                              r.invoer === "uren"
+                                  ? `Uren: ${item.aantal || "—"}`
+                                  : `Aantal: ${item.aantal || "1"}`;
+                          return row(r.naam, textAnswer(label));
                       }
                       return "";
                   })
@@ -1177,24 +1160,62 @@ function opleverSections(
           .join("");
 
       const spare = data.evalue8SparePlayer;
-      const spareRegels = [
-          ["BTR 5", data.evalue8SpareBtr5],
-          ["GD", data.evalue8SpareGd],
-          ['Kiosk Tablet 15,6"', data.evalue8SpareKiosk156],
-          ['Kiosk Tablet 21"', data.evalue8SpareKiosk21]
-      ]
-      .filter(([,a])=>a)
-      .map(([naam,a])=>row(String(naam), textAnswer(`Aantal: ${a}`)))
-      .join("");
+      const spareMap = {
+          btr5: data.evalue8SpareBtr5,
+          gd: data.evalue8SpareGd,
+          kiosk156: data.evalue8SpareKiosk156,
+          kiosk21: data.evalue8SpareKiosk21,
+      } as const;
+      const spareRegels = EVALUE8_SPARE_TYPES
+          .filter((t)=>spareMap[t.key])
+          .map((t)=>row(t.naam, textAnswer(`Aantal: ${spareMap[t.key]}`)))
+          .join("");
 
-      const spareBlok = spare === null ? "" : `
-          <tr><td colspan="2" style="padding-top:6px;font-weight:700;color:#0f172a">Spare player</td></tr>
-          ${row("Spare player geïnstalleerd?", pill(spare))}
+      const geplandLabel =
+          data.evalue8GeplandUitgevoerd === "ja"
+              ? "Ja"
+              : data.evalue8GeplandUitgevoerd === "nee"
+                ? "Nee"
+                : data.evalue8GeplandUitgevoerd === "gedeeltelijk"
+                  ? "Gedeeltelijk"
+                  : "";
+      const getestLabel =
+          data.evalue8GetestOpgeleverd === "ja"
+              ? "Ja"
+              : data.evalue8GetestOpgeleverd === "nee"
+                ? "Nee"
+                : data.evalue8GetestOpgeleverd === "nvt"
+                  ? "n.v.t."
+                  : "";
+
+      const spareBlok = spare === null && !data.evalue8SpareOpmerkingen ? "" : `
+          <tr><td colspan="2" style="padding-top:6px;font-weight:700;color:#0f172a">Reserveapparatuur</td></tr>
+          ${spare !== null ? row("Reserveapparatuur geïnstalleerd?", pill(spare)) : ""}
           ${spare === true ? spareRegels : ""}
-          ${spare === true && data.evalue8SpareMelding !== null ? row("Melding gemaakt bij eValue8?", pill(data.evalue8SpareMelding)) : ""}
+          ${spare === true && data.evalue8SpareMelding !== null ? row("Gemeld bij eValue8?", pill(data.evalue8SpareMelding)) : ""}
+          ${data.evalue8SpareOpmerkingen ? row("Opmerkingen", textAnswer(data.evalue8SpareOpmerkingen)) : ""}
       `;
 
-      if(!gekozenRegels && !spareBlok){ return ""; }
+      const afrondingBlok = [
+          geplandLabel
+              ? row("Alle geplande werkzaamheden uitgevoerd?", textAnswer(geplandLabel))
+              : "",
+          getestLabel
+              ? row("Getest en werkend opgeleverd?", textAnswer(getestLabel))
+              : "",
+          data.evalue8VervolgNodig !== null
+              ? row("Vervolgwerkzaamheden noodzakelijk?", pill(data.evalue8VervolgNodig))
+              : "",
+          data.evalue8Bijzonderheden !== null
+              ? row("Bijzonderheden of afwijkingen?", pill(data.evalue8Bijzonderheden))
+              : "",
+      ].filter(Boolean).join("");
+
+      const afrondingHtml = afrondingBlok
+          ? `<tr><td colspan="2" style="padding-top:6px;font-weight:700;color:#0f172a">Oplevering en afronding</td></tr>${afrondingBlok}`
+          : "";
+
+      if(!gekozenRegels && !spareBlok && !afrondingHtml){ return ""; }
 
       return `
         <div class="section">
@@ -1202,6 +1223,7 @@ function opleverSections(
           <table class="qa">
             ${gekozenRegels}
             ${spareBlok}
+            ${afrondingHtml}
           </table>
         </div>`;
   })()}

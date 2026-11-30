@@ -358,6 +358,11 @@ export interface OpleverData {
     evalue8SpareKiosk156:string;
     evalue8SpareKiosk21:string;
     evalue8SpareMelding:boolean | null;
+    evalue8SpareOpmerkingen:string;
+    evalue8GeplandUitgevoerd:"" | "ja" | "nee" | "gedeeltelijk";
+    evalue8GetestOpgeleverd:"" | "ja" | "nee" | "nvt";
+    evalue8VervolgNodig:boolean | null;
+    evalue8Bijzonderheden:boolean | null;
 
     // Klaargezet materiaal (bij het klaarzetten van de werkbon ingevuld).
     // Pakbon-upload + per soort aantal/omschrijving; status via
@@ -762,6 +767,11 @@ export function emptyOpleverData():OpleverData {
         evalue8SpareKiosk156:"",
         evalue8SpareKiosk21:"",
         evalue8SpareMelding:null,
+        evalue8SpareOpmerkingen:"",
+        evalue8GeplandUitgevoerd:"",
+        evalue8GetestOpgeleverd:"",
+        evalue8VervolgNodig:null,
+        evalue8Bijzonderheden:null,
 
         klaarzetMateriaal:{
             pakbonUrl:"",
@@ -1260,6 +1270,35 @@ export function mergeOpleverData(
         ),
         evalue8SpareMelding:(
             typeof data.evalue8SpareMelding === "boolean" ? data.evalue8SpareMelding : null
+        ),
+        evalue8SpareOpmerkingen:(
+            typeof data.evalue8SpareOpmerkingen === "string"
+                ? data.evalue8SpareOpmerkingen
+                : ""
+        ),
+        evalue8GeplandUitgevoerd:(
+            data.evalue8GeplandUitgevoerd === "ja"
+            || data.evalue8GeplandUitgevoerd === "nee"
+            || data.evalue8GeplandUitgevoerd === "gedeeltelijk"
+                ? data.evalue8GeplandUitgevoerd
+                : ""
+        ),
+        evalue8GetestOpgeleverd:(
+            data.evalue8GetestOpgeleverd === "ja"
+            || data.evalue8GetestOpgeleverd === "nee"
+            || data.evalue8GetestOpgeleverd === "nvt"
+                ? data.evalue8GetestOpgeleverd
+                : ""
+        ),
+        evalue8VervolgNodig:(
+            typeof data.evalue8VervolgNodig === "boolean"
+                ? data.evalue8VervolgNodig
+                : null
+        ),
+        evalue8Bijzonderheden:(
+            typeof data.evalue8Bijzonderheden === "boolean"
+                ? data.evalue8Bijzonderheden
+                : null
         ),
 
         klaarzetMateriaal:{
