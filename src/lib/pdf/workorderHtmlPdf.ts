@@ -1171,12 +1171,11 @@ function opleverSections(
           .map((t)=>row(t.naam, textAnswer(`Aantal: ${spareMap[t.key]}`)))
           .join("");
 
-      const spareBlok = spare === null && !data.evalue8SpareOpmerkingen ? "" : `
+      const spareBlok = spare === null ? "" : `
           <tr><td colspan="2" style="padding-top:6px;font-weight:700;color:#0f172a">Reserveapparatuur</td></tr>
-          ${spare !== null ? row("Reserveapparatuur geïnstalleerd?", pill(spare)) : ""}
+          ${row("Reserveapparatuur geïnstalleerd?", pill(spare))}
           ${spare === true ? spareRegels : ""}
           ${spare === true && data.evalue8SpareMelding !== null ? row("Gemeld bij eValue8?", pill(data.evalue8SpareMelding)) : ""}
-          ${data.evalue8SpareOpmerkingen ? row("Opmerkingen", textAnswer(data.evalue8SpareOpmerkingen)) : ""}
       `;
 
       if(!gekozenRegels && !spareBlok){ return ""; }

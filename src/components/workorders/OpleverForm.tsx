@@ -4021,22 +4021,6 @@ export default function OpleverForm({
                                     </Vraag>
                                 </div>
                             ) : null}
-
-                            <label className="block mt-3">
-                                <span className="text-sm font-medium text-slate-700">
-                                    Eventuele opmerkingen
-                                </span>
-                                <textarea
-                                    value={data.evalue8SpareOpmerkingen}
-                                    onChange={(e) =>
-                                        update((draft) => {
-                                            draft.evalue8SpareOpmerkingen =
-                                                e.target.value;
-                                        })
-                                    }
-                                    className={`w-full border border-black/10 rounded-xl p-3 min-h-20 mt-1 ${pastelInputClassName}`}
-                                />
-                            </label>
                         </div>
                     </ModuleKaart>
                     )
