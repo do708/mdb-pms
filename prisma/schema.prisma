@@ -28,6 +28,8 @@ model User {
   keurmeester       Boolean     @default(false)
   /// Gereedschap: volledig register-overzicht met filters (Dominic + Linda + Michel)
   overzichtAlleAssets Boolean   @default(false)
+  /// Bus / voertuig-kenteken van deze medewerker
+  kenteken            String?
   assignments AssignmentUser[]
   workorders  Workorder[]
   extraWorkorders WorkorderEngineer[]

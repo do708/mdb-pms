@@ -27,6 +27,7 @@ interface User {
     gereedschapBeheer?: boolean;
     keurmeester?: boolean;
     overzichtAlleAssets?: boolean;
+    kenteken?: string | null;
 }
 
 export default function UsersPage() {
@@ -183,6 +184,11 @@ export default function UsersPage() {
                                     <p className="text-xs text-gray-500 mt-0.5 truncate">
                                         {user.email}
                                     </p>
+                                    {user.kenteken ? (
+                                        <span className="mt-1 inline-flex text-xs font-semibold bg-amber-300 text-slate-900 rounded-md px-2 py-0.5">
+                                            {user.kenteken}
+                                        </span>
+                                    ) : null}
                                 </div>
 
                                 <div className="flex flex-wrap gap-2 items-center shrink-0">

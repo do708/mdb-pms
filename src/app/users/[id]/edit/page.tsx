@@ -70,6 +70,9 @@ export default function EditUserPage(){
     const [overzichtAlleAssets, setOverzichtAlleAssets] =
         useState(false);
 
+    const [kenteken, setKenteken] =
+        useState("");
+
 
     const [loading,setLoading] =
         useState(true);
@@ -125,6 +128,8 @@ export default function EditUserPage(){
                 setKeurmeester(Boolean(user.keurmeester));
 
                 setOverzichtAlleAssets(Boolean(user.overzichtAlleAssets));
+
+                setKenteken(user.kenteken ?? "");
 
 
             } else {
@@ -202,6 +207,8 @@ export default function EditUserPage(){
                             keurmeester,
 
                             overzichtAlleAssets,
+
+                            kenteken,
 
                             // Alleen meesturen als er een nieuw wachtwoord is
                             ...(
@@ -349,6 +356,41 @@ export default function EditUserPage(){
                         }
 
                         disabled={!isAdmin}
+
+                        className="
+                            w-full
+                            border
+                            rounded-xl
+                            p-3
+                            mt-1
+                            disabled:bg-gray-50
+                            disabled:text-gray-500
+                        "
+
+                    />
+
+                </label>
+
+
+                <label className="block">
+
+                    <span className="text-sm text-gray-600">
+
+                        Kenteken voertuig
+
+                    </span>
+
+                    <input
+
+                        value={kenteken}
+
+                        onChange={(e)=>
+                            setKenteken(e.target.value)
+                        }
+
+                        disabled={!isAdmin}
+
+                        placeholder="Bijv. VKB-01-K"
 
                         className="
                             w-full

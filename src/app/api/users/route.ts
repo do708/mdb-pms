@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { parseStaffKind } from "@/constants/staffKind";
+import { normalizeKenteken } from "@/constants/voertuigen";
 import { ensureGereedschapSchema } from "@/lib/prismaEnsure";
 
 import bcrypt from "bcryptjs";
@@ -17,6 +18,7 @@ const USER_LIST_SELECT = {
     gereedschapBeheer: true,
     keurmeester: true,
     overzichtAlleAssets: true,
+    kenteken: true,
 } as const;
 
 const USER_LIST_SELECT_LEGACY = {
@@ -55,6 +57,7 @@ export async function GET() {
                     gereedschapBeheer: false,
                     keurmeester: false,
                     overzichtAlleAssets: false,
+                    kenteken: null,
                 }))
             );
         }
@@ -148,6 +151,7 @@ export async function POST(request: Request) {
                 gereedschapBeheer: Boolean(body.gereedschapBeheer),
                 keurmeester: Boolean(body.keurmeester),
                 overzichtAlleAssets: Boolean(body.overzichtAlleAssets),
+                kenteken: normalizeKenteken(body.kenteken),
             },
             select: {
                 id: true,
@@ -160,6 +164,7 @@ export async function POST(request: Request) {
                 gereedschapBeheer: true,
                 keurmeester: true,
                 overzichtAlleAssets: true,
+                kenteken: true,
             },
         });
 

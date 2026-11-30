@@ -38,7 +38,12 @@ type Asset = {
     qrPngPath?: string;
 };
 
-type UserOpt = { id: string; name: string | null; email: string };
+type UserOpt = {
+    id: string;
+    name: string | null;
+    email: string;
+    kenteken?: string | null;
+};
 
 type CreatedAsset = {
     id: string;
@@ -117,10 +122,12 @@ export default function BeheerPortaalPage() {
                                 id: string;
                                 name: string | null;
                                 email: string;
+                                kenteken?: string | null;
                             }) => ({
                                 id: u.id,
                                 name: u.name,
                                 email: u.email,
+                                kenteken: u.kenteken ?? null,
                             })
                         )
                     );
@@ -347,14 +354,22 @@ export default function BeheerPortaalPage() {
                             <select
                                 className={specSelectClassName}
                                 value={assignedUserId}
-                                onChange={(e) =>
-                                    setAssignedUserId(e.target.value)
-                                }
+                                onChange={(e) => {
+                                    const id = e.target.value;
+                                    setAssignedUserId(id);
+                                    const u = users.find((x) => x.id === id);
+                                    if (u?.kenteken) {
+                                        setBusKenteken(u.kenteken);
+                                    }
+                                }}
                             >
                                 <option value="">— niemand —</option>
                                 {users.map((u) => (
                                     <option key={u.id} value={u.id}>
                                         {u.name || u.email}
+                                        {u.kenteken
+                                            ? ` — ${u.kenteken}`
+                                            : ""}
                                     </option>
                                 ))}
                             </select>

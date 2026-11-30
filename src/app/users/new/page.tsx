@@ -21,6 +21,7 @@ export default function NewUserPage() {
     const [gereedschapBeheer, setGereedschapBeheer] = useState(false);
     const [keurmeester, setKeurmeester] = useState(false);
     const [overzichtAlleAssets, setOverzichtAlleAssets] = useState(false);
+    const [kenteken, setKenteken] = useState("");
     const [saving, setSaving] = useState(false);
 
     async function createUser() {
@@ -46,6 +47,7 @@ export default function NewUserPage() {
                     gereedschapBeheer,
                     keurmeester,
                     overzichtAlleAssets,
+                    kenteken,
                 }),
             });
 
@@ -94,6 +96,13 @@ export default function NewUserPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Wachtwoord"
                     type="password"
+                    className="w-full border rounded-xl p-3"
+                />
+
+                <input
+                    value={kenteken}
+                    onChange={(e) => setKenteken(e.target.value)}
+                    placeholder="Kenteken voertuig"
                     className="w-full border rounded-xl p-3"
                 />
 

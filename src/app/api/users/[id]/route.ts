@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { parseStaffKind } from "@/constants/staffKind";
+import { normalizeKenteken } from "@/constants/voertuigen";
 import { ensureGereedschapSchema } from "@/lib/prismaEnsure";
 
 import bcrypt from "bcryptjs";
@@ -20,6 +21,7 @@ const USER_DETAIL_SELECT = {
     gereedschapBeheer: true,
     keurmeester: true,
     overzichtAlleAssets: true,
+    kenteken: true,
 } as const;
 
 const USER_DETAIL_SELECT_LEGACY = {
@@ -61,6 +63,7 @@ export async function GET(request: NextRequest, context: Ctx) {
                       gereedschapBeheer: false,
                       keurmeester: false,
                       overzichtAlleAssets: false,
+                      kenteken: null,
                   }
                 : null;
         }
@@ -153,6 +156,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
             gereedschapBeheer?: boolean;
             keurmeester?: boolean;
             overzichtAlleAssets?: boolean;
+            kenteken?: string | null;
         } = {};
 
         if (body.name !== undefined) data.name = body.name;
@@ -181,6 +185,9 @@ export async function PUT(request: NextRequest, context: Ctx) {
         }
         if (body.overzichtAlleAssets !== undefined) {
             data.overzichtAlleAssets = Boolean(body.overzichtAlleAssets);
+        }
+        if (body.kenteken !== undefined) {
+            data.kenteken = normalizeKenteken(body.kenteken);
         }
 
         // Wachtwoord reset: alleen als er een nieuw wachtwoord is meegestuurd
@@ -265,6 +272,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
                 gereedschapBeheer: true,
                 keurmeester: true,
                 overzichtAlleAssets: true,
+                kenteken: true,
             },
         });
 
