@@ -23,9 +23,6 @@ import {
     resizeMateriaalItems,
     resizeMediaplayerItems,
     snsVanItems,
-    ontbrekendeMateriaalSerienummers,
-    ontbrekendeKioskKenmerken,
-    ontbrekendeMediaplayerKenmerken,
     type MateriaalStuk
 } from "@/types/oplever";
 
@@ -48,9 +45,7 @@ import {
     normalizeMac,
     emptyExtra,
     emptyRuimte,
-    ontbrekendeSchermKenmerken
 } from "@/types/installatieRuimtes";
-import { ontbrekendeVideowallPanelen } from "@/lib/workorders/videowallPanelen";
 import { VideowallLijst } from "@/components/aanvraag/VideowallSpecificatie";
 import {
     alleVideowallItems,
@@ -86,6 +81,10 @@ import {
     EVALUE8_SECTIES,
     EVALUE8_SPARE_TYPES,
 } from "@/lib/workorders/evalue8Formulier";
+import {
+    eersteOntbrekendeOpleverVeld,
+    scrollNaarOpleverVeld,
+} from "@/lib/workorders/opleverVerplichteVelden";
 
 
 
@@ -400,6 +399,7 @@ function EValue8Regel({
     onChange,
     aantalLabel = "Aantal",
     placeholder = "",
+    fieldId,
 }:{
     naam:string;
     toelichting:string;
@@ -407,10 +407,13 @@ function EValue8Regel({
     onChange:(item:{ aan:boolean; aantal:string })=>void;
     aantalLabel?: string;
     placeholder?: string;
+    fieldId?: string;
 }){
 
     return (
-        <div className={`
+        <div
+            data-oplever-field={fieldId || undefined}
+            className={`
             rounded-xl
             border
             p-3
@@ -984,19 +987,23 @@ function Vraag({
 
     label,
 
-    children
+    children,
+    fieldId,
 
 }:{
 
     label:string;
 
     children:React.ReactNode;
+    fieldId?: string;
 
 }){
 
     return (
 
-        <div className="
+        <div
+            data-oplever-field={fieldId || undefined}
+            className="
             flex
             flex-col
             sm:flex-row
@@ -1404,19 +1411,26 @@ function aantalMediaplayersVoorType(
 function ModuleKaart({
     titel,
     kleur,
-    children
+    children,
+    fieldId,
 }:{
-    titel:string;
+    titel?:string;
     kleur:string;
     children:React.ReactNode;
+    fieldId?: string;
 }){
     return (
-        <div className={`rounded-xl border shadow-sm ${kleur}`}>
+        <div
+            className={`rounded-xl border shadow-sm ${kleur}`}
+            data-oplever-field={fieldId || undefined}
+        >
+            {titel ? (
             <div className="px-3 pt-3 pb-2 border-b border-black/5">
                 <span className="font-medium text-gray-800">
                     {titel}
                 </span>
             </div>
+            ) : null}
             <div className="px-3 py-3 space-y-3">
                 {children}
             </div>
@@ -1430,14 +1444,19 @@ function ModuleKaart({
 function ChecklistVraag({
     label,
     children,
-    kleur = "bg-slate-50 border-slate-200"
+    kleur = "bg-slate-50 border-slate-200",
+    fieldId,
 }:{
     label:string;
     children:React.ReactNode;
     kleur?:string;
+    fieldId?: string;
 }){
     return (
-        <div className={`rounded-xl border shadow-sm py-3 px-3 space-y-3 ${kleur}`}>
+        <div
+            className={`rounded-xl border shadow-sm py-3 px-3 space-y-3 ${kleur}`}
+            data-oplever-field={fieldId || undefined}
+        >
             <p className="text-sm text-slate-700">
                 {label}
             </p>
@@ -2543,42 +2562,24 @@ export default function OpleverForm({
         }
 
 
-        const snFout =
-            ontbrekendeMateriaalSerienummers(data);
+        const ontbrekend = eersteOntbrekendeOpleverVeld(
+            data,
+            modulesProp
+            ??
+            modulesVanLegacyForm(
+                variant === "uren"
+                ? "uren"
+                : variant === "evalue8"
+                ? "evalue8"
+                : "digital_signage"
+            )
+        );
 
-        const schermFout =
-            ontbrekendeSchermKenmerken(data.installatie.ruimtes);
-
-        const videowallFout =
-            ontbrekendeVideowallPanelen(
-                data.installatie.videowallPerType,
-                data.installatie.videowallVelden,
-                data.installatie.videowallItemsPerType
-            );
-
-        const kioskFout =
-            ontbrekendeKioskKenmerken(data.installatie.kioskBlokken);
-
-        const playerFout =
-            ontbrekendeMediaplayerKenmerken(
-                data.installatie.mediaplayersItemsPerType,
-                data.installatie.mediaplayersPerType,
-                data.installatie.aantalMediaplayers
-            );
-
-        const veldenFout =
-            [snFout, schermFout, videowallFout, kioskFout, playerFout]
-                .filter(Boolean)
-                .join(" ");
-
-        if(veldenFout){
-
-            setFormError(veldenFout);
-
-            window.scrollTo({ top:0, behavior:"smooth" });
-
+        if (ontbrekend) {
+            setFormError(ontbrekend.message);
+            alert(ontbrekend.message);
+            scrollNaarOpleverVeld(ontbrekend.field);
             return;
-
         }
 
 
@@ -3596,6 +3597,7 @@ export default function OpleverForm({
                         return (
                     <ModuleKaart
                         key={`videowall-${type}`}
+                        fieldId="videowall"
                         titel={vakTitel("Videowall", type)}
                         kleur="bg-emerald-50 border-emerald-200"
                     >
@@ -3632,6 +3634,7 @@ export default function OpleverForm({
                         return (
                     <ModuleKaart
                         key={`kiosk-${type}`}
+                        fieldId="kiosk"
                         titel={vakTitel("Kiosk", type)}
                         kleur="bg-amber-50 border-amber-200"
                     >
@@ -3686,6 +3689,7 @@ export default function OpleverForm({
                         return (
                     <ModuleKaart
                         key={`mediaplayers-${type}`}
+                        fieldId="mediaplayers"
                         titel={vakTitel("Mediaplayers", type)}
                         kleur="bg-violet-50 border-violet-200"
                     >
@@ -3876,7 +3880,6 @@ export default function OpleverForm({
                     {
                     heeftModule(modules, "evalue8") && (
                     <ModuleKaart
-                        titel="eValue8"
                         kleur="bg-indigo-50 border-indigo-200"
                     >
                         {EVALUE8_SECTIES.map((sectie) => (
@@ -3893,6 +3896,7 @@ export default function OpleverForm({
                                     {sectie.regels.map((regel) => (
                                         <EValue8Regel
                                             key={regel.key}
+                                            fieldId={`evalue8-${regel.key}`}
                                             naam={regel.naam}
                                             toelichting={regel.toelichting}
                                             aantalLabel={
@@ -3930,7 +3934,10 @@ export default function OpleverForm({
                                 Reserveapparatuur (spare players)
                             </p>
 
-                            <Vraag label="Is er reserveapparatuur geïnstalleerd?">
+                            <Vraag
+                                fieldId="evalue8-spare"
+                                label="Is er reserveapparatuur geïnstalleerd?"
+                            >
                                 <JaNee
                                     value={data.evalue8SparePlayer}
                                     onChange={(v) =>
@@ -3942,7 +3949,10 @@ export default function OpleverForm({
                             </Vraag>
 
                             {data.evalue8SparePlayer === true ? (
-                                <div className="mt-3 space-y-3">
+                                <div
+                                    className="mt-3 space-y-3"
+                                    data-oplever-field="evalue8-spare-type"
+                                >
                                     <p className="text-xs font-medium text-slate-600">
                                         Welk type reserveapparatuur is
                                         geïnstalleerd? Meerdere antwoorden
@@ -3995,7 +4005,10 @@ export default function OpleverForm({
                                         );
                                     })}
 
-                                    <Vraag label="Is de installatie van de reserveapparatuur gemeld bij eValue8?">
+                                    <Vraag
+                                        fieldId="evalue8-spare-melding"
+                                        label="Is de installatie van de reserveapparatuur gemeld bij eValue8?"
+                                    >
                                         <JaNee
                                             value={data.evalue8SpareMelding}
                                             onChange={(v) =>
@@ -4422,6 +4435,7 @@ export default function OpleverForm({
 
             <div className="space-y-4">
 
+                <div data-oplever-field="materiaal-serienummers">
                 <Kop>Gebruikte materialen</Kop>
 
 
@@ -4779,6 +4793,7 @@ export default function OpleverForm({
                     />
                 </ModuleKaart>
 
+                </div>
             </div>
 
 
@@ -4799,6 +4814,7 @@ export default function OpleverForm({
 
                 <div className="space-y-3">
                 <ChecklistVraag
+                    fieldId="checklist-werkend"
                     label="1. Is de installatie werkend opgeleverd?"
                     kleur="bg-sky-50 border-sky-200"
                 >
@@ -4825,6 +4841,7 @@ export default function OpleverForm({
 
                 {/* 2. Lichtnet schakelbaar */}
                 <ChecklistVraag
+                    fieldId="checklist-lichtnet"
                     label="2. Is de hardware aangesloten op het lichtnet of een ander schakelstroompunt dat handmatig uit te zetten is?"
                     kleur="bg-emerald-50 border-emerald-200"
                 >
@@ -4851,6 +4868,7 @@ export default function OpleverForm({
 
                 {/* 3. WiFi */}
                 <ChecklistVraag
+                    fieldId="checklist-wifi"
                     label="3. WiFi verbinding van toepassing?"
                     kleur="bg-amber-50 border-amber-200"
                 >
@@ -4897,6 +4915,7 @@ export default function OpleverForm({
 
                 {/* 4. Remote Services */}
                 <ChecklistVraag
+                    fieldId="checklist-remote"
                     label="4. Zijn de schermen gekoppeld aan remote services?"
                     kleur="bg-violet-50 border-violet-200"
                 >
@@ -4929,7 +4948,10 @@ export default function OpleverForm({
                                 p-3
                                 space-y-3
                             ">
-                                <p className="text-sm text-slate-600">
+                                <p
+                                    className="text-sm text-slate-600"
+                                    data-oplever-field="checklist-remote-verbinding"
+                                >
                                     Bekabeld of WiFi
                                 </p>
                                 <Keuze
@@ -4949,7 +4971,10 @@ export default function OpleverForm({
                                 />
                                 {
                                     c.remoteServicesVerbinding === "WiFi" && (
-                                        <div className="space-y-2">
+                                        <div
+                                            className="space-y-2"
+                                            data-oplever-field="checklist-remote-wifi"
+                                        >
                                             <p className="text-sm text-slate-600">
                                                 Heb je hiervoor een wifi-adapter geplaatst?
                                             </p>
@@ -5082,6 +5107,7 @@ export default function OpleverForm({
 
                 {/* 6. Afvalverwijdering */}
                 <ChecklistVraag
+                    fieldId="checklist-afval"
                     label="6. Afvalverwijdering?"
                     kleur="bg-teal-50 border-teal-200"
                 >
@@ -5126,7 +5152,9 @@ export default function OpleverForm({
 
                 <div className="space-y-4">
 
-                    <div className="
+                    <div
+                        data-oplever-field="afronding-gereed"
+                        className="
                         rounded-xl
                         border
                         border-gray-200
@@ -5186,7 +5214,10 @@ export default function OpleverForm({
                         {
                             data.afronding.werkzaamhedenGereed === "niet_gereed" && (
 
-                                <label className="block mt-4">
+                                <label
+                                    className="block mt-4"
+                                    data-oplever-field="afronding-niet-gereed"
+                                >
 
                                     <span className="text-sm font-medium text-gray-700 mb-1 block">
                                         Omschrijving — wat moet er nog gebeuren en welke materialen zijn nodig?

@@ -19,20 +19,15 @@ import { parseCustomerSchema } from "@/types/customerForms";
 
 import {
     mergeOpleverData,
-    ontbrekendeMateriaalSerienummers,
-    ontbrekendeKioskKenmerken,
-    ontbrekendeMediaplayerKenmerken,
     type OpleverData
 } from "@/types/oplever";
 import {
-    ontbrekendeSchermKenmerken,
-    ontbreektVerplichtSchermVeld,
-} from "@/types/installatieRuimtes";
-import { ontbrekendeVideowallPanelen } from "@/lib/workorders/videowallPanelen";
-import {
     modulesVanWerkbon,
-    toonChecklist,
 } from "@/lib/workorders/opleverModules";
+import {
+    eersteOntbrekendeOpleverVeld,
+    scrollNaarOpleverVeld,
+} from "@/lib/workorders/opleverVerplichteVelden";
 import {
     klaarzetVanAanvraagSpecificaties,
     mergeKlaarzetPrefill,
@@ -1077,75 +1072,15 @@ async function completeWorkorder(){
 
     if(opleverData){
 
-        const snFout =
-            ontbrekendeMateriaalSerienummers(opleverData);
+        const ontbrekend = eersteOntbrekendeOpleverVeld(
+            opleverData,
+            opleverModules
+        );
 
-        const schermFout =
-            ontbrekendeSchermKenmerken(opleverData.installatie.ruimtes);
-
-        const videowallFout =
-            ontbrekendeVideowallPanelen(
-                opleverData.installatie.videowallPerType,
-                opleverData.installatie.videowallVelden,
-                opleverData.installatie.videowallItemsPerType
-            );
-
-        const kioskFout =
-            ontbrekendeKioskKenmerken(opleverData.installatie.kioskBlokken);
-
-        const playerFout =
-            ontbrekendeMediaplayerKenmerken(
-                opleverData.installatie.mediaplayersItemsPerType,
-                opleverData.installatie.mediaplayersPerType,
-                opleverData.installatie.aantalMediaplayers
-            );
-
-        const veldenFout =
-            [snFout, schermFout, videowallFout, kioskFout, playerFout]
-                .filter(Boolean)
-                .join(" ");
-
-        const cl = opleverData.checklist;
-        const checklistOntbreekt =
-            toonChecklist(opleverModules)
-            && (
-                cl.werkendOpgeleverd === null
-                || cl.lichtnetSchakelbaar === null
-                || cl.wifiVanToepassing === null
-                || !cl.remoteServices
-                || (
-                    cl.remoteServices === "Ja"
-                    && (
-                        !cl.remoteServicesVerbinding
-                        || (
-                            cl.remoteServicesVerbinding === "WiFi"
-                            && cl.remoteServicesWifiAdapter === null
-                        )
-                    )
-                )
-                || cl.afvalverwijdering === null
-            );
-
-        const gereedKeuze =
-            opleverData.afronding.werkzaamhedenGereed;
-
-        const afrondingOntbreekt =
-            gereedKeuze !== "gereed" && gereedKeuze !== "niet_gereed";
-
-        const nietGereedOntbreekt =
-            gereedKeuze === "niet_gereed"
-            && !opleverData.afronding.nietGereedOmschrijving.trim();
-
-        if(
-            veldenFout
-            || ontbreektVerplichtSchermVeld(opleverData.installatie.ruimtes || [])
-            || checklistOntbreekt
-            || afrondingOntbreekt
-            || nietGereedOntbreekt
-        ){
-            setFormError("Verplicht veld invullen");
-            alert("Verplicht veld invullen");
-            window.scrollTo({ top:0, behavior:"smooth" });
+        if (ontbrekend) {
+            setFormError(ontbrekend.message);
+            alert(ontbrekend.message);
+            scrollNaarOpleverVeld(ontbrekend.field);
             return;
         }
 
