@@ -33,11 +33,15 @@ export async function GET(request: NextRequest) {
         const status = (searchParams.get("status") ?? "").trim();
         const category = (searchParams.get("category") ?? "").trim();
         const mine = searchParams.get("mine") === "1";
-        const includeArchived = searchParams.get("archived") === "1";
+        const archivedParam = searchParams.get("archived");
 
         const where: Record<string, unknown> = {};
 
-        if (!includeArchived) {
+        if (archivedParam === "1" || archivedParam === "only") {
+            where.archivedAt = { not: null };
+        } else if (archivedParam === "all") {
+            // actief + archief
+        } else {
             where.archivedAt = null;
         }
 

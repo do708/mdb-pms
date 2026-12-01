@@ -174,3 +174,41 @@ export async function PUT(request: NextRequest, context: Ctx) {
         );
     }
 }
+
+export async function DELETE(_request: NextRequest, context: Ctx) {
+    const guard = await requireToolBeheer();
+    if (!guard.ok) return guard.response;
+
+    try {
+        const { id } = await context.params;
+        const existing = await prisma.toolAsset.findFirst({
+            where: { OR: [{ id }, { code: id }] },
+            select: { id: true, code: true, archivedAt: true },
+        });
+
+        if (!existing) {
+            return NextResponse.json(
+                { error: "Asset niet gevonden" },
+                { status: 404 }
+            );
+        }
+
+        if (!existing.archivedAt) {
+            return NextResponse.json(
+                {
+                    error: "Alleen gearchiveerde items mogen verwijderd worden",
+                },
+                { status: 400 }
+            );
+        }
+
+        await prisma.toolAsset.delete({ where: { id: existing.id } });
+        return NextResponse.json({ ok: true, code: existing.code });
+    } catch (error) {
+        console.error("GEREEDSCHAP ASSET DELETE", error);
+        return NextResponse.json(
+            { error: "Asset verwijderen mislukt" },
+            { status: 500 }
+        );
+    }
+}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+    Archive,
     ClipboardCheck,
     QrCode,
     Shield,
@@ -69,6 +70,13 @@ export default function GereedschapHubPage() {
             desc: "CSV, Excel of PDF-overzicht van het register",
             icon: FileSpreadsheet,
             show: Boolean(caps?.canViewAll),
+        },
+        {
+            href: "/gereedschap/archief",
+            title: "Archief",
+            desc: "Gearchiveerde items terugzetten of verwijderen",
+            icon: Archive,
+            show: Boolean(caps?.canManage || caps?.canViewAll),
         },
         {
             href: "/gereedschap/keuring?scan=1",

@@ -265,7 +265,7 @@ export default function BeheerPortaalPage() {
     }
 
     async function archiveAsset(id: string) {
-        if (!confirm("Asset archiveren?")) return;
+        if (!confirm("Asset archiveren? Het verdwijnt uit het register en komt in het archief.")) return;
         const res = await fetch(`/api/gereedschap/assets/${id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -316,6 +316,12 @@ export default function BeheerPortaalPage() {
                     >
                         PDF-overzicht
                     </a>
+                    <Link
+                        href="/gereedschap/archief"
+                        className="text-sm text-[#0066FF] underline"
+                    >
+                        Archief
+                    </Link>
                     <Link
                         href="/gereedschap"
                         className="text-sm text-[#0066FF] underline"
