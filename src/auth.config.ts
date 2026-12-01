@@ -5,6 +5,7 @@ import type { NextAuthConfig } from "next-auth";
  * Deze wordt gebruikt door src/proxy.ts (middleware runtime).
  */
 export const authConfig = {
+    trustHost: true,
     pages: {
         signIn: "/login",
     },
