@@ -456,9 +456,6 @@ export default function BeheerPortaalPage() {
                                 {users.map((u) => (
                                     <option key={u.id} value={u.id}>
                                         {u.name || u.email}
-                                        {u.kenteken
-                                            ? ` — ${u.kenteken}`
-                                            : ""}
                                     </option>
                                 ))}
                             </select>
