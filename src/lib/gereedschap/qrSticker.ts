@@ -42,7 +42,7 @@ export async function renderMdbQrSticker(
     const qrTop = padTop + logoH + gap;
     const qrLeft = Math.round((width - qrSize) / 2);
 
-    const overlays: sharp.OverlayOptions[] = [
+    const overlays = [
         {
             input: logoPng,
             top: padTop,
