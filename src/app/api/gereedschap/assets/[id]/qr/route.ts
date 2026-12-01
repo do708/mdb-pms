@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import QRCode from "qrcode";
 
 import { prisma } from "@/lib/prisma";
 import {
     canSeeAsset,
     requireToolUser,
 } from "@/lib/gereedschap/access";
+import { renderMdbQrSticker } from "@/lib/gereedschap/qrSticker";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -43,12 +43,7 @@ export async function GET(request: NextRequest, context: Ctx) {
             request.nextUrl.origin;
         const url = `${base}/asset/${asset.code}`;
 
-        const png = await QRCode.toBuffer(url, {
-            type: "png",
-            width: 512,
-            margin: 2,
-            errorCorrectionLevel: "M",
-        });
+        const png = await renderMdbQrSticker(url, asset.code);
 
         const download =
             request.nextUrl.searchParams.get("download") === "1" ||
