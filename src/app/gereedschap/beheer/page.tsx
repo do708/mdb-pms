@@ -20,6 +20,7 @@ import {
     TOOL_CATEGORY_LABELS,
     type ToolCategory,
 } from "@/constants/gereedschap";
+import { uniqueKentekens } from "@/constants/voertuigen";
 
 type Asset = {
     id: string;
@@ -72,6 +73,13 @@ export default function BeheerPortaalPage() {
     const [photoUrl, setPhotoUrl] = useState("");
     const [purchasedAt, setPurchasedAt] = useState("");
     const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [editingId, setEditingId] = useState<string | null>(null);
+
+    const kentekens = uniqueKentekens([
+        ...users.map((u) => u.kenteken),
+        ...assets.map((a) => a.busKenteken),
+        busKenteken,
+    ]);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -136,6 +144,49 @@ export default function BeheerPortaalPage() {
             .catch(() => undefined);
     }, []);
 
+    function resetForm() {
+        setEditingId(null);
+        setName("");
+        setCategory("G");
+        setSerialNumber("");
+        setBusKenteken("");
+        setKantoor(false);
+        setAssignedUserId("");
+        setPhotoUrl("");
+        setPurchasedAt("");
+    }
+
+    function startEdit(a: Asset) {
+        setCreated(null);
+        setEditingId(a.id);
+        setSelectedId(a.id);
+        setName(a.name);
+        setCategory(
+            TOOL_CATEGORIES.includes(a.category as ToolCategory)
+                ? (a.category as ToolCategory)
+                : "G"
+        );
+        setSerialNumber(a.serialNumber || "");
+        setBusKenteken(a.busKenteken || "");
+        setKantoor(a.kantoor);
+        setAssignedUserId(a.assignedUser?.id || "");
+        setPhotoUrl(a.photoUrl || "");
+        setPurchasedAt(
+            a.purchasedAt ? a.purchasedAt.slice(0, 10) : ""
+        );
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function applyKenteken(plate: string) {
+        setBusKenteken(plate);
+        if (!plate) return;
+        const match = users.find(
+            (u) => (u.kenteken || "").toUpperCase() === plate.toUpperCase()
+        );
+        if (match) setAssignedUserId(match.id);
+        setKantoor(false);
+    }
+
     async function createAsset() {
         setSaving(true);
         setError("");
@@ -172,13 +223,36 @@ export default function BeheerPortaalPage() {
                 });
                 setSelectedId(asset.id);
             }
-            setName("");
-            setSerialNumber("");
-            setBusKenteken("");
-            setKantoor(false);
-            setAssignedUserId("");
-            setPhotoUrl("");
-            setPurchasedAt("");
+            resetForm();
+            await load();
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    async function saveEdit() {
+        if (!editingId) return;
+        setSaving(true);
+        setError("");
+        try {
+            const res = await fetch(`/api/gereedschap/assets/${editingId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name,
+                    serialNumber: serialNumber || null,
+                    busKenteken: busKenteken || null,
+                    kantoor,
+                    assignedUserId: assignedUserId || null,
+                    photoUrl: photoUrl || null,
+                }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                setError(data.error || "Wijzigen mislukt");
+                return;
+            }
+            resetForm();
             await load();
         } finally {
             setSaving(false);
@@ -298,7 +372,13 @@ export default function BeheerPortaalPage() {
             ) : null}
 
             {canManage ? (
-                <SpecPanel title="Gereedschap toevoegen">
+                <SpecPanel
+                    title={
+                        editingId
+                            ? "Gereedschap wijzigen"
+                            : "Gereedschap toevoegen"
+                    }
+                >
                     <div className="grid gap-3 sm:grid-cols-2">
                         <label className="text-sm block sm:col-span-2">
                             <span className="text-gray-600">Naam *</span>
@@ -313,6 +393,7 @@ export default function BeheerPortaalPage() {
                             <select
                                 className={specSelectClassName}
                                 value={category}
+                                disabled={Boolean(editingId)}
                                 onChange={(e) =>
                                     setCategory(e.target.value as ToolCategory)
                                 }
@@ -343,11 +424,18 @@ export default function BeheerPortaalPage() {
                         </label>
                         <label className="text-sm block">
                             <span className="text-gray-600">Bus-kenteken</span>
-                            <input
-                                className={specInputClassName}
+                            <select
+                                className={specSelectClassName}
                                 value={busKenteken}
-                                onChange={(e) => setBusKenteken(e.target.value)}
-                            />
+                                onChange={(e) => applyKenteken(e.target.value)}
+                            >
+                                <option value="">— geen bus —</option>
+                                {kentekens.map((k) => (
+                                    <option key={k} value={k}>
+                                        {k}
+                                    </option>
+                                ))}
+                            </select>
                         </label>
                         <label className="text-sm block">
                             <span className="text-gray-600">Toegewezen aan</span>
@@ -360,6 +448,7 @@ export default function BeheerPortaalPage() {
                                     const u = users.find((x) => x.id === id);
                                     if (u?.kenteken) {
                                         setBusKenteken(u.kenteken);
+                                        setKantoor(false);
                                     }
                                 }}
                             >
@@ -383,21 +472,38 @@ export default function BeheerPortaalPage() {
                             <input
                                 type="checkbox"
                                 checked={kantoor}
-                                onChange={(e) => setKantoor(e.target.checked)}
+                                onChange={(e) => {
+                                    const on = e.target.checked;
+                                    setKantoor(on);
+                                    if (on) setBusKenteken("");
+                                }}
                             />
                             Staat op kantoor
                         </label>
                     </div>
-                    <button
-                        type="button"
-                        disabled={saving || !name.trim()}
-                        onClick={createAsset}
-                        className="mt-4 rounded-xl bg-[#0066FF] px-5 py-3 text-white font-semibold disabled:opacity-50"
-                    >
-                        {saving
-                            ? "Opslaan…"
-                            : "Gereedschap toevoegen + QR"}
-                    </button>
+                    <div className="mt-4 flex flex-wrap gap-3 items-center">
+                        <button
+                            type="button"
+                            disabled={saving || !name.trim()}
+                            onClick={editingId ? saveEdit : createAsset}
+                            className="rounded-xl bg-[#0066FF] px-5 py-3 text-white font-semibold disabled:opacity-50"
+                        >
+                            {saving
+                                ? "Opslaan…"
+                                : editingId
+                                  ? "Wijzigingen opslaan"
+                                  : "Gereedschap toevoegen + QR"}
+                        </button>
+                        {editingId ? (
+                            <button
+                                type="button"
+                                className="text-sm text-slate-500 underline"
+                                onClick={resetForm}
+                            >
+                                Annuleren
+                            </button>
+                        ) : null}
+                    </div>
                 </SpecPanel>
             ) : (
                 <p className="text-sm text-slate-500 rounded-xl border border-slate-200 bg-white p-4">
@@ -407,7 +513,11 @@ export default function BeheerPortaalPage() {
             )}
 
             <SpecPanel title="Register">
-                <AssetFilters value={filters} onChange={setFilters} />
+                <AssetFilters
+                    value={filters}
+                    onChange={setFilters}
+                    kentekens={kentekens}
+                />
                 <div className="mt-4 overflow-x-auto">
                     {loading ? (
                         <p className="text-sm text-slate-500">Laden…</p>
@@ -491,15 +601,26 @@ export default function BeheerPortaalPage() {
                                                 Keur
                                             </Link>
                                             {canManage ? (
-                                                <button
-                                                    type="button"
-                                                    className="text-red-600 underline"
-                                                    onClick={() =>
-                                                        archiveAsset(a.id)
-                                                    }
-                                                >
-                                                    Archiveer
-                                                </button>
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        className="text-[#0066FF] underline"
+                                                        onClick={() =>
+                                                            startEdit(a)
+                                                        }
+                                                    >
+                                                        Wijzig
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="text-red-600 underline"
+                                                        onClick={() =>
+                                                            archiveAsset(a.id)
+                                                        }
+                                                    >
+                                                        Archiveer
+                                                    </button>
+                                                </>
                                             ) : null}
                                         </td>
                                     </tr>

@@ -18,3 +18,19 @@ export function normalizeKenteken(value: unknown): string | null {
         .replace(/\s+/g, "-");
     return raw || null;
 }
+
+/** Unieke kentekens voor keuzelijsten (standaardbussen + extra van gebruikers). */
+export function uniqueKentekens(
+    extra: Array<string | null | undefined> = []
+): string[] {
+    const set = new Set<string>();
+    for (const row of DEFAULT_USER_VOERTUIGEN) {
+        const k = normalizeKenteken(row.kenteken);
+        if (k) set.add(k);
+    }
+    for (const value of extra) {
+        const k = normalizeKenteken(value);
+        if (k) set.add(k);
+    }
+    return Array.from(set);
+}

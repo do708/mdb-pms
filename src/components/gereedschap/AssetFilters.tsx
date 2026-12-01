@@ -22,9 +22,11 @@ export const EMPTY_FILTERS: AssetFilterState = {
 export default function AssetFilters({
     value,
     onChange,
+    kentekens = [],
 }: {
     value: AssetFilterState;
     onChange: (next: AssetFilterState) => void;
+    kentekens?: string[];
 }) {
     function set<K extends keyof AssetFilterState>(
         key: K,
@@ -46,12 +48,21 @@ export default function AssetFilters({
             </label>
             <label className="block text-sm">
                 <span className="text-gray-600">Bus-kenteken</span>
-                <input
-                    className={specInputClassName}
+                <select
+                    className={specSelectClassName}
                     value={value.bus}
                     onChange={(e) => set("bus", e.target.value)}
-                    placeholder="bijv. X-123-YZ"
-                />
+                >
+                    <option value="">Alles</option>
+                    {kentekens.map((k) => (
+                        <option key={k} value={k}>
+                            {k}
+                        </option>
+                    ))}
+                    {value.bus && !kentekens.includes(value.bus) ? (
+                        <option value={value.bus}>{value.bus}</option>
+                    ) : null}
+                </select>
             </label>
             <label className="block text-sm">
                 <span className="text-gray-600">Kantoor</span>
