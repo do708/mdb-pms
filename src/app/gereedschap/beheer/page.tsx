@@ -8,7 +8,12 @@ import AssetFilters, {
     type AssetFilterState,
 } from "@/components/gereedschap/AssetFilters";
 import GereedschapPhotoField from "@/components/gereedschap/GereedschapPhotoField";
+import GereedschapQrPreview from "@/components/gereedschap/GereedschapQrPreview";
 import StatusBadge from "@/components/gereedschap/StatusBadge";
+import {
+    assetStatusUrl,
+    downloadMdbQrSticker,
+} from "@/lib/gereedschap/qrStickerClient";
 import {
     PageShell,
     SpecPanel,
@@ -335,39 +340,17 @@ export default function BeheerPortaalPage() {
                         </span>{" "}
                         is actief. QR wijst naar de publieke statuspagina.
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-4 items-start">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                            src={created.qrPngPath}
-                            alt={`QR ${created.code}`}
-                            width={160}
-                            height={160}
-                            className="rounded-lg border border-slate-200 bg-white"
-                        />
-                        <div className="flex flex-col gap-2 text-sm">
-                            <Link
-                                href={created.qrPath}
-                                className="text-[#0066FF] underline"
-                                target="_blank"
-                            >
-                                Open statuspagina ({created.qrPath})
-                            </Link>
-                            <a
-                                href={`${created.qrPngPath}?download=1`}
-                                className="rounded-xl bg-[#0066FF] px-4 py-2 text-white font-semibold text-center"
-                                download={`${created.code}-qr.png`}
-                            >
-                                QR als PNG downloaden
-                            </a>
-                            <button
-                                type="button"
-                                className="text-slate-500 underline text-left"
-                                onClick={() => setCreated(null)}
-                            >
-                                Sluiten
-                            </button>
-                        </div>
-                    </div>
+                    <GereedschapQrPreview
+                        code={created.code}
+                        qrPath={created.qrPath}
+                    />
+                    <button
+                        type="button"
+                        className="mt-2 text-slate-500 underline text-left text-sm"
+                        onClick={() => setCreated(null)}
+                    >
+                        Sluiten
+                    </button>
                 </SpecPanel>
             ) : null}
 
@@ -584,13 +567,18 @@ export default function BeheerPortaalPage() {
                                                 : a.assignedUser?.name || "—"}
                                         </td>
                                         <td className="py-2 pr-3 space-x-2 whitespace-nowrap">
-                                            <a
+                                            <button
+                                                type="button"
                                                 className="text-[#0066FF] underline"
-                                                href={`/api/gereedschap/assets/${a.id}/qr?download=1`}
-                                                download={`${a.code}-qr.png`}
+                                                onClick={() =>
+                                                    downloadMdbQrSticker(
+                                                        assetStatusUrl(a.code),
+                                                        a.code
+                                                    )
+                                                }
                                             >
                                                 QR PNG
-                                            </a>
+                                            </button>
                                             <Link
                                                 className="text-[#0066FF] underline"
                                                 href={`/gereedschap/keuring?asset=${a.code}`}
