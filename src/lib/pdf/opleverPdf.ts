@@ -27,6 +27,11 @@ import {
     werkzaamheidVanActie,
 } from "@/lib/workorders/opleverModules";
 import {
+    audioBlokkenVoorPdf,
+    audioTabelrijen,
+    materiaalSnTabelrijen,
+} from "@/lib/pdf/opleverMateriaalRijen";
+import {
     MDB_BLUE,
     MDB_NAVY,
     MDB_PINK,
@@ -1105,10 +1110,16 @@ export async function generateOpleverPdf(
             );
         }
 
-        if(data.installatie.audio){
-            text("Audio",{ useBold:true, gap:2 });
-            text("Ja",{ gap:2 });
-            dashedLine();
+        {
+            const audioBlokken = audioBlokkenVoorPdf(data);
+            for(const { titel, blok } of audioBlokken){
+                text(titel,{ useBold:true, gap:2 });
+                drawDataTable(
+                    ["Onderdeel","Aantal","Merk","Type","S/N"],
+                    audioTabelrijen(blok),
+                    [0.24, 0.12, 0.20, 0.22, 0.22]
+                );
+            }
         }
     }
 
@@ -1180,16 +1191,36 @@ export async function generateOpleverPdf(
         .filter(([,amount])=>amount)
         .map(([name,amount])=>[name, amount]);
 
+    const switchRegels =
+        [
+            ["Switch 5 poorten gigabit", data.materialen.switch5port],
+            ["Switch 8 poorten gigabit", data.materialen.switch8port],
+            ["Switch 5 poorten PoE gigabit", data.materialen.switch5portPoe],
+        ]
+        .filter(([,amount])=>amount)
+        .map(([name,amount])=>[name, amount]);
+
+    const splitterRegels =
+        [
+            ["HDMI splitter 1x2", data.materialen.hdmiSplitter1x2],
+            ["HDMI splitter 1x4", data.materialen.hdmiSplitter1x4],
+        ]
+        .filter(([,amount])=>amount)
+        .map(([name,amount])=>[name, amount]);
+
     const materiaalRegels = [
         ...beugelRegels,
         ...patchRegels,
         ...hdmiRegels,
+        ...splitterRegels,
+        ...switchRegels,
         ...verlengRegels,
     ];
 
     const heeftMaterialen =
         input.materials.length > 0
         || materiaalRegels.length > 0
+        || materiaalSnTabelrijen(data.materialen).length > 0
         || Boolean(data.materialen.opmerkingen.trim());
 
     if(heeftMaterialen){
@@ -1201,6 +1232,18 @@ export async function generateOpleverPdf(
             materiaalRegels,
             [0.82, 0.18]
         );
+    }
+
+    {
+        const snRijen = materiaalSnTabelrijen(data.materialen);
+        if(snRijen.length > 0){
+            text("Merk, type en serienummers",{ useBold:true, gap:2 });
+            drawDataTable(
+                ["Onderdeel","Aantal","Merk","Type","S/N"],
+                snRijen,
+                [0.24, 0.12, 0.20, 0.22, 0.22]
+            );
+        }
     }
 
     labelValue(

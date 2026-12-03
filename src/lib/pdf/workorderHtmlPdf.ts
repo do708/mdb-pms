@@ -5,15 +5,17 @@ import { mdbLogoDataUrl } from "@/lib/pdf/mdbBrand";
 
 import {
     ExtraKosten,
-    MateriaalStuk,
     OpleverData,
     SchermBlok,
     mergeOpleverData,
     parseAantal,
-    resizeMateriaalItems,
     resizeMediaplayerItems,
-    type AudioTypeBlok,
 } from "@/types/oplever";
+import {
+    audioBlokkenVoorPdf,
+    audioTabelrijen,
+    materiaalSnTabelrijen,
+} from "@/lib/pdf/opleverMateriaalRijen";
 import {
     summarizeVoorziening,
     werkzaamheidLabel,
@@ -23,7 +25,6 @@ import {
 } from "@/types/installatieRuimtes";
 import {
     OPLEVER_WERKZAAMHEDEN,
-    installatieStatusVanWerkzaamheid,
     isOpleverWerkzaamheid,
     vakTitel,
     werkzaamheidVanActie,
@@ -191,88 +192,10 @@ function extraDienstRegel(
 }
 
 
-function formatMateriaalStukken(
-    amount:string,
-    items:MateriaalStuk[] | undefined,
-    sns:unknown
-):string {
-
-    const snArr = Array.isArray(sns)
-        ? sns.map((s)=>typeof s === "string" ? s : "")
-        : [];
-
-    const rows =
-        Array.isArray(items) && items.length > 0
-        ? items
-        : snArr.map((sn)=>({ merk:"", type:"", sn }));
-
-    const details = rows
-        .map((row, i)=>{
-            const sn = (row.sn || snArr[i] || "").trim();
-            return [
-                row.merk?.trim(),
-                row.type?.trim(),
-                sn ? `S/N ${i + 1}: ${sn}` : ""
-            ].filter(Boolean).join(" · ");
-        })
-        .filter(Boolean);
-
-    return details.length ? `${amount} (${details.join("; ")})` : amount;
-
-}
-
-function materiaalStukTabelrijen(
-    onderdeel:string,
-    aantal:string,
-    items:MateriaalStuk[] | undefined
-):(string)[][] {
-    if(!(aantal || "").trim() && !(items && items.some((row)=>row.merk || row.type || row.sn))){
-        return [];
-    }
-    const n = Math.max(parseAantal(aantal), items?.length ?? 0, 1);
-    const rows = resizeMateriaalItems(items, n);
-    return rows.map((row, i)=>[
-        i === 0 ? onderdeel : "",
-        i === 0 ? (aantal || String(n)) : "",
-        row.merk,
-        row.type,
-        row.sn,
-    ]);
-}
-
-function audioMontageTabel(blok:AudioTypeBlok):string {
-    const rows:(string)[][] = [
-        ...materiaalStukTabelrijen("Audiospeler", blok.speler, blok.spelerItems),
-        ...materiaalStukTabelrijen("Versterker", blok.versterker, blok.versterkerItems),
-        ...materiaalStukTabelrijen("Volumeregelaar", blok.volumeregelaar, blok.volumeregelaarItems),
-    ];
-    if((blok.speakers || "").trim()){
-        rows.push(["Speakers", blok.speakers, "", "", ""]);
-    }
-    if((blok.speakersWand || "").trim()){
-        rows.push(["Aantal wand", blok.speakersWand, "", "", ""]);
-    }
-    if((blok.speakersPlafond || "").trim()){
-        rows.push(["Aantal plafond", blok.speakersPlafond, "", "", ""]);
-    }
-    if((blok.speakersSubwoofers || "").trim()){
-        rows.push(["Aantal subwoofers", blok.speakersSubwoofers, "", "", ""]);
-    }
-    if(blok.speakerKabelZelf === true){
-        rows.push([
-            "Speakerkabel (zelf getrokken)",
-            blok.speakerKabelMeter ? `${blok.speakerKabelMeter} m` : "Ja",
-            "",
-            "",
-            "",
-        ]);
-    } else if(blok.speakerKabelZelf === false){
-        rows.push(["Speakerkabel (zelf getrokken)", "Nee", "", "", ""]);
-    }
-
+function audioMontageTabel(blok:ReturnType<typeof audioBlokkenVoorPdf>[number]["blok"]):string {
     return dataTable(
         ["Onderdeel","Aantal","Merk","Type","S/N"],
-        rows,
+        audioTabelrijen(blok),
         "data-table",
         ["24%","12%","20%","22%","22%"]
     );
@@ -1040,59 +963,20 @@ function opleverSections(
             i.mediaplayers && i.aantalMediaplayers ? row("Aantal mediaplayers",textAnswer(i.aantalMediaplayers)) : ""
         ].join(""));
 
-    const audioBlokHeeftGegevens = (blok:AudioTypeBlok | undefined)=>
-        Boolean(
-            blok &&
-            (blok.speler || blok.versterker || blok.volumeregelaar || blok.speakers
-                || blok.speakersWand || blok.speakersPlafond || blok.speakersSubwoofers
-                || blok.speakerKabelZelf !== null || blok.speakerKabelMeter)
-        );
-
-    const audioPdfVanBlok = (blok:AudioTypeBlok, titel:string, status?:string)=>
-        cardSection(
-            titel,
-            [
-                status ? `<p class="table-sub">${esc(status)}</p>` : "",
-                audioMontageTabel(blok)
-            ].join("")
-        );
-
-    const audioTypes = OPLEVER_WERKZAAMHEDEN
-        .map((item)=>item.key)
-        .filter((type)=>{
-            const blok = i.audioPerType?.[type];
-            return audioBlokHeeftGegevens(blok);
-        });
-
-    const audioPdfBlocks =
-        audioTypes.length > 0
-        ? audioTypes.map((type)=>
-            audioPdfVanBlok(
-                i.audioPerType?.[type] as AudioTypeBlok,
-                vakTitel("Audio", type),
-                installatieStatusVanWerkzaamheid(type)
-            )
-          ).join("")
-        : i.audio === true
-        ? audioPdfVanBlok(
-            {
-                speler: i.audioSpeler,
-                versterker: i.audioVersterker,
-                volumeregelaar: i.audioVolumeregelaar,
-                speakers: i.audioSpeakers,
-                speakersWand: i.audioSpeakersWand,
-                speakersPlafond: i.audioSpeakersPlafond,
-                speakersSubwoofers: i.audioSpeakersSubwoofers,
-                speakerKabelZelf: i.audioSpeakerKabelZelf,
-                speakerKabelMeter: i.audioSpeakerKabelMeter,
-                spelerItems: i.audioSpelerItems,
-                versterkerItems: i.audioVersterkerItems,
-                volumeregelaarItems: i.audioVolumeregelaarItems,
-            },
-            "Audio",
-            i.audioStatus
-          )
-        : qaBlock(
+    const audioPdfBlocks = (()=>{
+        const blokken = audioBlokkenVoorPdf(data);
+        if(blokken.length > 0){
+            return blokken.map(({ titel, status, blok })=>
+                cardSection(
+                    titel,
+                    [
+                        status ? `<p class="table-sub">${esc(status)}</p>` : "",
+                        audioMontageTabel(blok)
+                    ].join("")
+                )
+            ).join("");
+        }
+        return qaBlock(
             "Audio",
             i.audioAndersTekst
                 ? row(
@@ -1101,6 +985,7 @@ function opleverSections(
                   )
                 : ""
           );
+    })();
 
 
     const modules = `
@@ -1222,6 +1107,7 @@ function opleverSections(
   ${
     (
         materiaalRegels.length > 0
+        || materiaalSnTabelrijen(m).length > 0
         || (m.opmerkingen && String(m.opmerkingen).trim())
     )
     ? `
@@ -1233,32 +1119,18 @@ function opleverSections(
         "data-table materials-table",
         ["82%","18%"]
     )}
-    ${m.multicast === true ? (()=>{
-        const zender = (m.multicastZenderItems && m.multicastZenderItems[0]) || {
-            merk:"",
-            type:"",
-            sn: m.multicastZenderSn || ""
-        };
-        const ontvangers = resizeMateriaalItems(
-            m.multicastOntvangerItems,
-            parseAantal(m.multicastOntvangers)
-        );
-        return `<p class="table-sub">Multicast set — merk/type van de zender geldt voor alle ontvangers</p>${dataTable(
+    ${(()=>{
+        const snRijen = materiaalSnTabelrijen(m);
+        if(snRijen.length === 0){
+            return "";
+        }
+        return `<p class="table-sub">Merk, type en serienummers</p>${dataTable(
             ["Onderdeel","Aantal","Merk","Type","S/N"],
-            [
-                ["Zender 1", m.multicastZenders || "1", zender.merk, zender.type, zender.sn],
-                ...ontvangers.map((row, i)=>[
-                    `Ontvanger ${i + 1}`,
-                    i === 0 ? (m.multicastOntvangers || "") : "",
-                    "",
-                    "",
-                    row.sn,
-                ]),
-            ],
+            snRijen,
             "data-table",
             ["24%","12%","20%","22%","22%"]
         )}`;
-    })() : ""}
+    })()}
     ${m.opmerkingen ? `<div class="description-box" style="margin-top:6px">${esc(m.opmerkingen)}</div>` : ""}
   </div>` : ""}
 
