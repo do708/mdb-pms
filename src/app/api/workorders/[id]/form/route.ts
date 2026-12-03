@@ -12,6 +12,7 @@ import {
 } from "@/types/oplever";
 import { ontbrekendeSchermKenmerken } from "@/types/installatieRuimtes";
 import { ontbrekendeVideowallPanelen } from "@/lib/workorders/videowallPanelen";
+import { heeftGroep, modulesVanWerkbon } from "@/lib/workorders/opleverModules";
 
 
 
@@ -55,21 +56,49 @@ export async function PUT(
                 body.formData
             );
 
+        const bestaande = await prisma.workorder.findUnique({
+            where: { id },
+            select: {
+                opleverModules: true,
+                forms: {
+                    take: 1,
+                    select: {
+                        formType: { select: { key: true } },
+                    },
+                },
+            },
+        });
+
+        const modules = modulesVanWerkbon({
+            opleverModules: bestaande?.opleverModules,
+            formKey: bestaande?.forms[0]?.formType?.key ?? null,
+        });
+
         const veldenFout =
             [
                 ontbrekendeMateriaalSerienummers(formData),
-                ontbrekendeSchermKenmerken(formData.installatie.ruimtes),
-                ontbrekendeVideowallPanelen(
-                    formData.installatie.videowallPerType,
-                    formData.installatie.videowallVelden,
-                    formData.installatie.videowallItemsPerType
-                ),
-                ontbrekendeKioskKenmerken(formData.installatie.kioskBlokken),
-                ontbrekendeMediaplayerKenmerken(
-                    formData.installatie.mediaplayersItemsPerType,
-                    formData.installatie.mediaplayersPerType,
-                    formData.installatie.aantalMediaplayers
-                )
+                heeftGroep(modules, "schermen")
+                    ? ontbrekendeSchermKenmerken(formData.installatie.ruimtes)
+                    : null,
+                heeftGroep(modules, "videowall")
+                    ? ontbrekendeVideowallPanelen(
+                          formData.installatie.videowallPerType,
+                          formData.installatie.videowallVelden,
+                          formData.installatie.videowallItemsPerType
+                      )
+                    : null,
+                heeftGroep(modules, "kiosk")
+                    ? ontbrekendeKioskKenmerken(
+                          formData.installatie.kioskBlokken
+                      )
+                    : null,
+                heeftGroep(modules, "mediaplayers")
+                    ? ontbrekendeMediaplayerKenmerken(
+                          formData.installatie.mediaplayersItemsPerType,
+                          formData.installatie.mediaplayersPerType,
+                          formData.installatie.aantalMediaplayers
+                      )
+                    : null,
             ]
             .filter(Boolean)
             .join(" ");

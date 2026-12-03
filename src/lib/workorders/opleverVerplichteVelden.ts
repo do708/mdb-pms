@@ -1,5 +1,6 @@
 import { EVALUE8_SECTIES } from "@/lib/workorders/evalue8Formulier";
 import {
+    heeftGroep,
     heeftModule,
     toonChecklist,
     type OpleverModule,
@@ -48,45 +49,55 @@ export function eersteOntbrekendeOpleverVeld(
 ): OpleverVeldFout | null {
     const mods = modules as OpleverModule[];
 
-    for (const ruimte of data.installatie.ruimtes) {
-        for (const scherm of ruimte.schermen) {
-            if (!schermVerplichteVeldenCompleet(scherm)) {
-                return {
-                    field: `scherm-${scherm.id}`,
-                    message:
-                        ontbrekendeSchermKenmerken(data.installatie.ruimtes)
-                        || "Vul de verplichte schermgegevens in.",
-                };
+    if (heeftGroep(mods, "schermen")) {
+        for (const ruimte of data.installatie.ruimtes) {
+            for (const scherm of ruimte.schermen) {
+                if (!schermVerplichteVeldenCompleet(scherm)) {
+                    return {
+                        field: `scherm-${scherm.id}`,
+                        message:
+                            ontbrekendeSchermKenmerken(
+                                data.installatie.ruimtes
+                            )
+                            || "Vul de verplichte schermgegevens in.",
+                    };
+                }
             }
         }
     }
 
-    const videowallFout = ontbrekendeVideowallPanelen(
-        data.installatie.videowallPerType,
-        data.installatie.videowallVelden,
-        data.installatie.videowallItemsPerType
-    );
-    if (videowallFout) {
-        return { field: "videowall", message: videowallFout };
+    if (heeftGroep(mods, "videowall")) {
+        const videowallFout = ontbrekendeVideowallPanelen(
+            data.installatie.videowallPerType,
+            data.installatie.videowallVelden,
+            data.installatie.videowallItemsPerType
+        );
+        if (videowallFout) {
+            return { field: "videowall", message: videowallFout };
+        }
     }
 
-    const kioskFout = ontbrekendeKioskKenmerken(
-        data.installatie.kioskBlokken
-    );
-    if (kioskFout) {
-        return {
-            field: "kiosk",
-            message: kioskFout,
-        };
+    if (heeftGroep(mods, "kiosk")) {
+        const kioskFout = ontbrekendeKioskKenmerken(
+            data.installatie.kioskBlokken
+        );
+        if (kioskFout) {
+            return {
+                field: "kiosk",
+                message: kioskFout,
+            };
+        }
     }
 
-    const playerFout = ontbrekendeMediaplayerKenmerken(
-        data.installatie.mediaplayersItemsPerType,
-        data.installatie.mediaplayersPerType,
-        data.installatie.aantalMediaplayers
-    );
-    if (playerFout) {
-        return { field: "mediaplayers", message: playerFout };
+    if (heeftGroep(mods, "mediaplayers")) {
+        const playerFout = ontbrekendeMediaplayerKenmerken(
+            data.installatie.mediaplayersItemsPerType,
+            data.installatie.mediaplayersPerType,
+            data.installatie.aantalMediaplayers
+        );
+        if (playerFout) {
+            return { field: "mediaplayers", message: playerFout };
+        }
     }
 
     if (heeftModule(mods, "evalue8")) {
