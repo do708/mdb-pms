@@ -286,68 +286,25 @@ export default function UserDocumentsPanel({ userId, canEdit }: Props) {
                     Nog geen documenten toegevoegd.
                 </p>
             ) : (
-                <>
-                    {/* Desktop / tablet table */}
-                    <div className="hidden overflow-x-auto md:block">
-                        <table className="w-full min-w-[56rem] table-fixed border-collapse text-left text-sm">
-                            <thead>
-                                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                                    <th className="w-[11rem] py-2 pr-2 font-semibold">
-                                        Type
-                                    </th>
-                                    <th className="w-[8.5rem] py-2 pr-2 font-semibold">
-                                        Nummer
-                                    </th>
-                                    <th className="w-[24rem] py-2 pr-2 font-semibold">
-                                        Verloop
-                                    </th>
-                                    <th className="py-2 pr-2 font-semibold">
-                                        Bestand
-                                    </th>
-                                    <th className="w-[7.5rem] py-2 font-semibold">
-                                        Acties
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {docs.map((doc) => (
-                                    <DocumentTableRow
-                                        key={doc.id}
-                                        doc={doc}
-                                        canEdit={canEdit}
-                                        busy={savingId === doc.id}
-                                        onPatch={patchDoc}
-                                        onRemove={removeDoc}
-                                    />
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {/* Mobile cards */}
-                    <ul className="space-y-3 md:hidden">
-                        {docs.map((doc) => (
-                            <li
-                                key={doc.id}
-                                className="space-y-3 rounded-xl border border-slate-200 p-3"
-                            >
-                                <DocumentFields
-                                    doc={doc}
-                                    canEdit={canEdit}
-                                    busy={savingId === doc.id}
-                                    onPatch={patchDoc}
-                                    onRemove={removeDoc}
-                                />
-                            </li>
-                        ))}
-                    </ul>
-                </>
+                <ul className="divide-y divide-slate-100 overflow-visible rounded-xl border border-slate-200">
+                    {docs.map((doc) => (
+                        <li key={doc.id} className="p-3">
+                            <DocumentRow
+                                doc={doc}
+                                canEdit={canEdit}
+                                busy={savingId === doc.id}
+                                onPatch={patchDoc}
+                                onRemove={removeDoc}
+                            />
+                        </li>
+                    ))}
+                </ul>
             )}
         </section>
     );
 }
 
-function DocumentTableRow(props: {
+function DocumentRow(props: {
     doc: UserDocumentDto;
     canEdit: boolean;
     busy: boolean;
@@ -365,106 +322,40 @@ function DocumentTableRow(props: {
     const { doc, canEdit, busy, onPatch, onRemove } = props;
 
     return (
-        <tr className="border-b border-slate-100 align-middle">
-            <td className="py-2 pr-2 align-middle">
+        <div className="flex items-start gap-2">
+            <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[11rem_8.5rem_minmax(0,1fr)] lg:grid-cols-[11rem_8.5rem_minmax(0,1fr)_minmax(8rem,12rem)]">
                 <TypeSelect
                     value={doc.type}
                     disabled={!canEdit || busy}
                     onChange={(type) => void onPatch(doc.id, { type })}
                 />
-            </td>
-            <td className="py-2 pr-2 align-middle">
                 <NumberInput
                     value={doc.number}
                     disabled={!canEdit || busy}
                     onCommit={(number) => void onPatch(doc.id, { number })}
                 />
-            </td>
-            <td className="py-2 pr-2 align-middle whitespace-nowrap">
                 <ExpiryFields
                     doc={doc}
                     disabled={!canEdit || busy}
                     onPatch={(patch) => void onPatch(doc.id, patch)}
                 />
-            </td>
-            <td className="py-2 pr-2 align-middle">
-                <FileLink doc={doc} />
-            </td>
-            <td className="py-2 pl-1 align-middle">
-                {canEdit ? (
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void onRemove(doc.id)}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-red-200 px-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                    >
-                        <Trash2 className="h-4 w-4 shrink-0" />
-                        Verwijderen
-                    </button>
-                ) : null}
-            </td>
-        </tr>
-    );
-}
-
-function DocumentFields(props: {
-    doc: UserDocumentDto;
-    canEdit: boolean;
-    busy: boolean;
-    onPatch: (
-        id: string,
-        patch: Partial<{
-            type: string;
-            number: string;
-            expiresAt: string | null;
-            neverExpires: boolean;
-        }>
-    ) => Promise<void>;
-    onRemove: (id: string) => Promise<void>;
-}) {
-    const { doc, canEdit, busy, onPatch, onRemove } = props;
-
-    return (
-        <>
-            <div className="flex items-start justify-between gap-2">
-                <FileLink doc={doc} />
-                {canEdit ? (
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void onRemove(doc.id)}
-                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-red-200 px-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                    >
-                        <Trash2 className="h-4 w-4 shrink-0" />
-                        Verwijderen
-                    </button>
-                ) : null}
+                <div className="min-w-0 self-center">
+                    <FileLink doc={doc} />
+                </div>
             </div>
-            <label className="block">
-                <span className="text-xs text-slate-500">Type</span>
-                <TypeSelect
-                    value={doc.type}
-                    disabled={!canEdit || busy}
-                    onChange={(type) => void onPatch(doc.id, { type })}
-                />
-            </label>
-            <label className="block">
-                <span className="text-xs text-slate-500">Nummer</span>
-                <NumberInput
-                    value={doc.number}
-                    disabled={!canEdit || busy}
-                    onCommit={(number) => void onPatch(doc.id, { number })}
-                />
-            </label>
-            <div>
-                <span className="text-xs text-slate-500">Verloop</span>
-                <ExpiryFields
-                    doc={doc}
-                    disabled={!canEdit || busy}
-                    onPatch={(patch) => void onPatch(doc.id, patch)}
-                />
-            </div>
-        </>
+            {canEdit ? (
+                <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void onRemove(doc.id)}
+                    aria-label="Document verwijderen"
+                    title="Verwijderen"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-300 bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50"
+                >
+                    <Trash2 className="h-5 w-5" />
+                </button>
+            ) : null}
+        </div>
     );
 }
 
