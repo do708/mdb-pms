@@ -28,6 +28,12 @@ import {
     specSelectClassName,
 } from "@/components/ui/SpecLayout";
 import { formatHoursDisplay } from "@/lib/hours";
+import {
+    addDays,
+    inIsoWeek,
+    startOfIsoWeek,
+    weekLabelNl,
+} from "@/lib/projects/week";
 import { filterEngineersForDay } from "@/constants/staffKind";
 import {
     inferTermijnAantal,
@@ -70,6 +76,7 @@ interface ProjectDetail {
     termijn3Factuurnummer: string | null;
     termijn4Factuurnummer: string | null;
     intakeTekst: string | null;
+    billingType?: string;
     gebruikteUren: number;
     parkeerKosten?: number;
     materiaalKosten: number;
@@ -79,6 +86,7 @@ interface ProjectDetail {
         uren: number;
         omschrijving: string | null;
         kilometers: number | null;
+        reisuren?: number | null;
         parkeerkosten?: number | null;
         createdAt: string;
         user: { id: string; name: string | null; email: string };
@@ -197,6 +205,9 @@ export default function ProjectDetailPage() {
     const [geoffreerdeUren, setGeoffreerdeUren] = useState("");
     const [geoffreerdBedrag, setGeoffreerdBedrag] = useState("");
 
+    const [weekStart, setWeekStart] = useState(() =>
+        startOfIsoWeek(new Date())
+    );
     const [urenDatum, setUrenDatum] = useState(todayIso());
     const [urenAantal, setUrenAantal] = useState("");
     const [urenOmschrijving, setUrenOmschrijving] = useState("");
@@ -357,6 +368,7 @@ export default function ProjectDetailPage() {
                 totaal: number;
                 regels: number;
                 km: number;
+                reisuren: number;
                 parkeer: number;
             }
         >();
@@ -368,12 +380,14 @@ export default function ProjectDetailPage() {
                 totaal: 0,
                 regels: 0,
                 km: 0,
+                reisuren: 0,
                 parkeer: 0,
             };
 
             bestaand.totaal += row.uren;
             bestaand.regels += 1;
             bestaand.km += row.kilometers ?? 0;
+            bestaand.reisuren += row.reisuren ?? 0;
             bestaand.parkeer += row.parkeerkosten ?? 0;
             map.set(key, bestaand);
         }
@@ -923,6 +937,10 @@ export default function ProjectDetailPage() {
     }
 
     const huidigProject = project;
+    const isUrenProject = project.billingType === "uren";
+    const weekUren = project.uren.filter((row) =>
+        inIsoWeek(row.datum, weekStart)
+    );
 
     function printUrenoverzicht() {
         const vorigeTitel = document.title;
@@ -949,6 +967,11 @@ export default function ProjectDetailPage() {
                 title={
                     <>
                         {project.number} · {project.name}
+                        {isUrenProject ? (
+                            <span className="ml-2 text-xs font-semibold text-[#0066FF] bg-sky-50 border border-sky-100 rounded-lg px-2 py-0.5 align-middle">
+                                Urenproject
+                            </span>
+                        ) : null}
                         {project.location || project.plaats ? (
                             <span className="text-gray-600 font-normal">
                                 {" "}
@@ -1160,6 +1183,7 @@ export default function ProjectDetailPage() {
                                     <option value="afgerond">Afgerond</option>
                                 </select>
                             </label>
+                            {project.billingType !== "uren" ? (
                             <label className="block">
                                 <SpecFieldLabel>Geoffreerde uren</SpecFieldLabel>
                                 <input
@@ -1192,6 +1216,7 @@ export default function ProjectDetailPage() {
                                     placeholder="Bijv. 20000"
                                 />
                             </label>
+                            ) : null}
                         </div>
                         <button
                             type="button"
@@ -1213,7 +1238,7 @@ export default function ProjectDetailPage() {
                 onChanged={loadProject}
             />
 
-            {isOffice ? (
+            {isOffice && !isUrenProject ? (
                 <>
                     <div className="grid lg:grid-cols-2 gap-4">
                         <SpecPageCard>
@@ -1599,9 +1624,76 @@ export default function ProjectDetailPage() {
                 </SpecPageCard>
             ) : null}
 
+            {isUrenProject ? (
+                <SpecPageCard>
+                    <SpecPanel
+                        title="Weekoverzicht"
+                        hint="Voor facturatie van inhuur: werkuren + reistijd (heen en terug) per week."
+                        actions={
+                            <button
+                                type="button"
+                                disabled={weekUren.length === 0}
+                                onClick={printUrenoverzicht}
+                                className="inline-flex items-center rounded-lg bg-[#0066FF] px-3 py-2 text-sm font-semibold text-white hover:bg-[#0052cc] disabled:opacity-50"
+                            >
+                                Week afdrukken
+                            </button>
+                        }
+                    >
+                        <div className="flex flex-wrap items-center gap-2 mb-3">
+                            <button
+                                type="button"
+                                className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm"
+                                onClick={() =>
+                                    setWeekStart((prev) =>
+                                        startOfIsoWeek(addDays(prev, -7))
+                                    )
+                                }
+                            >
+                                ← Vorige
+                            </button>
+                            <span className="text-sm font-medium">
+                                {weekLabelNl(weekStart)}
+                            </span>
+                            <button
+                                type="button"
+                                className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm"
+                                onClick={() =>
+                                    setWeekStart((prev) =>
+                                        startOfIsoWeek(addDays(prev, 7))
+                                    )
+                                }
+                            >
+                                Volgende →
+                            </button>
+                        </div>
+                        {weekUren.length === 0 ? (
+                            <p className="text-sm text-gray-500">
+                                Geen uren in deze week.
+                            </p>
+                        ) : (
+                            <p className="text-sm text-gray-700">
+                                {weekUren.reduce((s, r) => s + r.uren, 0).toFixed(2)}{" "}
+                                uur werk ·{" "}
+                                {weekUren
+                                    .reduce((s, r) => s + (r.reisuren ?? 0), 0)
+                                    .toFixed(2)}{" "}
+                                uur reistijd ·{" "}
+                                {weekUren.reduce(
+                                    (s, r) => s + (r.kilometers ?? 0),
+                                    0
+                                )}{" "}
+                                km
+                            </p>
+                        )}
+                    </SpecPanel>
+                </SpecPageCard>
+            ) : null}
+
             <SpecPageCard>
                 <SpecPanel
                     title="Urenlog"
+                    hint="Km en reistijd: Monitorweg ↔ projectadres, heen en terug, één keer per monteur per dag."
                     actions={
                         project.uren.length > 0 ? (
                             <button
@@ -1625,6 +1717,12 @@ export default function ProjectDetailPage() {
                                         </span>
                                         <span className="text-gray-600">
                                             {row.totaal.toFixed(1)} uur
+                                            {row.reisuren > 0 ? (
+                                                <span className="text-gray-500">
+                                                    {" "}
+                                                    · {formatHoursDisplay(row.reisuren)} reis
+                                                </span>
+                                            ) : null}
                                             {row.km > 0 ? (
                                                 <span className="text-gray-500">
                                                     {" "}
@@ -1776,9 +1874,14 @@ export default function ProjectDetailPage() {
                                 placeholder="Bijv. 12,50"
                                 className={`${specInputClassName} min-h-[48px]`}
                             />
-                            <p className="text-xs text-gray-500 mt-1">
+                                <p className="text-xs text-gray-500 mt-1">
                                 Eén bedrag voor deze boeking (niet per
                                 extra monteur).
+                            </p>
+                            <p className="text-xs text-gray-500 mt-2">
+                                Km en reistijd worden automatisch gezet:
+                                Monitorweg ↔ projectadres, heen en terug
+                                (één keer per monteur per dag).
                             </p>
                         </label>
 
@@ -1804,6 +1907,7 @@ export default function ProjectDetailPage() {
                                     <th className="py-2 pr-4">Datum</th>
                                     <th className="py-2 pr-4">Monteur</th>
                                     <th className="py-2 pr-4">Uren</th>
+                                    <th className="py-2 pr-4">Reisuren</th>
                                     <th className="py-2 pr-4">Km</th>
                                     <th className="py-2 pr-4">Parkeren</th>
                                     <th className="py-2 pr-4">Geboekt door</th>
@@ -1831,6 +1935,13 @@ export default function ProjectDetailPage() {
                                         <td className="py-2 pr-4">
                                             {formatHoursDisplay(row.uren) ||
                                                 row.uren}
+                                        </td>
+                                        <td className="py-2 pr-4">
+                                            {row.reisuren != null
+                                                ? formatHoursDisplay(
+                                                      row.reisuren
+                                                  ) || row.reisuren
+                                                : "—"}
                                         </td>
                                         <td className="py-2 pr-4">
                                             {row.kilometers != null
@@ -2040,10 +2151,27 @@ export default function ProjectDetailPage() {
                 customerName={project.customer.name}
                 location={project.location}
                 plaats={project.plaats}
-                uren={project.uren}
-                perMonteur={urenPerMonteur}
-                totaalUren={project.gebruikteUren}
-                totaalParkeer={project.parkeerKosten ?? 0}
+                uren={isUrenProject ? weekUren : project.uren}
+                perMonteur={urenPerMonteur.filter((row) =>
+                    isUrenProject
+                        ? weekUren.some(
+                              (u) => monteurLabel(u.user) === row.naam
+                          )
+                        : true
+                )}
+                totaalUren={
+                    isUrenProject
+                        ? weekUren.reduce((s, r) => s + r.uren, 0)
+                        : project.gebruikteUren
+                }
+                totaalParkeer={
+                    isUrenProject
+                        ? weekUren.reduce(
+                              (s, r) => s + (r.parkeerkosten ?? 0),
+                              0
+                          )
+                        : (project.parkeerKosten ?? 0)
+                }
             />
         </PageShell>
     );

@@ -13,6 +13,8 @@ import {
     toIsoDay,
 } from "@/constants/staffKind";
 import { ensureProjectPlanningEvent } from "@/lib/projects/ensurePlanningEvent";
+import { syncEngineerDayKilometers } from "@/lib/travel/syncEngineerDayKilometers";
+import { ensureProjectUrenTravelColumns } from "@/lib/prismaEnsure";
 
 export async function GET(
     request: Request,
@@ -225,6 +227,8 @@ export async function POST(
             );
         }
 
+        await ensureProjectUrenTravelColumns();
+
         await prisma.$transaction(
             userIds.map((userId, index) =>
                 prisma.projectUur.create({
@@ -257,6 +261,16 @@ export async function POST(
                     })
                 )
             );
+        }
+
+        try {
+            await Promise.all(
+                userIds.map((userId) =>
+                    syncEngineerDayKilometers(userId, datum)
+                )
+            );
+        } catch (travelError) {
+            console.error("PROJECT UREN TRAVEL", travelError);
         }
 
         const detail = await loadProjectDetail(id);
@@ -306,12 +320,36 @@ export async function DELETE(
 
         const { id } = await context.params;
 
+        await ensureProjectUrenTravelColumns();
+
+        const bestaande = await prisma.projectUur.findFirst({
+            where: {
+                id: urenId,
+                projectId: id,
+            },
+            select: {
+                userId: true,
+                datum: true,
+            },
+        });
+
         await prisma.projectUur.deleteMany({
             where: {
                 id: urenId,
                 projectId: id,
             },
         });
+
+        if (bestaande) {
+            try {
+                await syncEngineerDayKilometers(
+                    bestaande.userId,
+                    bestaande.datum
+                );
+            } catch (travelError) {
+                console.error("PROJECT UREN TRAVEL DELETE", travelError);
+            }
+        }
 
         const detail = await loadProjectDetail(id);
 

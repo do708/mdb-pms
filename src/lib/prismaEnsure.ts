@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { ensureUserDocumentsTable } from "@/lib/users/ensureUserDocuments";
 
+let projectTravelKlaar = false;
 let kolomKlaar = false;
 let pakbonTabellenKlaar = false;
 let gereedschapUserColsKlaar = false;
@@ -307,6 +308,23 @@ export async function ensureGereedschapSchema(): Promise<void> {
  * Aanroepen vanuit auth-guards zodat o.a. dashboard (`assignedUser: true`)
  * niet crasht wanneer `npm run db:migrate` nog niet op Production is gedraaid.
  */
+export async function ensureProjectUrenTravelColumns(): Promise<void> {
+    if (projectTravelKlaar) {
+        return;
+    }
+    try {
+        await prisma.$executeRawUnsafe(
+            `ALTER TABLE "ProjectUur" ADD COLUMN IF NOT EXISTS "reisuren" DOUBLE PRECISION`
+        );
+        await prisma.$executeRawUnsafe(
+            `ALTER TABLE "Project" ADD COLUMN IF NOT EXISTS "billingType" TEXT NOT NULL DEFAULT 'offerte'`
+        );
+        projectTravelKlaar = true;
+    } catch (error) {
+        console.error("ENSURE PROJECT UREN TRAVEL", error);
+    }
+}
+
 export async function ensureProductionSchema(): Promise<void> {
     // User-cols synchroon eerst — daarna parallel de rest.
     await ensureGereedschapUserColumns();
@@ -315,5 +333,6 @@ export async function ensureProductionSchema(): Promise<void> {
         ensurePakbonTables(),
         ensureGereedschapSchema(),
         ensureUserDocumentsTable(),
+        ensureProjectUrenTravelColumns(),
     ]);
 }

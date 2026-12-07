@@ -31,6 +31,7 @@ type ProjectExportInput = {
         datum: Date;
         uren: { toString(): string } | number;
         kilometers: number | null;
+        reisuren?: number | null;
         parkeerkosten?: { toString(): string } | number | null;
         omschrijving: string | null;
         createdAt?: Date;
@@ -196,7 +197,8 @@ export async function buildProjectExportWorkbook(
         { key: "e", width: 22 },
         { key: "f", width: 18 },
         { key: "g", width: 22 },
-        { key: "h", width: 28 },
+        { key: "h", width: 22 },
+        { key: "i", width: 28 },
     ];
 
     const gebruikteUren = project.uren.reduce(
@@ -408,6 +410,7 @@ export async function buildProjectExportWorkbook(
         "Datum",
         "Monteur",
         "Uren",
+        "Reisuren",
         "Kilometers",
         "Parkeerkosten",
         "Geboekt door",
@@ -436,20 +439,24 @@ export async function buildProjectExportWorkbook(
                 decimalToNumber(u.uren)
             );
             sheet.getCell(`D${row}`).value =
+                u.reisuren != null
+                    ? hoursDisplay(u.reisuren)
+                    : "—";
+            sheet.getCell(`E${row}`).value =
                 u.kilometers != null ? Math.round(u.kilometers) : "—";
-            sheet.getCell(`E${row}`).value = money(
+            sheet.getCell(`F${row}`).value = money(
                 decimalToNumber(u.parkeerkosten)
             );
-            sheet.getCell(`F${row}`).value = geboektDoor;
-            sheet.getCell(`G${row}`).value = u.createdAt
+            sheet.getCell(`G${row}`).value = geboektDoor;
+            sheet.getCell(`H${row}`).value = u.createdAt
                 ? formatDateTimeNl(u.createdAt)
                 : "—";
-            sheet.getCell(`H${row}`).value = u.omschrijving || "—";
-            ["A", "B", "C", "D", "E", "F", "G", "H"].forEach((col) =>
+            sheet.getCell(`I${row}`).value = u.omschrijving || "—";
+            ["A", "B", "C", "D", "E", "F", "G", "H", "I"].forEach((col) =>
                 styleValue(sheet.getCell(`${col}${row}`))
             );
             if (alt) {
-                styleAltRow(sheet, row, ["A", "B", "C", "D", "E", "F", "G", "H"]);
+                styleAltRow(sheet, row, ["A", "B", "C", "D", "E", "F", "G", "H", "I"]);
             }
             alt = !alt;
             row += 1;
@@ -458,9 +465,12 @@ export async function buildProjectExportWorkbook(
         sheet.getCell(`A${row}`).value = "Totaal";
         sheet.getCell(`B${row}`).value = "";
         sheet.getCell(`C${row}`).value = hoursDisplay(gebruikteUren);
-        sheet.getCell(`D${row}`).value = Math.round(totaalKm);
-        sheet.getCell(`E${row}`).value = money(totaalParkeer);
-        styleTotalRow(sheet, row, ["A", "B", "C", "D", "E"]);
+        sheet.getCell(`D${row}`).value = hoursDisplay(
+            project.uren.reduce((s, u) => s + (u.reisuren ?? 0), 0)
+        );
+        sheet.getCell(`E${row}`).value = Math.round(totaalKm);
+        sheet.getCell(`F${row}`).value = money(totaalParkeer);
+        styleTotalRow(sheet, row, ["A", "B", "C", "D", "E", "F"]);
         row += 1;
     }
 

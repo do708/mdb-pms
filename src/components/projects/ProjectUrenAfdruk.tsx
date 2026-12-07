@@ -13,6 +13,7 @@ export type ProjectUrenAfdrukRow = {
     uren: number;
     omschrijving: string | null;
     kilometers: number | null;
+    reisuren?: number | null;
     parkeerkosten?: number | null;
     createdAt: string;
     user: UrenPersoon;
@@ -24,6 +25,7 @@ export type ProjectUrenAfdrukMonteur = {
     totaal: number;
     regels: number;
     km: number;
+    reisuren?: number;
     parkeer: number;
 };
 
@@ -151,6 +153,9 @@ export default function ProjectUrenAfdruk({
                             <th className="py-1.5 pr-3 font-semibold">
                                 Uren
                             </th>
+                            <th className="py-1.5 pr-3 font-semibold">
+                                Reisuren
+                            </th>
                             <th className="py-1.5 pr-3 font-semibold">Km</th>
                             <th className="py-1.5 pr-3 font-semibold">
                                 Parkeren
@@ -169,6 +174,11 @@ export default function ProjectUrenAfdruk({
                                     {formatUren(row.totaal)}
                                 </td>
                                 <td className="py-1.5 pr-3">
+                                    {(row.reisuren ?? 0) > 0
+                                        ? formatUren(row.reisuren ?? 0)
+                                        : "—"}
+                                </td>
+                                <td className="py-1.5 pr-3">
                                     {row.km > 0 ? formatKm(row.km) : "—"}
                                 </td>
                                 <td className="py-1.5 pr-3">
@@ -185,6 +195,14 @@ export default function ProjectUrenAfdruk({
                             <td className="py-1.5 pr-3">Totaal</td>
                             <td className="py-1.5 pr-3">
                                 {formatUren(totaalUren)}
+                            </td>
+                            <td className="py-1.5 pr-3">
+                                {formatUren(
+                                    uren.reduce(
+                                        (s, r) => s + (r.reisuren ?? 0),
+                                        0
+                                    )
+                                )}
                             </td>
                             <td className="py-1.5 pr-3">
                                 {totaalKm > 0 ? formatKm(totaalKm) : "—"}
@@ -217,6 +235,9 @@ export default function ProjectUrenAfdruk({
                             </th>
                             <th className="py-1.5 pr-3 font-semibold">
                                 Uren
+                            </th>
+                            <th className="py-1.5 pr-3 font-semibold">
+                                Reisuren
                             </th>
                             <th className="py-1.5 pr-3 font-semibold">Km</th>
                             <th className="py-1.5 pr-3 font-semibold">
@@ -252,6 +273,11 @@ export default function ProjectUrenAfdruk({
                                     </td>
                                     <td className="py-1.5 pr-3">
                                         {formatUren(row.uren)}
+                                    </td>
+                                    <td className="py-1.5 pr-3">
+                                        {(row.reisuren ?? 0) > 0
+                                            ? formatUren(row.reisuren ?? 0)
+                                            : "—"}
                                     </td>
                                     <td className="py-1.5 pr-3">
                                         {formatKm(row.kilometers)}

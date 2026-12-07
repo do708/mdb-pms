@@ -270,7 +270,8 @@ export async function syncEngineerDayKilometers(
                     id:pu.id
                 },
                 data:{
-                    kilometers:null
+                    kilometers:null,
+                    reisuren:null
                 }
             });
             continue;
@@ -297,37 +298,22 @@ export async function syncEngineerDayKilometers(
         Array.from(byProjectAddress.values())
         .sort((a,b)=>a.sortAt - b.sortAt);
 
-    const projectStops: Stop[] =
-        projectGroups.map((g, index)=>({
-            id:String(index),
-            sortAt:g.sortAt,
-            address:g.address,
-            ownsStoredFields:true
-        }));
-
-    const projectShare =
-        await routeShareForStops(projectStops);
-
     for(const group of projectGroups){
-
-        const km =
-            projectShare.kmPerStop;
-
-        const perRow =
-            km != null
-            && group.rowIds.length > 0
-            ?
-            Math.round(km / group.rowIds.length)
-            :
-            null;
+        const route =
+            await officeRouteFromJobs([group.address]);
+        const firstId = group.rowIds[0];
 
         for(const rowId of group.rowIds){
+            const isFirst = rowId === firstId;
             await prisma.projectUur.update({
                 where:{
                     id:rowId
                 },
                 data:{
-                    kilometers:perRow
+                    kilometers:
+                        isFirst ? route?.kilometers ?? null : null,
+                    reisuren:
+                        isFirst ? route?.reisuren ?? null : null,
                 }
             });
         }
@@ -354,10 +340,14 @@ export async function clearAllAutoKilometers(): Promise<{
         }),
         prisma.projectUur.updateMany({
             where: {
-                kilometers: { not: null },
+                OR: [
+                    { kilometers: { not: null } },
+                    { reisuren: { not: null } },
+                ],
             },
             data: {
                 kilometers: null,
+                reisuren: null,
             },
         }),
     ]);

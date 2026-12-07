@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { requireApiUser } from "@/lib/auth/guard";
 import { projectSummaries } from "@/lib/projects/serialize";
+import { ensureProjectUrenTravelColumns } from "@/lib/prismaEnsure";
 
 function generateProjectNumber() {
     const year = new Date().getFullYear();
@@ -20,6 +21,8 @@ export async function GET() {
         if (!guard.ok) {
             return guard.response;
         }
+
+        await ensureProjectUrenTravelColumns();
 
         const engineerFilter =
             guard.user.role === "engineer"
@@ -65,6 +68,8 @@ export async function POST(request: Request) {
             return guard.response;
         }
 
+        await ensureProjectUrenTravelColumns();
+
         const body = await request.json();
 
         if (!body.name || !body.customerId) {
@@ -82,15 +87,21 @@ export async function POST(request: Request) {
                 plaats: body.plaats || null,
                 customerId: body.customerId,
                 geoffreerdeUren:
-                    body.geoffreerdeUren != null &&
-                    body.geoffreerdeUren !== ""
-                        ? body.geoffreerdeUren
-                        : null,
+                    body.billingType === "uren"
+                        ? null
+                        : body.geoffreerdeUren != null &&
+                            body.geoffreerdeUren !== ""
+                          ? body.geoffreerdeUren
+                          : null,
                 geoffreerdBedrag:
-                    body.geoffreerdBedrag != null &&
-                    body.geoffreerdBedrag !== ""
-                        ? body.geoffreerdBedrag
-                        : null,
+                    body.billingType === "uren"
+                        ? null
+                        : body.geoffreerdBedrag != null &&
+                            body.geoffreerdBedrag !== ""
+                          ? body.geoffreerdBedrag
+                          : null,
+                billingType:
+                    body.billingType === "uren" ? "uren" : "offerte",
                 status: body.status ?? "actief",
             },
             include: {

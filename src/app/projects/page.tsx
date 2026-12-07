@@ -24,6 +24,7 @@ interface ProjectSummary {
     name: string;
     location: string | null;
     status: string;
+    billingType?: string;
     customer: {
         id: string;
         name: string;
@@ -372,6 +373,12 @@ export default function ProjectsPage() {
                                                                 project.status
                                                             )}
                                                         </span>
+                                                        {project.billingType ===
+                                                        "uren" ? (
+                                                            <span className="text-xs bg-sky-50 text-[#0066FF] border border-sky-100 px-2 py-1 rounded-lg">
+                                                                Urenproject
+                                                            </span>
+                                                        ) : null}
                                                         {isOffice ? (
                                                             <BudgetBadge
                                                                 gebruikt={

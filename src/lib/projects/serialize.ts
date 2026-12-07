@@ -55,6 +55,7 @@ export async function projectSummaries(
                     name: p.customer.name,
                     color: p.customer.color,
                 },
+                billingType: p.billingType ?? "offerte",
                 geoffreerdeUren: 0,
                 geoffreerdBedrag: 0,
                 offerteUrl: null,
@@ -77,6 +78,7 @@ export async function projectSummaries(
             plaats: p.plaats,
             status: p.status,
             customer: p.customer,
+            billingType: p.billingType ?? "offerte",
             geoffreerdeUren: decimalToNumber(p.geoffreerdeUren),
             geoffreerdBedrag: decimalToNumber(p.geoffreerdBedrag),
             offerteUrl: p.offerteUrl,
@@ -126,6 +128,8 @@ export function serializeProjectDetail(
         uren: decimalToNumber(row.uren),
         omschrijving: row.omschrijving,
         kilometers: row.kilometers,
+        reisuren:
+            (row as { reisuren?: number | null }).reisuren ?? null,
         parkeerkosten: decimalToNumber(
             (row as { parkeerkosten?: { toString(): string } | number | null })
                 .parkeerkosten
@@ -161,6 +165,7 @@ export function serializeProjectDetail(
                 id: project.customer.id,
                 name: project.customer.name,
             },
+            billingType: project.billingType ?? "offerte",
             geoffreerdeUren: 0,
             geoffreerdBedrag: 0,
             offerteUrl: null,
@@ -206,6 +211,7 @@ export function serializeProjectDetail(
         status: project.status,
         customerId: project.customerId,
         customer: project.customer,
+        billingType: project.billingType ?? "offerte",
         geoffreerdeUren: decimalToNumber(project.geoffreerdeUren),
         geoffreerdBedrag: decimalToNumber(project.geoffreerdBedrag),
         offerteUrl: project.offerteUrl,

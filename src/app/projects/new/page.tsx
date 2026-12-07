@@ -27,6 +27,9 @@ export default function NewProjectPage() {
     const [name, setName] = useState("");
     const [location, setLocation] = useState("");
     const [plaats, setPlaats] = useState("");
+    const [billingType, setBillingType] = useState<"offerte" | "uren">(
+        "offerte"
+    );
     const [geoffreerdeUren, setGeoffreerdeUren] = useState("");
     const [geoffreerdBedrag, setGeoffreerdBedrag] = useState("");
     const [saving, setSaving] = useState(false);
@@ -70,8 +73,11 @@ export default function NewProjectPage() {
                     customerId,
                     location,
                     plaats,
-                    geoffreerdeUren,
-                    geoffreerdBedrag,
+                    geoffreerdeUren:
+                        billingType === "uren" ? "" : geoffreerdeUren,
+                    geoffreerdBedrag:
+                        billingType === "uren" ? "" : geoffreerdBedrag,
+                    billingType,
                     status: "actief",
                 }),
             });
@@ -160,8 +166,37 @@ export default function NewProjectPage() {
                     </div>
                     <p className="text-xs text-gray-500">
                         Adres en plaats helpen bij planning en rapportages.
+                        Zonder adres geen automatische km/reistijd.
                     </p>
 
+                    <fieldset className="space-y-2">
+                        <SpecFieldLabel>Soort project</SpecFieldLabel>
+                        <label className="flex items-start gap-2 text-sm">
+                            <input
+                                type="radio"
+                                name="billingType"
+                                checked={billingType === "offerte"}
+                                onChange={() => setBillingType("offerte")}
+                            />
+                            <span>
+                                Standaard (offerte, termijnen, materialen)
+                            </span>
+                        </label>
+                        <label className="flex items-start gap-2 text-sm">
+                            <input
+                                type="radio"
+                                name="billingType"
+                                checked={billingType === "uren"}
+                                onChange={() => setBillingType("uren")}
+                            />
+                            <span>
+                                Eigen urenproject (inhuur) — geen termijnen,
+                                wel weekoverzicht voor facturatie
+                            </span>
+                        </label>
+                    </fieldset>
+
+                    {billingType === "offerte" ? (
                     <div className="grid sm:grid-cols-2 gap-4">
                         <label className="block">
                             <SpecFieldLabel>Geoffreerde uren</SpecFieldLabel>
@@ -194,6 +229,7 @@ export default function NewProjectPage() {
                             />
                         </label>
                     </div>
+                    ) : null}
 
                     <button
                         type="button"
