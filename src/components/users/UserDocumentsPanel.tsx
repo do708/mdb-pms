@@ -322,39 +322,38 @@ function DocumentRow(props: {
     const { doc, canEdit, busy, onPatch, onRemove } = props;
 
     return (
-        <div className="flex items-start gap-2">
-            <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[11rem_8.5rem_minmax(0,1fr)] lg:grid-cols-[11rem_8.5rem_minmax(0,1fr)_minmax(8rem,12rem)]">
-                <TypeSelect
-                    value={doc.type}
-                    disabled={!canEdit || busy}
-                    onChange={(type) => void onPatch(doc.id, { type })}
-                />
-                <NumberInput
-                    value={doc.number}
-                    disabled={!canEdit || busy}
-                    onCommit={(number) => void onPatch(doc.id, { number })}
-                />
-                <ExpiryFields
-                    doc={doc}
-                    disabled={!canEdit || busy}
-                    onPatch={(patch) => void onPatch(doc.id, patch)}
-                />
-                <div className="min-w-0 self-center">
-                    <FileLink doc={doc} />
+        <div className="space-y-2">
+            <div className="flex items-center gap-2">
+                <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[11rem_8.5rem_minmax(0,1fr)]">
+                    <TypeSelect
+                        value={doc.type}
+                        disabled={!canEdit || busy}
+                        onChange={(type) => void onPatch(doc.id, { type })}
+                    />
+                    <NumberInput
+                        value={doc.number}
+                        disabled={!canEdit || busy}
+                        onCommit={(number) => void onPatch(doc.id, { number })}
+                    />
+                    <ExpiryFields
+                        doc={doc}
+                        disabled={!canEdit || busy}
+                        onPatch={(patch) => void onPatch(doc.id, patch)}
+                    />
                 </div>
+                {canEdit ? (
+                    <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void onRemove(doc.id)}
+                        aria-label="Document verwijderen"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-300 bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50"
+                    >
+                        <Trash2 className="h-5 w-5" aria-hidden />
+                    </button>
+                ) : null}
             </div>
-            {canEdit ? (
-                <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void onRemove(doc.id)}
-                    aria-label="Document verwijderen"
-                    title="Verwijderen"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-300 bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50"
-                >
-                    <Trash2 className="h-5 w-5" />
-                </button>
-            ) : null}
+            <FileLink doc={doc} />
         </div>
     );
 }
@@ -491,7 +490,7 @@ function ExpiryFields(props: {
     }
 
     return (
-        <div className="mt-0 flex flex-nowrap items-center gap-2">
+        <div className="mt-0 flex flex-wrap items-center gap-2">
             {!doc.neverExpires ? (
                 <div className="flex flex-nowrap items-center gap-1">
                     <select
