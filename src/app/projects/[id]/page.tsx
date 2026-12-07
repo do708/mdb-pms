@@ -1184,38 +1184,46 @@ export default function ProjectDetailPage() {
                                 </select>
                             </label>
                             {project.billingType !== "uren" ? (
-                            <label className="block">
-                                <SpecFieldLabel>Geoffreerde uren</SpecFieldLabel>
-                                <input
-                                    id="project-uren"
-                                    type="number"
-                                    min={0}
-                                    step={0.5}
-                                    value={geoffreerdeUren}
-                                    onChange={(e) =>
-                                        setGeoffreerdeUren(e.target.value)
-                                    }
-                                    className={specInputClassName}
-                                    placeholder="Bijv. 320"
-                                />
-                            </label>
-                            <label className="block">
-                                <SpecFieldLabel>
-                                    Geoffreerd bedrag (€)
-                                </SpecFieldLabel>
-                                <input
-                                    id="project-bedrag"
-                                    type="number"
-                                    min={0}
-                                    step={0.01}
-                                    value={geoffreerdBedrag}
-                                    onChange={(e) =>
-                                        setGeoffreerdBedrag(e.target.value)
-                                    }
-                                    className={specInputClassName}
-                                    placeholder="Bijv. 20000"
-                                />
-                            </label>
+                                <>
+                                    <label className="block">
+                                        <SpecFieldLabel>
+                                            Geoffreerde uren
+                                        </SpecFieldLabel>
+                                        <input
+                                            id="project-uren"
+                                            type="number"
+                                            min={0}
+                                            step={0.5}
+                                            value={geoffreerdeUren}
+                                            onChange={(e) =>
+                                                setGeoffreerdeUren(
+                                                    e.target.value
+                                                )
+                                            }
+                                            className={specInputClassName}
+                                            placeholder="Bijv. 320"
+                                        />
+                                    </label>
+                                    <label className="block">
+                                        <SpecFieldLabel>
+                                            Geoffreerd bedrag (€)
+                                        </SpecFieldLabel>
+                                        <input
+                                            id="project-bedrag"
+                                            type="number"
+                                            min={0}
+                                            step={0.01}
+                                            value={geoffreerdBedrag}
+                                            onChange={(e) =>
+                                                setGeoffreerdBedrag(
+                                                    e.target.value
+                                                )
+                                            }
+                                            className={specInputClassName}
+                                            placeholder="Bijv. 20000"
+                                        />
+                                    </label>
+                                </>
                             ) : null}
                         </div>
                         <button
