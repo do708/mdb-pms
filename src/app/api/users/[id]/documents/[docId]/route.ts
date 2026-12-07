@@ -9,7 +9,7 @@ import { serializeUserDocument } from "@/lib/users/serializeUserDocument";
 type Ctx = { params: Promise<{ id: string; docId: string }> };
 
 export async function PATCH(request: NextRequest, context: Ctx) {
-    const guard = await requireApiRole(["admin"]);
+    const guard = await requireApiRole(["admin", "office"]);
     if (!guard.ok) return guard.response;
 
     try {
@@ -105,7 +105,7 @@ export async function PATCH(request: NextRequest, context: Ctx) {
 }
 
 export async function DELETE(_request: NextRequest, context: Ctx) {
-    const guard = await requireApiRole(["admin"]);
+    const guard = await requireApiRole(["admin", "office"]);
     if (!guard.ok) return guard.response;
 
     try {

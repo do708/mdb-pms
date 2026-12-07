@@ -687,7 +687,7 @@ export default function EditUserPage(){
             {isAdmin || session?.user?.role === "office" ? (
                 <UserDocumentsPanel
                     userId={id}
-                    canEdit={isAdmin}
+                    canEdit={isAdmin || session?.user?.role === "office"}
                 />
             ) : null}
 

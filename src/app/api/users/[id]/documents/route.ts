@@ -59,7 +59,7 @@ export async function GET(_request: NextRequest, context: Ctx) {
 }
 
 export async function POST(request: NextRequest, context: Ctx) {
-    const guard = await requireApiRole(["admin"]);
+    const guard = await requireApiRole(["admin", "office"]);
     if (!guard.ok) return guard.response;
 
     try {

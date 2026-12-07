@@ -304,8 +304,8 @@ export default function UserDocumentsPanel({ userId, canEdit }: Props) {
                                     <th className="py-2 pr-2 font-semibold">
                                         Bestand
                                     </th>
-                                    <th className="w-12 py-2 font-semibold">
-                                        <span className="sr-only">Acties</span>
+                                    <th className="w-[7.5rem] py-2 font-semibold">
+                                        Acties
                                     </th>
                                 </tr>
                             </thead>
@@ -390,16 +390,16 @@ function DocumentTableRow(props: {
             <td className="py-2 pr-2 align-middle">
                 <FileLink doc={doc} />
             </td>
-            <td className="py-2 align-middle">
+            <td className="py-2 pl-1 align-middle">
                 {canEdit ? (
                     <button
                         type="button"
                         disabled={busy}
                         onClick={() => void onRemove(doc.id)}
-                        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50"
-                        aria-label="Verwijderen"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-red-200 px-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
                     >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4 shrink-0" />
+                        Verwijderen
                     </button>
                 ) : null}
             </td>
@@ -433,10 +433,10 @@ function DocumentFields(props: {
                         type="button"
                         disabled={busy}
                         onClick={() => void onRemove(doc.id)}
-                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50"
-                        aria-label="Verwijderen"
+                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-red-200 px-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
                     >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4 shrink-0" />
+                        Verwijderen
                     </button>
                 ) : null}
             </div>
