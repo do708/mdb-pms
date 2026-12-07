@@ -322,38 +322,43 @@ function DocumentRow(props: {
     const { doc, canEdit, busy, onPatch, onRemove } = props;
 
     return (
-        <div className="space-y-2">
-            <div className="flex items-center gap-2">
-                <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[11rem_8.5rem_minmax(0,1fr)]">
-                    <TypeSelect
-                        value={doc.type}
-                        disabled={!canEdit || busy}
-                        onChange={(type) => void onPatch(doc.id, { type })}
-                    />
-                    <NumberInput
-                        value={doc.number}
-                        disabled={!canEdit || busy}
-                        onCommit={(number) => void onPatch(doc.id, { number })}
-                    />
-                    <ExpiryFields
-                        doc={doc}
-                        disabled={!canEdit || busy}
-                        onPatch={(patch) => void onPatch(doc.id, patch)}
-                    />
-                </div>
-                {canEdit ? (
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void onRemove(doc.id)}
-                        aria-label="Document verwijderen"
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-300 bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50"
-                    >
-                        <Trash2 className="h-5 w-5" aria-hidden />
-                    </button>
-                ) : null}
-            </div>
-            <FileLink doc={doc} />
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto">
+            <TypeSelect
+                value={doc.type}
+                disabled={!canEdit || busy}
+                onChange={(type) => void onPatch(doc.id, { type })}
+            />
+            <NumberInput
+                value={doc.number}
+                disabled={!canEdit || busy}
+                onCommit={(number) => void onPatch(doc.id, { number })}
+            />
+            <ExpiryFields
+                doc={doc}
+                disabled={!canEdit || busy}
+                onPatch={(patch) => void onPatch(doc.id, patch)}
+            />
+            <a
+                href={doc.fileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Bijlage openen"
+                title={doc.originalName || "Bijlage openen"}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-[#0066FF] hover:bg-sky-100"
+            >
+                <ExternalLink className="h-5 w-5" aria-hidden />
+            </a>
+            {canEdit ? (
+                <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void onRemove(doc.id)}
+                    aria-label="Document verwijderen"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-300 bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50"
+                >
+                    <Trash2 className="h-5 w-5" aria-hidden />
+                </button>
+            ) : null}
         </div>
     );
 }
@@ -368,7 +373,7 @@ function TypeSelect(props: {
             value={props.value}
             disabled={props.disabled}
             onChange={(e) => props.onChange(e.target.value)}
-            className="mt-0 h-10 w-full rounded-xl border bg-white px-2.5 text-sm disabled:bg-slate-50"
+            className="mt-0 h-10 w-[10.5rem] shrink-0 rounded-xl border bg-white px-2.5 text-sm disabled:bg-slate-50"
         >
             {USER_DOCUMENT_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -398,7 +403,7 @@ function NumberInput(props: {
                 if (local !== props.value) props.onCommit(local);
             }}
             placeholder="Optioneel"
-            className="mt-0 h-10 w-full rounded-xl border px-2.5 text-sm disabled:bg-slate-50"
+            className="mt-0 h-10 w-[7.5rem] shrink-0 rounded-xl border px-2.5 text-sm disabled:bg-slate-50"
         />
     );
 }
@@ -490,7 +495,7 @@ function ExpiryFields(props: {
     }
 
     return (
-        <div className="mt-0 flex flex-wrap items-center gap-2">
+        <div className="mt-0 flex flex-nowrap items-center gap-1.5">
             {!doc.neverExpires ? (
                 <div className="flex flex-nowrap items-center gap-1">
                     <select
@@ -611,18 +616,3 @@ function ExpiryFields(props: {
     );
 }
 
-function FileLink({ doc }: { doc: UserDocumentDto }) {
-    const label = doc.originalName || "Bestand";
-    return (
-        <a
-            href={doc.fileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex max-w-full min-w-0 items-center gap-1.5 text-sm font-medium text-[#0066FF] hover:underline"
-            title={label}
-        >
-            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{label}</span>
-        </a>
-    );
-}
