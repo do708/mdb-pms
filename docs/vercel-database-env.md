@@ -55,9 +55,12 @@ Verwacht: `prisma migrate deploy` past o.a. `20261126140000_gereedschap_tools`
 
 ### Optie C — Vercel CLI (als je die gebruikt)
 
+`vercel env pull` zet Secret-vars (`DATABASE_URL`, `DIRECT_URL`) op `[SENSITIVE]`
+en is **niet** genoeg om te migreren. Gebruik `env run` zodat de echte Production-URL
+alleen in het proces zit:
+
 ```bash
-vercel env pull .env.local          # haalt Production/Preview env op
-npm run db:migrate                  # leest DATABASE_URL / DIRECT_URL uit env
+npx vercel env run -e production -- npm run db:migrate
 ```
 
 Zonder migrate blijft het runtime-ensure een tijdelijk vangnet (eerste authenticated
