@@ -86,7 +86,7 @@ export async function POST(request: Request) {
 
         const staff: StaffMember[] = users.filter((u) => {
             const kind = parseStaffKind(u.staffKind);
-            return kind === "monteur" || kind === "inlener" || kind === "stagiaire";
+            return kind === "monteur" || kind === "stagiaire";
         });
 
         const busy: BusyInterval[] = [];

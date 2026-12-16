@@ -52,6 +52,29 @@ describe("findAvailability", () => {
         assert.ok(options[0].userIds.includes("piet"));
     });
 
+    it("neemt inleners niet mee", () => {
+        const now = amsterdamLocalToDate("2026-12-16", "07:00");
+        const options = findAvailability({
+            aantalPersonen: 1,
+            duurUren: 2,
+            staff: [
+                jan,
+                { id: "zzp", name: "Kees", staffKind: "inlener" },
+            ],
+            busy: busyFromWorkorder({
+                assignedUserId: "jan",
+                plannedDate: amsterdamLocalToDate("2026-12-16", "08:00"),
+                plannedEndDate: amsterdamLocalToDate("2026-12-16", "16:00"),
+            }),
+            now,
+            limit: 1,
+        });
+        assert.ok(options.length >= 1);
+        assert.equal(options[0].userIds.includes("zzp"), false);
+        assert.equal(options[0].dates[0], "2026-12-17");
+        assert.deepEqual(options[0].userIds, ["jan"]);
+    });
+
     it("telt extraEngineer als bezet", () => {
         const now = amsterdamLocalToDate("2026-12-16", "07:00");
         const busy = busyFromWorkorder({

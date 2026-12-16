@@ -7,7 +7,7 @@ import {
     addAmsterdamCalendarDays,
 } from "@/lib/datetime/amsterdam";
 import { holidayMap } from "@/lib/holidays";
-import { isSchedulableOnDay } from "@/constants/staffKind";
+import { isSchedulableOnDay, parseStaffKind } from "@/constants/staffKind";
 import { heeftPlanningTijd } from "@/lib/planning/detectConflicts";
 import {
     PROJECT_PLAN_END,
@@ -197,9 +197,12 @@ function isFreeFullDay(
 }
 
 function eligibleStaff(staff: StaffMember[], dateIso: string): StaffMember[] {
-    return staff.filter((s) =>
-        isSchedulableOnDay(s.staffKind, s.stagiaireUntil, dateIso)
-    );
+    return staff.filter((s) => {
+        if (parseStaffKind(s.staffKind) === "inlener") {
+            return false;
+        }
+        return isSchedulableOnDay(s.staffKind, s.stagiaireUntil, dateIso);
+    });
 }
 
 function pickPeople(
