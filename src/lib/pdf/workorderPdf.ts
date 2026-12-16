@@ -149,11 +149,9 @@ export async function generateWorkorderPdf(
 
 
 
-    write(
-
-        `Adres: ${data.address || "-"}`
-
-    );
+    if (data.address) {
+        write(`Adres: ${data.address}`);
+    }
 
 
 
@@ -162,44 +160,16 @@ export async function generateWorkorderPdf(
 
 
 
-    write(
+    if (data.description) {
+        write("Werkzaamheden", 14);
+        write(data.description);
+        y -= 20;
+    }
 
-        "Werkzaamheden",
-
-        14
-
-    );
-
-
-
-    write(
-
-        data.description || "-"
-
-    );
-
-
-
-
-
-    y -= 20;
-
-
-
-    write(
-
-        "Uren",
-
-        14
-
-    );
-
-
-    write(
-
-        `${data.hours || 0} uur`
-
-    );
+    if (data.hours) {
+        write("Uren", 14);
+        write(`${data.hours} uur`);
+    }
 
 
 

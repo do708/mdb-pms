@@ -56,7 +56,7 @@ function formatDate(
     date:Date | null | undefined
 ):string {
 
-    if(!date) return "—";
+    if(!date) return "";
 
     return date.toLocaleDateString("nl-NL",{
         day:"2-digit",
@@ -71,7 +71,7 @@ function formatDateTime(
     date:Date | null | undefined
 ):string {
 
-    if(!date) return "—";
+    if(!date) return "";
 
     return `${formatDate(date)} ${date.toLocaleTimeString("nl-NL",{
         hour:"2-digit",
@@ -316,7 +316,7 @@ function pill(
         return chipSvg("Nee", tone.nee ?? "no");
     }
 
-    return chipSvg("—","empty");
+    return "";
 
 }
 
@@ -326,7 +326,7 @@ function choicePill(
 ):string {
 
     if(!value){
-        return chipSvg("—","empty");
+        return "";
     }
 
     if(value === "n.v.t."){
@@ -346,10 +346,25 @@ function choicePill(
 }
 
 
+function isEmptyPdfAnswer(answer:string):boolean {
+    const t = answer.trim();
+    if(!t){
+        return true;
+    }
+    if(t.includes("Niet ingevuld")){
+        return true;
+    }
+    return />—</.test(t) || t === "—";
+}
+
 function row(
     label:string,
     answer:string
 ):string {
+
+    if(isEmptyPdfAnswer(answer)){
+        return "";
+    }
 
     return `<tr>
         <td class="q">${esc(label)}</td>
@@ -378,15 +393,24 @@ function dataTable(
         return "";
     }
 
-    const colgroup = colWidths.length === headers.length
-        ? `<colgroup>${colWidths.map((width)=>`<col style="width:${width}" />`).join("")}</colgroup>`
+    const colHas = headers.map((_, index)=>
+        filledRows.some((cells)=>valueOrEmpty(cells[index]))
+    );
+    const visHeaders = headers.filter((_, index)=>colHas[index]);
+    const visWidths = colWidths.filter((_, index)=>colHas[index]);
+    const visRows = filledRows.map((cells)=>
+        cells.filter((_, index)=>colHas[index])
+    );
+
+    const colgroup = visWidths.length === visHeaders.length
+        ? `<colgroup>${visWidths.map((width)=>`<col style="width:${width}" />`).join("")}</colgroup>`
         : "";
 
     return `<table class="${className}">
       ${colgroup}
-      <thead><tr>${headers.map((header)=>`<th>${esc(header)}</th>`).join("")}</tr></thead>
+      <thead><tr>${visHeaders.map((header)=>`<th>${esc(header)}</th>`).join("")}</tr></thead>
       <tbody>
-        ${filledRows.map((cells)=>`<tr>${cells.map((cell)=>`<td>${esc(valueOrEmpty(cell))}</td>`).join("")}</tr>`).join("")}
+        ${visRows.map((cells)=>`<tr>${cells.map((cell)=>`<td>${esc(valueOrEmpty(cell))}</td>`).join("")}</tr>`).join("")}
       </tbody>
     </table>`;
 }
@@ -516,7 +540,7 @@ function textAnswer(
     ?
     `<span class="txt">${esc(value)}</span>`
     :
-    chipSvg("—","empty");
+    "";
 
 }
 
@@ -1030,7 +1054,7 @@ function opleverSections(
                       if(item && item.aan){
                           const label =
                               r.invoer === "uren"
-                                  ? `Uren: ${item.aantal || "—"}`
+                                  ? (item.aantal ? `Uren: ${item.aantal}` : "Ja")
                                   : `Aantal: ${item.aantal || "1"}`;
                           return row(r.naam, textAnswer(label));
                       }
@@ -1075,34 +1099,16 @@ function opleverSections(
         </div>`;
   })()}
 
-  ${data.hardware.some((item)=>[
-      item.actie,item.merk,item.type,item.serienummer,item.macAddress
-    ].some((value)=>valueOrEmpty(value))) ? `
-  <div class="section">
-    <div class="section-title">Hardware geïnstalleerd / gedemonteerd</div>
-    <table class="hardware-table">
-      <thead>
-        <tr>
-          <th>Geïnstalleerd / gedemonteerd</th>
-          <th>Merk</th>
-          <th>Type</th>
-          <th>Serienummer</th>
-          <th>MAC Address</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${data.hardware.filter((item)=>[
-          item.actie,item.merk,item.type,item.serienummer,item.macAddress
-        ].some((value)=>valueOrEmpty(value))).map(h=>`<tr>
-          <td>${esc(h.actie)}</td>
-          <td>${esc(h.merk)}</td>
-          <td>${esc(h.type)}</td>
-          <td>${esc(h.serienummer)}</td>
-          <td>${esc(h.macAddress)}</td>
-        </tr>`).join("")}
-      </tbody>
-    </table>
-  </div>` : ""}
+  ${cardSection(
+      "Hardware geïnstalleerd / gedemonteerd",
+      dataTable(
+          ["Geïnstalleerd / gedemonteerd","Merk","Type","Serienummer","MAC Address"],
+          data.hardware.map((h)=>[
+              h.actie,h.merk,h.type,h.serienummer,h.macAddress
+          ]),
+          "hardware-table"
+      )
+  )}
 
   ${
     (
@@ -1482,10 +1488,12 @@ function generateHtml(
         const uitgevoerd = data.workDate || data.plannedDate;
         const opdrachtnummerKlant = (data.customerOrderNumber || "").trim();
         const metaCell = (label:string, value:string, right = false)=>
-            `<td class="${right ? "meta-right" : ""}">
+            value.trim()
+            ? `<td class="${right ? "meta-right" : ""}">
               <div class="info-label">${esc(label)}</div>
-              <div class="info-value">${value.trim() ? esc(value) : "—"}</div>
-            </td>`;
+              <div class="info-value">${esc(value)}</div>
+            </td>`
+            : "";
         const monteurs = alleMonteurs.slice(0, 5);
         const monteurRow = monteurs.length
             ? `<div class="engineer-row" style="grid-template-columns:repeat(${Math.max(monteurs.length, 1)}, 1fr)">${
@@ -1497,19 +1505,22 @@ function generateHtml(
                 ).join("")
               }</div>`
             : "";
+        const cells = [
+            metaCell("Project- / werkbonnaam", data.title),
+            metaCell("Datum", uitgevoerd ? formatDate(data.workDate ?? data.plannedDate) : "", true),
+            metaCell("Opdrachtgever", opdrachtgever || data.customer.name),
+            opdrachtnummerKlant
+                ? metaCell("Opdrachtnummer opdrachtgever", opdrachtnummerKlant, true)
+                : "",
+        ].filter(Boolean);
+        const metaRows = [];
+        for(let i = 0; i < cells.length; i += 2){
+            metaRows.push(`<tr>${cells[i]}${cells[i + 1] || ""}</tr>`);
+        }
         return `<div class="section">
     <div class="section-title">Project- en werkbongegevens</div>
     <table class="meta-grid">
-      <tr>
-        ${metaCell("Project- / werkbonnaam", data.title)}
-        ${metaCell("Datum", uitgevoerd ? formatDate(data.workDate ?? data.plannedDate) : "", true)}
-      </tr>
-      <tr>
-        ${metaCell("Opdrachtgever", opdrachtgever || data.customer.name)}
-        ${opdrachtnummerKlant
-            ? metaCell("Opdrachtnummer opdrachtgever", opdrachtnummerKlant, true)
-            : `<td class="meta-right"></td>`}
-      </tr>
+      ${metaRows.join("")}
     </table>
     ${monteurRow}
   </div>`;
@@ -1523,56 +1534,54 @@ function generateHtml(
   </div>` : ""}
 
   <!-- UREN -->
-  ${data.hours.length > 0 ? `
+  ${data.hours.length > 0 ? (()=>{
+        const hasTravel = data.hours.some((item)=>Number(item.travelTime));
+        const hasKm = data.hours.some((item)=>Number(item.kilometers));
+        const hasHotel = data.hours.some((item)=>item.hotel);
+        const th = (label:string)=>`<th>${label}</th>`;
+        const td = (value:string)=>`<td>${value}</td>`;
+        return `
   <div class="section">
     <div class="section-title">Uren &amp; reiskosten</div>
     <table>
       <thead><tr>
-        <th>Datum</th><th>Uren</th><th>Reistijd (u)</th><th>KM</th><th>Hotel</th>
+        ${th("Datum")}${th("Uren")}${hasTravel ? th("Reistijd (u)") : ""}${hasKm ? th("KM") : ""}${hasHotel ? th("Hotel") : ""}
       </tr></thead>
       <tbody>
         ${data.hours.map(item=>`<tr>
-          <td>${formatDate(item.date)}</td>
-          <td>${formatNumber(Number(item.hours),1)}</td>
-          <td>${formatNumber(Number(item.travelTime),1)}</td>
-          <td>${formatNumber(Number(item.kilometers),0)}</td>
-          <td>${item.hotel ? "✓" : ""}</td>
+          ${td(formatDate(item.date))}
+          ${td(formatNumber(Number(item.hours),1))}
+          ${hasTravel ? td(Number(item.travelTime) ? formatNumber(Number(item.travelTime),1) : "") : ""}
+          ${hasKm ? td(Number(item.kilometers) ? formatNumber(Number(item.kilometers),0) : "") : ""}
+          ${hasHotel ? td(item.hotel ? "✓" : "") : ""}
         </tr>`).join("")}
       </tbody>
       <tfoot><tr>
-        <td>Totaal</td>
-        <td>${formatNumber(totalHours,1)}</td>
-        <td>${formatNumber(totalTravel,1)}</td>
-        <td>${formatNumber(totalKm,0)}</td>
-        <td></td>
+        ${td("Totaal")}
+        ${td(formatNumber(totalHours,1))}
+        ${hasTravel ? td(formatNumber(totalTravel,1)) : ""}
+        ${hasKm ? td(formatNumber(totalKm,0)) : ""}
+        ${hasHotel ? td("") : ""}
       </tr></tfoot>
     </table>
-  </div>` : ""}
+  </div>`;
+    })() : ""}
 
   <!-- HARDWARE -->
-  ${data.hardware.some((item)=>[
-      item.name,item.brand,item.model,item.serialNumber,item.location,item.quantity
-    ].some((value)=>valueOrEmpty(value))) ? `
-  <div class="section">
-    <div class="section-title">Hardware</div>
-    <table>
-      <thead><tr>
-        <th>Naam</th><th>Merk</th><th>Model</th><th>Serienummer</th><th>Aantal</th><th>Locatie</th>
-      </tr></thead>
-      <tbody>
-        ${data.hardware.filter((item)=>[
-          item.name,item.brand,item.model,item.serialNumber,item.location,item.quantity
-        ].some((value)=>valueOrEmpty(value))).map(item=>`<tr>
-          <td>${esc(item.name)}</td>
-          <td>${esc(item.brand)}</td>
-          <td>${esc(item.model)}</td>
-          <td style="font-family:monospace">${esc(item.serialNumber)}</td>
-          <td>${item.quantity}</td>
-          <td>${esc(item.location)}</td>
-        </tr>`).join("")}
-      </tbody>
-    </table>
-  </div>` : ""}
+  ${cardSection(
+      "Hardware",
+      dataTable(
+          ["Naam","Merk","Model","Serienummer","Aantal","Locatie"],
+          data.hardware.map((item)=>[
+              item.name,
+              item.brand,
+              item.model,
+              item.serialNumber,
+              item.quantity,
+              item.location,
+          ])
+      )
+  )}
 
   <!-- OPLEVERFORMULIER -->
   ${(() => {
@@ -1599,10 +1608,9 @@ function generateHtml(
         return `${modules}${customFieldsSection(data.customerSchema, oplever.custom)}${fotos}
   <div class="last-page">
     ${checklist}
-    <div class="section">
-    <div class="section-title">Afronding</div>
-    <table class="qa">
-      ${row(
+    ${(()=>{
+        const afrondingRows = [
+      row(
         "Werkzaamheden gereed?",
         oplever.afronding.werkzaamhedenGereed === "gereed"
           ? chipSvg("Gereed","yes")
@@ -1610,22 +1618,27 @@ function generateHtml(
             ? chipSvg("Niet gereed","no")
             : oplever.afronding.werkzaamhedenGereed === "nog_af_te_ronden"
               ? chipSvg("Nog af te ronden","warn")
-              : chipSvg("Niet ingevuld","empty")
-      )}
-      ${oplever.afronding.nietGereedOmschrijving ? row("Omschrijving niet gereed", textAnswer(oplever.afronding.nietGereedOmschrijving)) : ""}
-      ${oplever.afronding.vervolgafspraken ? row("Nog af te ronden / vervolgafspraken / advies aan klant", textAnswer(oplever.afronding.vervolgafspraken)) : ""}
-      ${oplever.afronding.meerwerkGehad === true ? row("Meerwerk gehad?", chipSvg("Ja","yes")) : oplever.afronding.meerwerkGehad === false ? row("Meerwerk gehad?", chipSvg("Nee","no")) : ""}
-      ${oplever.afronding.meerwerkUren ? row("Meerwerk uren", textAnswer(oplever.afronding.meerwerkUren)) : ""}
-      ${oplever.afronding.meerwerkOpmerkingen ? row("Opmerkingen meerwerk", textAnswer(oplever.afronding.meerwerkOpmerkingen)) : ""}
-      ${oplever.afronding.meerwerkMateriaal ? row("Meerwerk- en materiaal geleverd", textAnswer(oplever.afronding.meerwerkMateriaal)) : ""}
-      ${oplever.afronding.meerwerkInOpdrachtVan ? row("Meerarbeid en -materialen geleverd in opdracht van", textAnswer(oplever.afronding.meerwerkInOpdrachtVan)) : ""}
-      ${oplever.afronding.netwerkGecontroleerdDoor ? row("Netwerkverbinding mediaspelers gecontroleerd door", textAnswer(oplever.afronding.netwerkGecontroleerdDoor)) : ""}
-    </table>
-    </div>
+              : ""
+      ),
+      oplever.afronding.nietGereedOmschrijving ? row("Omschrijving niet gereed", textAnswer(oplever.afronding.nietGereedOmschrijving)) : "",
+      oplever.afronding.vervolgafspraken ? row("Nog af te ronden / vervolgafspraken / advies aan klant", textAnswer(oplever.afronding.vervolgafspraken)) : "",
+      oplever.afronding.meerwerkGehad === true ? row("Meerwerk gehad?", chipSvg("Ja","yes")) : oplever.afronding.meerwerkGehad === false ? row("Meerwerk gehad?", chipSvg("Nee","no")) : "",
+      oplever.afronding.meerwerkUren ? row("Meerwerk uren", textAnswer(oplever.afronding.meerwerkUren)) : "",
+      oplever.afronding.meerwerkOpmerkingen ? row("Opmerkingen meerwerk", textAnswer(oplever.afronding.meerwerkOpmerkingen)) : "",
+      oplever.afronding.meerwerkMateriaal ? row("Meerwerk- en materiaal geleverd", textAnswer(oplever.afronding.meerwerkMateriaal)) : "",
+      oplever.afronding.meerwerkInOpdrachtVan ? row("Meerarbeid en -materialen geleverd in opdracht van", textAnswer(oplever.afronding.meerwerkInOpdrachtVan)) : "",
+      oplever.afronding.netwerkGecontroleerdDoor ? row("Netwerkverbinding mediaspelers gecontroleerd door", textAnswer(oplever.afronding.netwerkGecontroleerdDoor)) : "",
+        ].join("");
+        return qaBlock("Afronding", afrondingRows);
+    })()}
     ${(handtekeningUrl || data.signedBy || oplever.afronding.contactpersoon) ? `<div class="section">
     <div class="section-title">Handtekening</div>
     <div>
-      <div class="info-value" style="margin-bottom:6px"><strong>Ondertekend door:</strong> ${esc(data.signedBy) || esc(oplever.afronding.contactpersoon) || "Onbekend"}${data.signedAt ? ` · ${formatDateTime(data.signedAt)}` : ""}</div>
+      <div class="info-value" style="margin-bottom:6px">${
+        (data.signedBy || oplever.afronding.contactpersoon)
+        ? `<strong>Ondertekend door:</strong> ${esc(data.signedBy || oplever.afronding.contactpersoon || "")}${data.signedAt ? ` · ${formatDateTime(data.signedAt)}` : ""}`
+        : (data.signedAt ? `<strong>Ondertekend:</strong> ${formatDateTime(data.signedAt)}` : "")
+      }</div>
       <div class="sig-box">
         <svg class="sig-frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" preserveAspectRatio="none">
           <rect x="1" y="1" width="398" height="98" rx="12" ry="12" fill="#ffffff" stroke="#e6ebf2" stroke-width="1.5"/>

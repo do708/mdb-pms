@@ -732,13 +732,15 @@ export async function generateOpleverPdf(
 
         y -= 12;
 
-        page.drawText((leftValue || "—").slice(0, 60),{
-            x:MARGIN,
-            y,
-            size:9,
-            font:bold,
-            color:BLACK
-        });
+        if (leftValue) {
+            page.drawText(leftValue.slice(0, 60),{
+                x:MARGIN,
+                y,
+                size:9,
+                font:bold,
+                color:BLACK
+            });
+        }
 
         if(rightValue){
             const valueWidth = bold.widthOfTextAtSize(rightValue, 9);
@@ -1526,17 +1528,35 @@ export async function generateOpleverPdf(
     // ================= Afronding =================
     {
         const gereed = data.afronding.werkzaamhedenGereed;
-        sectionBar("Afronding:");
-        if (gereed === "gereed") {
-            jaNee("Werkzaamheden gereed?", true, ["Gereed", "Niet gereed"]);
-        } else if (gereed === "niet_gereed") {
-            jaNee("Werkzaamheden gereed?", false, ["Gereed", "Niet gereed"]);
+        const heeftAfronding =
+            gereed === "gereed"
+            || gereed === "niet_gereed"
+            || gereed === "nog_af_te_ronden"
+            || Boolean(data.afronding.nietGereedOmschrijving)
+            || Boolean(data.afronding.vervolgafspraken)
+            || data.afronding.meerwerkGehad !== null;
+        if (heeftAfronding) {
+            sectionBar("Afronding:");
+            if (gereed === "gereed") {
+                jaNee("Werkzaamheden gereed?", true, ["Gereed", "Niet gereed"]);
+            } else if (gereed === "niet_gereed") {
+                jaNee("Werkzaamheden gereed?", false, ["Gereed", "Niet gereed"]);
+                labelValue(
+                    "Omschrijving niet gereed:",
+                    data.afronding.nietGereedOmschrijving
+                );
+            } else if (gereed === "nog_af_te_ronden") {
+                labelValue("Werkzaamheden gereed?", "Nog af te ronden");
+            }
             labelValue(
-                "Omschrijving niet gereed:",
-                data.afronding.nietGereedOmschrijving
+                "Vervolgafspraken:",
+                data.afronding.vervolgafspraken
             );
-        } else {
-            text("Werkzaamheden gereed? (niet ingevuld)", { gap: 2 });
+            if (data.afronding.meerwerkGehad === true) {
+                jaNee("Meerwerk gehad?", true);
+            } else if (data.afronding.meerwerkGehad === false) {
+                jaNee("Meerwerk gehad?", false);
+            }
         }
     }
 

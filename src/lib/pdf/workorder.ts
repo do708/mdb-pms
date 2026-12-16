@@ -83,81 +83,61 @@ export async function generateWorkorderPdf(workorder:any) {
     );
 
 
-    text(
-        `Opdrachtnummer: ${workorder.number ?? ""}`
-    );
+    if (workorder.number) {
+        text(`Opdrachtnummer: ${workorder.number}`);
+    }
 
-
-    text(
-        `Datum: ${
-            workorder.workDate
-            ? new Date(workorder.workDate).toLocaleDateString("nl-NL")
-            : ""
-        }`
-    );
-
-
-
-    y -= 10;
-
-
-
-    text(
-        "Project",
-        14,
-        true
-    );
-
-
-    text(
-        workorder.project?.name ?? ""
-    );
-
-
-    text(
-        `Opdrachtgever: ${
-            workorder.project?.customer?.name ?? ""
-        }`
-    );
-
-
-
-    y -= 10;
-
-
-
-    text(
-        "Werkzaamheden",
-        14,
-        true
-    );
-
-
-    text(
-        workorder.description ?? ""
-    );
-
-
-
-    y -= 10;
-
-
-
-    text(
-        "Uren",
-        14,
-        true
-    );
-
-
-    for(
-        const hour of workorder.hours ?? []
-    ){
-
+    if (workorder.workDate) {
         text(
-            `${hour.date ? new Date(hour.date).toLocaleDateString("nl-NL") : ""} - ${hour.hours ?? 0} uur`
+            `Datum: ${new Date(workorder.workDate).toLocaleDateString("nl-NL")}`
         );
+    }
 
+
+
+    y -= 10;
+
+
+
+    if (workorder.project?.name) {
+        text("Project", 14, true);
+        text(workorder.project.name);
+    }
+
+    if (workorder.project?.customer?.name) {
+        text(`Opdrachtgever: ${workorder.project.customer.name}`);
+    }
+
+
+
+    y -= 10;
+
+
+
+    if (workorder.description) {
+        text("Werkzaamheden", 14, true);
+        text(workorder.description);
+    }
+
+
+
+    y -= 10;
+
+
+
+    if ((workorder.hours ?? []).length > 0) {
+        text("Uren", 14, true);
+
+        for (const hour of workorder.hours ?? []) {
+            const datum = hour.date
+                ? new Date(hour.date).toLocaleDateString("nl-NL")
+                : "";
+            const uren = hour.hours ? `${hour.hours} uur` : "";
+            const regel = [datum, uren].filter(Boolean).join(" - ");
+            if (regel) {
+                text(regel);
+            }
+        }
     }
 
 
