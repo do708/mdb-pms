@@ -152,6 +152,11 @@ export function getAmsterdamParts(date: Date) {
     return amsterdamParts(date);
 }
 
+/** Kalenderjaar in Europe/Amsterdam (voor PR-/WB-nummers rond de jaarwisseling). */
+export function amsterdamCalendarYear(date: Date = new Date()): number {
+    return amsterdamParts(date).year;
+}
+
 /**
  * Parseer API-input voor plannedDate / plannedEndDate.
  * - Met Z of ±offset: normale ISO

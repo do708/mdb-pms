@@ -4,13 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { bouwKlantWerkzaamheden } from "@/lib/aanvraag/klantWerkzaamheden";
 import { klaarzetVanAanvraagSpecificaties } from "@/lib/aanvraag/klaarzetVanSpecificaties";
+import { amsterdamCalendarYear } from "@/lib/datetime/amsterdam";
 
 
 
 function genereerOpdrachtnummer(){
 
     const year =
-        new Date().getFullYear();
+        amsterdamCalendarYear();
 
     const random =
         Math.floor(Math.random() * 9000) + 1000;

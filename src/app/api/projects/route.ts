@@ -5,9 +5,10 @@ import { requireApiRole } from "@/lib/auth/guard";
 import { requireApiUser } from "@/lib/auth/guard";
 import { projectSummaries } from "@/lib/projects/serialize";
 import { ensureProjectUrenTravelColumns } from "@/lib/prismaEnsure";
+import { amsterdamCalendarYear } from "@/lib/datetime/amsterdam";
 
 function generateProjectNumber() {
-    const year = new Date().getFullYear();
+    const year = amsterdamCalendarYear();
 
     const random = Math.floor(Math.random() * 9000) + 1000;
 

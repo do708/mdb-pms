@@ -12,7 +12,7 @@ import {
 import { ENGINEER_OPDRACHT_STATUS_KEYS } from "@/constants/workorderStatus";
 
 import { syncEngineerDayKilometers } from "@/lib/travel/syncEngineerDayKilometers";
-import { parsePlanningDateInput } from "@/lib/datetime/amsterdam";
+import { amsterdamCalendarYear, parsePlanningDateInput } from "@/lib/datetime/amsterdam";
 import { ontbrekendeVerplichteLocatieVelden } from "@/lib/workorders/address";
 import { ensureWorkorderOpdrachtnummerKolom } from "@/lib/prismaEnsure";
 import { parseOpleverModules } from "@/lib/workorders/opleverModules";
@@ -26,7 +26,7 @@ function generateWorkorderNumber(){
 
 
     const year =
-        new Date().getFullYear();
+        amsterdamCalendarYear();
 
 
 
