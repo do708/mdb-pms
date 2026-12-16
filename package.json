@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "db:migrate": "node scripts/prisma-migrate-deploy.mjs",
+    "test:planning-hulp": "tsx --test src/lib/planning/parsePlanningHulpQuery.test.ts src/lib/planning/findAvailability.test.ts",
     "start": "next start",
     "postinstall": "prisma generate"
   },

@@ -14,6 +14,7 @@ import AgendaEventDialog, {
     type AgendaEventPrefill,
     type PlanningAgendaEvent,
 } from "@/components/planning/AgendaEventDialog";
+import PlanningHulpDialog from "@/components/planning/PlanningHulpDialog";
 import PlanningActivityMenu, {
     type PlanningMenuAction,
     type PlanningMenuState,
@@ -185,6 +186,8 @@ function PlanningPageContent(){
 
     const [agendaOpen,setAgendaOpen] =
         useState(false);
+
+    const [hulpOpen, setHulpOpen] = useState(false);
 
 
     const [agendaPrefill,setAgendaPrefill] =
@@ -1313,7 +1316,17 @@ function PlanningPageContent(){
         <PageShell className="!space-y-4 pt-4 sm:pt-6 lg:pt-8">
 
 
-            {/* Pagina-titel "Planning" weggelaten; weekkop staat in WeekView. */}
+            {canEdit ? (
+                <div className="flex justify-end">
+                    <button
+                        type="button"
+                        onClick={() => setHulpOpen(true)}
+                        className="inline-flex min-h-10 items-center rounded-xl border border-[#0066FF] bg-white px-3 text-sm font-semibold text-[#0066FF] hover:bg-sky-50"
+                    >
+                        Hulp bij plannen
+                    </button>
+                </div>
+            ) : null}
 
 
             {
@@ -1675,6 +1688,14 @@ function PlanningPageContent(){
                 prefill={agendaPrefill}
                 event={agendaEdit}
                 onSaved={() => {
+                    void loadPlanning();
+                }}
+            />
+
+            <PlanningHulpDialog
+                open={hulpOpen}
+                onClose={() => setHulpOpen(false)}
+                onBooked={() => {
                     void loadPlanning();
                 }}
             />
