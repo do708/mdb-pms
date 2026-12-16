@@ -70,6 +70,59 @@ interface WeekNavigation {
     onToday: () => void;
 }
 
+function WeekNavBar({
+    navigation,
+    position,
+}: {
+    navigation: WeekNavigation;
+    position: "top" | "bottom";
+}) {
+    return (
+        <div
+            className={`flex items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-slate-50/80 ${
+                position === "top"
+                    ? "border-b border-slate-100"
+                    : "border-t border-slate-100"
+            }`}
+        >
+            <button
+                type="button"
+                onClick={navigation.onPrevious}
+                className="
+                    inline-flex items-center gap-1
+                    rounded-lg border border-slate-200 bg-white
+                    px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700
+                    hover:bg-slate-50 transition shrink-0
+                "
+            >
+                ← Vorige
+            </button>
+
+            <span
+                className="
+                    text-xs sm:text-sm font-semibold text-slate-800
+                    tabular-nums leading-tight text-center min-w-0 truncate
+                "
+            >
+                {navigation.rangeLabel}
+            </span>
+
+            <button
+                type="button"
+                onClick={navigation.onNext}
+                className="
+                    inline-flex items-center gap-1
+                    rounded-lg border border-slate-200 bg-white
+                    px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700
+                    hover:bg-slate-50 transition shrink-0
+                "
+            >
+                Volgende →
+            </button>
+        </div>
+    );
+}
+
 interface WeekViewProps {
     items: any[];
     leave?: any[];
@@ -894,40 +947,7 @@ export default function WeekView({
             </div>
 
             {weekNavigation ? (
-                <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b border-slate-100 bg-slate-50/80">
-                    <button
-                        type="button"
-                        onClick={weekNavigation.onPrevious}
-                        className="
-                            inline-flex items-center gap-1
-                            rounded-lg border border-slate-200 bg-white
-                            px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700
-                            hover:bg-slate-50 transition shrink-0
-                        "
-                    >
-                        ← Vorige
-                    </button>
-
-                    <span className="
-                        text-xs sm:text-sm font-semibold text-slate-800
-                        tabular-nums leading-tight text-center min-w-0 truncate
-                    ">
-                        {weekNavigation.rangeLabel}
-                    </span>
-
-                    <button
-                        type="button"
-                        onClick={weekNavigation.onNext}
-                        className="
-                            inline-flex items-center gap-1
-                            rounded-lg border border-slate-200 bg-white
-                            px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700
-                            hover:bg-slate-50 transition shrink-0
-                        "
-                    >
-                        Volgende →
-                    </button>
-                </div>
+                <WeekNavBar navigation={weekNavigation} position="top" />
             ) : null}
 
             {users.length === 0 ? (
@@ -2504,6 +2524,10 @@ export default function WeekView({
                     </div>
                 </div>
             )}
+
+            {weekNavigation ? (
+                <WeekNavBar navigation={weekNavigation} position="bottom" />
+            ) : null}
         </section>
     );
 }
