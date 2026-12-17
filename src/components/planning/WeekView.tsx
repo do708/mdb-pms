@@ -1609,7 +1609,23 @@ export default function WeekView({
                                                                     verlof.omvang,
                                                                     verlof.dagdeel
                                                                 )}
-                                                                className="
+                                                                className={
+                                                                    /ziek/i.test(
+                                                                        String(
+                                                                            verlof.type ||
+                                                                                ""
+                                                                        )
+                                                                    )
+                                                                        ? `
+                                                                    absolute left-1 right-1
+                                                                    bg-gradient-to-b from-red-500 to-red-600
+                                                                    text-white text-xs
+                                                                    rounded-lg px-2
+                                                                    text-center font-semibold
+                                                                    flex flex-col items-center justify-center gap-0.5
+                                                                    z-10
+                                                                `
+                                                                        : `
                                                                     absolute left-1 right-1
                                                                     bg-gradient-to-b from-orange-50 to-orange-100/80
                                                                     text-orange-800 text-xs
@@ -1617,11 +1633,19 @@ export default function WeekView({
                                                                     text-center font-medium
                                                                     flex flex-col items-center justify-center gap-0.5
                                                                     z-10
-                                                                "
+                                                                `
+                                                                }
                                                                 style={verlofBlokStijl(verlof)}
                                                             >
                                                                 <span className="text-base leading-none">
-                                                                    🌴
+                                                                    {/ziek/i.test(
+                                                                        String(
+                                                                            verlof.type ||
+                                                                                ""
+                                                                        )
+                                                                    )
+                                                                        ? "✚"
+                                                                        : "🌴"}
                                                                 </span>
                                                                 <span className="leading-tight px-0.5">
                                                                     {verlofPlanningLabel(

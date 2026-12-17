@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import AfwezigheidPanel from "@/components/ziekte/AfwezigheidPanel";
 import { getStatus } from "@/constants/workorderStatus";
 import {
     PageHeader,
@@ -92,6 +94,8 @@ export default function EngineerPage() {
         );
     }
 
+    const { data: session } = useSession();
+
     const grouped = new Map<string, EngineerWorkorder[]>();
     for (const wo of workorders) {
         const key = wo.plannedDate ? wo.plannedDate.slice(0, 10) : "geen-datum";
@@ -107,6 +111,14 @@ export default function EngineerPage() {
                 subtitle="Werkbonnen die nog ingevuld moeten worden"
                 hideOnMobile
             />
+
+            {session?.user?.id ? (
+                <AfwezigheidPanel
+                    userId={session.user.id}
+                    userName={session.user.name}
+                    canEdit
+                />
+            ) : null}
 
             {vergetenProjectUren.length > 0 ? (
                 <SpecPageCard>

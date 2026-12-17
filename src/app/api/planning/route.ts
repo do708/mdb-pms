@@ -8,6 +8,9 @@ import {
     defaultPlanningEventRange,
     expandPlanningEvents,
 } from "@/lib/planning/expandPlanningEvents";
+import { formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
+import { ensureSickLeaveTables } from "@/lib/ziekte/ensure";
+import { toPlanningLeave } from "@/lib/ziekte/serialize";
 
 
 
@@ -61,6 +64,7 @@ export async function GET(){
         // Zelfde ±3 mnd-venster als agenda-expansie; geen formData/pdfData
         // (PDF-bytes zouden de response met elke afgeronde werkbon exploderen).
         const { rangeStart, rangeEnd } = defaultPlanningEventRange();
+        await ensureSickLeaveTables();
 
         const workorders =
 
@@ -173,6 +177,29 @@ export async function GET(){
             })
             .filter(l=>l.from);
 
+        let sickLeave: ReturnType<typeof toPlanningLeave>[] = [];
+        try {
+            const sickRows = await prisma.sickLeave.findMany({
+                where:
+                    guard.user.role === "engineer"
+                        ? { userId: guard.user.id }
+                        : {},
+                include: { user: { select: { name: true } } },
+            });
+            const rangeEndIso = formatAmsterdamDateIso(rangeEnd);
+            sickLeave = sickRows.map((row) =>
+                toPlanningLeave(
+                    {
+                        ...row,
+                        userName: row.user.name,
+                    },
+                    rangeEndIso
+                )
+            );
+        } catch {
+            sickLeave = [];
+        }
+
 
         // Vrije agenda-items: kantoor ziet alles; monteur alleen toegewezen
         const eventMasters =
@@ -213,7 +240,7 @@ export async function GET(){
 
         return NextResponse.json({
             workorders,
-            leave,
+            leave: [...leave, ...sickLeave],
             events,
         });
 

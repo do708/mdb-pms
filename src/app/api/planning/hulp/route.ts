@@ -14,7 +14,7 @@ import {
     type BusyInterval,
     type StaffMember,
 } from "@/lib/planning/findAvailability";
-import { addAmsterdamCalendarDays } from "@/lib/datetime/amsterdam";
+import { addAmsterdamCalendarDays, formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
 
 export async function POST(request: Request) {
     const guard = await requireApiRole(["admin", "office"]);
@@ -116,6 +116,33 @@ export async function POST(request: Request) {
                     allDay: ev.allDay,
                 })
             );
+        }
+
+        try {
+            const sickRows = await prisma.sickLeave.findMany({
+                where: { status: { in: ["ziek", "gedeeltelijk_hersteld"] } },
+            });
+            const rangeEndIso = formatAmsterdamDateIso(rangeEnd);
+            for (const rec of sickRows) {
+                const from = formatAmsterdamDateIso(rec.firstDay);
+                const to = rec.recoveredAt
+                    ? formatAmsterdamDateIso(rec.recoveredAt)
+                    : rangeEndIso;
+                busy.push(
+                    ...busyFromLeave({
+                        userId: rec.userId,
+                        from,
+                        to,
+                        omvang:
+                            rec.scope === "gedeeltelijk"
+                                ? "Halve dag"
+                                : "Hele dag",
+                        dagdeel: rec.scope === "gedeeltelijk" ? "ochtend" : null,
+                    })
+                );
+            }
+        } catch {
+            /* tabel kan ontbreken tot migrate */
         }
 
         for (const f of leaveForms) {

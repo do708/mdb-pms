@@ -13,6 +13,7 @@ import {
 } from "@/constants/staffKind";
 import { canAccessAdmin } from "@/lib/auth/checkRole";
 import UserDocumentsPanel from "@/components/users/UserDocumentsPanel";
+import AfwezigheidPanel from "@/components/ziekte/AfwezigheidPanel";
 
 
 
@@ -683,6 +684,14 @@ export default function EditUserPage(){
                 ) : null}
 
             </section>
+
+            {isAdmin || session?.user?.role === "office" ? (
+                <AfwezigheidPanel
+                    userId={id}
+                    userName={name}
+                    canEdit
+                />
+            ) : null}
 
             {isAdmin || session?.user?.role === "office" ? (
                 <UserDocumentsPanel

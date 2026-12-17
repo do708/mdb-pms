@@ -458,21 +458,29 @@ export default function Calendar({
                                                     ) : null}
 
                                                     <div className="flex-1 min-h-0 space-y-1 overflow-hidden">
-                                                        {dayLeave.map((l) => (
+                                                        {dayLeave.map((l) => {
+                                                            const sick =
+                                                                /ziek/i.test(
+                                                                    String(
+                                                                        l.type ||
+                                                                            ""
+                                                                    )
+                                                                );
+                                                            return (
                                                             <div
                                                                 key={l.id}
-                                                                className="
-                                                                    bg-orange-50 border border-orange-100
-                                                                    text-orange-800 text-[10px]
-                                                                    rounded-md px-1.5 py-1
-                                                                    truncate leading-tight font-medium
-                                                                "
-                                                                title={`Verlof: ${[l.userName, verlofPlanningLabel(l.type, l.reden, l.omvang, l.dagdeel)].filter(Boolean).join(" · ")}`}
+                                                                className={
+                                                                    sick
+                                                                        ? "w-full bg-red-600 border border-red-700 text-white text-[10px] rounded-md px-1.5 py-1 truncate leading-tight font-semibold"
+                                                                        : "bg-orange-50 border border-orange-100 text-orange-800 text-[10px] rounded-md px-1.5 py-1 truncate leading-tight font-medium"
+                                                                }
+                                                                title={`${sick ? "Ziek" : "Verlof"}: ${[l.userName, verlofPlanningLabel(l.type, l.reden, l.omvang, l.dagdeel)].filter(Boolean).join(" · ")}`}
                                                             >
-                                                                🌴{" "}
-                                                                {`${l.userName ?? "Verlof"} · ${verlofPlanningLabel(l.type, l.reden, l.omvang, l.dagdeel)}`}
+                                                                {sick ? "Ziek" : "🌴"}{" "}
+                                                                {`${l.userName ?? (sick ? "Ziek" : "Verlof")} · ${verlofPlanningLabel(l.type, l.reden, l.omvang, l.dagdeel)}`}
                                                             </div>
-                                                        ))}
+                                                            );
+                                                        })}
 
                                                         {dayItems.map(
                                                             (item) => (

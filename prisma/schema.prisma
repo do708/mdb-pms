@@ -30,6 +30,8 @@ model User {
   overzichtAlleAssets Boolean   @default(false)
   /// Bus / voertuig-kenteken van deze medewerker
   kenteken            String?
+  /// Contractuele werkweek in uren (40 = fulltime, 2080 uur/jaar)
+  weekUren            Float            @default(40)
   assignments AssignmentUser[]
   workorders  Workorder[]
   extraWorkorders WorkorderEngineer[]
@@ -42,6 +44,9 @@ model User {
   toolAssetsCreated      ToolAsset[]       @relation("ToolAssetCreatedBy")
   toolInspections        ToolInspection[]  @relation("ToolInspectionInspector")
   documents              UserDocument[]
+  sickLeaves             SickLeave[]         @relation("SickLeaveUser")
+  sickLeavesRegistered   SickLeave[]         @relation("SickLeaveCreatedBy")
+  sickLeaveHistoryEdits  SickLeaveHistory[]  @relation("SickLeaveHistoryChangedBy")
 }
 
 /// Persoonsdocumenten (ID, rijbewijs, certificaat, VOG, …) bij een gebruiker.
@@ -653,4 +658,47 @@ model ToolInspection {
 model ToolIdSequence {
   category  String @id
   nextValue Int    @default(1)
+}
+
+/// Ziekmelding (geen medische gegevens, alleen administratieve afwezigheid).
+model SickLeave {
+  id            String    @id @default(cuid())
+  userId        String
+  /// Eerste ziektedag (kalenderdatum)
+  firstDay      DateTime
+  /// Begintijd HH:mm
+  startTime     String    @default("08:00")
+  /// volledig | gedeeltelijk
+  scope         String    @default("volledig")
+  /// Ziekte-uren per (werk)dag bij gedeeltelijke ziekmelding
+  hours         Float?
+  expectedEnd   DateTime?
+  recoveredAt   DateTime?
+  recoveredTime String?
+  /// ziek | gedeeltelijk_hersteld | hersteld
+  status        String    @default("ziek")
+  createdById   String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation("SickLeaveUser", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy     User      @relation("SickLeaveCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  history       SickLeaveHistory[]
+
+  @@index([userId, firstDay])
+  @@index([status])
+}
+
+model SickLeaveHistory {
+  id          String    @id @default(cuid())
+  sickLeaveId String
+  changedById String
+  action      String
+  field       String?
+  oldValue    String?
+  newValue    String?
+  createdAt   DateTime  @default(now())
+  sickLeave   SickLeave @relation(fields: [sickLeaveId], references: [id], onDelete: Cascade)
+  changedBy   User      @relation("SickLeaveHistoryChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([sickLeaveId])
 }

@@ -15,6 +15,7 @@ import AgendaEventDialog, {
     type PlanningAgendaEvent,
 } from "@/components/planning/AgendaEventDialog";
 import PlanningHulpDialog from "@/components/planning/PlanningHulpDialog";
+import ZiekmeldingDialog from "@/components/ziekte/ZiekmeldingDialog";
 import PlanningActivityMenu, {
     type PlanningMenuAction,
     type PlanningMenuState,
@@ -188,6 +189,7 @@ function PlanningPageContent(){
         useState(false);
 
     const [hulpOpen, setHulpOpen] = useState(false);
+    const [ziekOpen, setZiekOpen] = useState(false);
 
 
     const [agendaPrefill,setAgendaPrefill] =
@@ -1317,7 +1319,14 @@ function PlanningPageContent(){
 
 
             {canEdit ? (
-                <div className="flex justify-end">
+                <div className="flex flex-wrap justify-end gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setZiekOpen(true)}
+                        className="inline-flex min-h-10 items-center rounded-xl border border-red-300 bg-white px-3 text-sm font-semibold text-red-600 hover:bg-red-50"
+                    >
+                        Ziekmelding
+                    </button>
                     <button
                         type="button"
                         onClick={() => setHulpOpen(true)}
@@ -1698,6 +1707,15 @@ function PlanningPageContent(){
                 onBooked={() => {
                     void loadPlanning();
                 }}
+            />
+
+            <ZiekmeldingDialog
+                open={ziekOpen}
+                onClose={() => setZiekOpen(false)}
+                onSaved={() => {
+                    void loadPlanning();
+                }}
+                engineers={engineers}
             />
 
             {

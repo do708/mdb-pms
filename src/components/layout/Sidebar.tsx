@@ -19,6 +19,7 @@ import {
     Archive,
     Folder,
     Wrench,
+    HeartPulse,
 } from "lucide-react";
 
 import PlanningMiniMonth from "@/components/planning/PlanningMiniMonth";
@@ -106,6 +107,14 @@ const menu:MenuItem[] = [
         href:"/reports",
         icon:BarChart3,
         title:"Analyses, urenoverzichten en financiële inzichten",
+        roles:["admin","office"]
+    },
+
+    {
+        name:"Ziekteverzuim",
+        href:"/ziekteverzuim",
+        icon:HeartPulse,
+        title:"Ziekmeldingen, betermelden en verzuimrapportage",
         roles:["admin","office"]
     },
 

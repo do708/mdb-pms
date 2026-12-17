@@ -121,6 +121,11 @@ export function verlofPlanningLabel(
     const soort = typeof type === "string" ? type.trim() : "";
     const extra = typeof reden === "string" ? reden.trim() : "";
     const size = leaveOmvangLabel(omvang, dagdeel);
+    if (/ziek/i.test(soort)) {
+        return soort.toLowerCase().includes("gedeeltelijk")
+            ? "Ziek (gedeeltelijk)"
+            : "Ziek";
+    }
     const parts = [soort, extra, size].filter(Boolean);
     return parts.join(" · ") || "Verlof";
 }
