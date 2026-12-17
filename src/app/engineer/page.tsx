@@ -59,6 +59,7 @@ function formatDayLabel(dateStr: string): { label: string; overdue: boolean } {
 }
 
 export default function EngineerPage() {
+    const { data: session } = useSession();
     const [workorders, setWorkorders] = useState<EngineerWorkorder[]>([]);
     const [vergetenProjectUren, setVergetenProjectUren] = useState<
         ForgottenProjectHour[]
@@ -67,21 +68,26 @@ export default function EngineerPage() {
 
     useEffect(() => {
         async function load() {
-            const response = await fetch("/api/engineer", {
-                cache: "no-store",
-            });
-            const data = await response.json();
-            if (Array.isArray(data)) {
-                setWorkorders(data);
-            } else if (data && Array.isArray(data.workorders)) {
-                setWorkorders(data.workorders);
-                setVergetenProjectUren(
-                    Array.isArray(data.vergetenProjectUren)
-                        ? data.vergetenProjectUren
-                        : []
-                );
+            try {
+                const response = await fetch("/api/engineer", {
+                    cache: "no-store",
+                });
+                const data = await response.json();
+                if (Array.isArray(data)) {
+                    setWorkorders(data);
+                } else if (data && Array.isArray(data.workorders)) {
+                    setWorkorders(data.workorders);
+                    setVergetenProjectUren(
+                        Array.isArray(data.vergetenProjectUren)
+                            ? data.vergetenProjectUren
+                            : []
+                    );
+                }
+            } catch {
+                setWorkorders([]);
+            } finally {
+                setLoading(false);
             }
-            setLoading(false);
         }
         load();
     }, []);
@@ -93,8 +99,6 @@ export default function EngineerPage() {
             </PageShell>
         );
     }
-
-    const { data: session } = useSession();
 
     const grouped = new Map<string, EngineerWorkorder[]>();
     for (const wo of workorders) {
