@@ -10,8 +10,8 @@ import {
     deductsFromVacationBalance,
     parseAftrekVakantie,
     parseLeaveOmvang,
+    weekdaysInYear,
 } from "@/lib/reports/vacation";
-import { countWeekdaysInclusive } from "@/lib/reports/periods";
 
 export async function GET(request: Request) {
     const guard = await requireApiUser();
@@ -58,7 +58,7 @@ export async function GET(request: Request) {
         const from = typeof data.eersteDag === "string" ? data.eersteDag : "";
         const to = typeof data.laatsteDag === "string" ? data.laatsteDag : from;
         if (!from) continue;
-        const days = countWeekdaysInclusive(from, to);
+        const days = weekdaysInYear(from, to, year);
         const type = data.typeVerlof;
         if (
             deductsFromVacationBalance(
