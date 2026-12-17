@@ -19,7 +19,7 @@ Wachtwoord vergeten? Vraag kantoor.
 
 | Menu | Wat je daar doet |
 |---|---|
-| **Mijn dashboard** | Jouw openstaande klussen, ziekmelding, vergeten projecturen |
+| **Mijn dashboard** | Jouw openstaande klussen en vergeten projecturen |
 | **Planning** | Weekoverzicht: waar je ingepland staat |
 | **Opdrachten** | Alle werkbonnen waar jij (mee) op staat |
 | **Projecten** | Uren en kilometers op een project boeken |

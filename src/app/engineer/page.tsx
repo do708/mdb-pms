@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
-import AfwezigheidPanel from "@/components/ziekte/AfwezigheidPanel";
 import { getStatus } from "@/constants/workorderStatus";
 import {
     PageHeader,
@@ -59,7 +57,6 @@ function formatDayLabel(dateStr: string): { label: string; overdue: boolean } {
 }
 
 export default function EngineerPage() {
-    const { data: session } = useSession();
     const [workorders, setWorkorders] = useState<EngineerWorkorder[]>([]);
     const [vergetenProjectUren, setVergetenProjectUren] = useState<
         ForgottenProjectHour[]
@@ -115,14 +112,6 @@ export default function EngineerPage() {
                 subtitle="Werkbonnen die nog ingevuld moeten worden"
                 hideOnMobile
             />
-
-            {session?.user?.id ? (
-                <AfwezigheidPanel
-                    userId={session.user.id}
-                    userName={session.user.name}
-                    canEdit
-                />
-            ) : null}
 
             {vergetenProjectUren.length > 0 ? (
                 <SpecPageCard>
