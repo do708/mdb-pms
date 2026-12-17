@@ -6,7 +6,9 @@ import {
     EVALUE8_SECTIES,
 } from "@/lib/workorders/evalue8Formulier";
 import {
+    VIDEOWALL_SOORTEN,
     isOpleverWerkzaamheid,
+    videowallStorageKey,
     werkzaamheidVanActie,
 } from "@/lib/workorders/opleverModules";
 import {
@@ -91,20 +93,29 @@ export function werkzaamhedenOverzichtRijen(
     }
 
     const videowallTypes = ["montage", "hermontage", "demontage"] as const;
-    for (const type of videowallTypes) {
-        const items = i.videowallItemsPerType?.[type] ?? [];
-        const gevuld = items.filter((item) =>
-            Object.values(item).some((value) => String(value || "").trim())
-        );
-        if (gevuld.length === 0) {
-            continue;
+    for (const soort of VIDEOWALL_SOORTEN) {
+        for (const type of videowallTypes) {
+            const storageKey = videowallStorageKey(soort.key, type);
+            const items = i.videowallItemsPerType?.[storageKey]
+                ?? (i.videowallItemsPerType?.[type] ?? []).filter((item) => {
+                    const veldType = (item.type || "").trim();
+                    return soort.key === "led"
+                        ? veldType === "LED"
+                        : veldType !== "LED";
+                });
+            const gevuld = items.filter((item) =>
+                Object.values(item).some((value) => String(value || "").trim())
+            );
+            if (gevuld.length === 0) {
+                continue;
+            }
+            rijen.push({
+                categorie: soort.label,
+                werkzaamheid: werkzaamheidTitel(type),
+                specificatie: `${gevuld.length} paneel${gevuld.length === 1 ? "" : "en"}`,
+                aantal: String(gevuld.length),
+            });
         }
-        rijen.push({
-            categorie: "Videowall",
-            werkzaamheid: werkzaamheidTitel(type),
-            specificatie: `${gevuld.length} paneel${gevuld.length === 1 ? "" : "en"}`,
-            aantal: String(gevuld.length),
-        });
     }
 
     for (const kb of i.kioskBlokken || []) {

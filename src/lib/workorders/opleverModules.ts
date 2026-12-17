@@ -7,6 +7,12 @@ export const OPLEVER_MODULE_KEYS = [
     "videowall_montage",
     "videowall_hermontage",
     "videowall_demontage",
+    "videowall_lcd_montage",
+    "videowall_lcd_hermontage",
+    "videowall_lcd_demontage",
+    "videowall_led_montage",
+    "videowall_led_hermontage",
+    "videowall_led_demontage",
     "kiosk_montage",
     "kiosk_hermontage",
     "kiosk_demontage",
@@ -43,11 +49,19 @@ export const OPLEVER_MODULE_GROEPEN: {
         ],
     },
     {
-        titel: "Videowall",
+        titel: "LCD videowall",
         items: [
-            { key: "videowall_montage", label: "Montage" },
-            { key: "videowall_hermontage", label: "Hermontage" },
-            { key: "videowall_demontage", label: "Demontage" },
+            { key: "videowall_lcd_montage", label: "Montage" },
+            { key: "videowall_lcd_hermontage", label: "Hermontage" },
+            { key: "videowall_lcd_demontage", label: "Demontage" },
+        ],
+    },
+    {
+        titel: "LED videowall",
+        items: [
+            { key: "videowall_led_montage", label: "Montage" },
+            { key: "videowall_led_hermontage", label: "Hermontage" },
+            { key: "videowall_led_demontage", label: "Demontage" },
         ],
     },
     {
@@ -84,6 +98,24 @@ export const OPLEVER_MODULE_GROEPEN: {
     },
 ];
 
+export const OPLEVER_WERKZAAMHEDEN = [
+    { key: "montage", titel: "montage" },
+    { key: "hermontage", titel: "hermontage" },
+    { key: "demontage", titel: "demontage" },
+] as const;
+
+export type OpleverWerkzaamheid = (typeof OPLEVER_WERKZAAMHEDEN)[number]["key"];
+
+const WERKZAAMHEID_SET = new Set<string>(
+    OPLEVER_WERKZAAMHEDEN.map((item) => item.key)
+);
+
+export function isOpleverWerkzaamheid(
+    value: unknown
+): value is OpleverWerkzaamheid {
+    return typeof value === "string" && WERKZAAMHEID_SET.has(value);
+}
+
 const KEY_SET = new Set<string>(OPLEVER_MODULE_KEYS);
 
 export function isOpleverModule(value: unknown): value is OpleverModule {
@@ -95,8 +127,40 @@ export function parseOpleverModules(raw: unknown): OpleverModule[] {
         return [];
     }
 
-    return [...new Set(raw.filter(isOpleverModule))];
+    return normaliseerVideowallModules(
+        [...new Set(raw.filter(isOpleverModule))]
+    );
 }
+
+/** Oude `videowall_*` vinkjes worden LCD-videowall, tenzij LCD/LED al is gezet. */
+export function normaliseerVideowallModules(
+    modules: OpleverModule[]
+): OpleverModule[] {
+    const heeftNieuw = modules.some(
+        (key) =>
+            key.startsWith("videowall_lcd_")
+            || key.startsWith("videowall_led_")
+    );
+    if (heeftNieuw) {
+        return modules;
+    }
+
+    const next = new Set(modules);
+    for (const item of OPLEVER_WERKZAAMHEDEN) {
+        const legacy = `videowall_${item.key}` as OpleverModule;
+        if (next.has(legacy)) {
+            next.add(`videowall_lcd_${item.key}` as OpleverModule);
+            next.delete(legacy);
+        }
+    }
+    return [...next];
+}
+
+const LEGACY_VIDEOWALL_MODULES = new Set<string>([
+    "videowall_montage",
+    "videowall_hermontage",
+    "videowall_demontage",
+]);
 
 const ALLE_INSTALLATIE: OpleverModule[] = OPLEVER_MODULE_KEYS.filter(
     (key) =>
@@ -104,6 +168,7 @@ const ALLE_INSTALLATIE: OpleverModule[] = OPLEVER_MODULE_KEYS.filter(
         && key !== "kilometers"
         && key !== "extra_kosten"
         && key !== "evalue8"
+        && !LEGACY_VIDEOWALL_MODULES.has(key)
 );
 
 export function modulesVanLegacyForm(
@@ -214,24 +279,6 @@ export function kioskStatusVanModules(
     return "";
 }
 
-export const OPLEVER_WERKZAAMHEDEN = [
-    { key: "montage", titel: "montage" },
-    { key: "hermontage", titel: "hermontage" },
-    { key: "demontage", titel: "demontage" },
-] as const;
-
-export type OpleverWerkzaamheid = (typeof OPLEVER_WERKZAAMHEDEN)[number]["key"];
-
-const WERKZAAMHEID_SET = new Set<string>(
-    OPLEVER_WERKZAAMHEDEN.map((item) => item.key)
-);
-
-export function isOpleverWerkzaamheid(
-    value: unknown
-): value is OpleverWerkzaamheid {
-    return typeof value === "string" && WERKZAAMHEID_SET.has(value);
-}
-
 export type OpleverInstallatieGroep =
     | "schermen"
     | "videowall"
@@ -245,6 +292,38 @@ export function actieveWerkzaamheden(
 ): OpleverWerkzaamheid[] {
     return OPLEVER_WERKZAAMHEDEN
         .filter((item) => modules.includes(`${groep}_${item.key}`))
+        .map((item) => item.key);
+}
+
+export const VIDEOWALL_SOORTEN = [
+    { key: "lcd", label: "LCD videowall", typeVeld: "LCD" },
+    { key: "led", label: "LED videowall", typeVeld: "LED" },
+] as const;
+
+export type VideowallSoort = (typeof VIDEOWALL_SOORTEN)[number]["key"];
+
+export function videowallStorageKey(
+    soort: VideowallSoort,
+    werkzaamheid: OpleverWerkzaamheid
+): string {
+    return `${soort}_${werkzaamheid}`;
+}
+
+export function isVideowallStorageKey(value: unknown): value is string {
+    return (
+        typeof value === "string"
+        && /^(lcd_|led_)?(montage|hermontage|demontage)$/.test(value)
+    );
+}
+
+export function actieveVideowallWerkzaamheden(
+    soort: VideowallSoort,
+    modules: readonly string[]
+): OpleverWerkzaamheid[] {
+    return OPLEVER_WERKZAAMHEDEN
+        .filter((item) =>
+            modules.includes(`videowall_${soort}_${item.key}`)
+        )
         .map((item) => item.key);
 }
 

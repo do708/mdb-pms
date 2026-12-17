@@ -63,6 +63,7 @@ import {
 } from "@/components/ui/SpecLayout";
 import {
     actieveWerkzaamheden,
+    actieveVideowallWerkzaamheden,
     actieVanWerkzaamheid,
     fallbackWerkzaamheid,
     heeftGroep,
@@ -74,8 +75,11 @@ import {
     toonChecklist,
     toonInstallatie,
     vakTitel,
+    videowallStorageKey,
+    VIDEOWALL_SOORTEN,
     type OpleverModule,
     type OpleverWerkzaamheid,
+    type VideowallSoort,
 } from "@/lib/workorders/opleverModules";
 import {
     EVALUE8_SECTIES,
@@ -1212,19 +1216,37 @@ function kioskSoortVanBlok(
     return fallbackWerkzaamheid(actieve);
 }
 
-function videowallVeldenVoorType(
+function videowallVeldenVoorSoort(
     i:OpleverData["installatie"],
+    soort:VideowallSoort,
     type:OpleverWerkzaamheid,
     actieve:readonly OpleverWerkzaamheid[]
 ):Record<string,string> {
-    const stored = i.videowallPerType?.[type];
+    const storageKey = videowallStorageKey(soort, type);
+    const stored = i.videowallPerType?.[storageKey] || i.videowallPerType?.[type];
     if(stored && Object.keys(stored).length > 0){
+        const veldType = (stored.type || "").trim();
+        if(!veldType || veldType === (soort === "led" ? "LED" : "LCD")){
+            return stored;
+        }
+        if(soort === "lcd" && veldType === "LED"){
+            return {};
+        }
+        if(soort === "led" && veldType === "LCD"){
+            return {};
+        }
         return stored;
     }
 
     const legacy = videowallVeldenVan(i);
     const heeftLegacy = Object.values(legacy).some((v)=>String(v || "").trim());
     if(!heeftLegacy){
+        return {};
+    }
+
+    const legacySoort =
+        (legacy.type || "").trim() === "LED" ? "led" : "lcd";
+    if(legacySoort !== soort){
         return {};
     }
 
@@ -1246,40 +1268,67 @@ function videowallVeldenVoorType(
     return legacy;
 }
 
-function videowallLijstVoorType(
+function videowallLijstVoorSoort(
     i:OpleverData["installatie"],
+    soort:VideowallSoort,
     type:OpleverWerkzaamheid,
     actieve:readonly OpleverWerkzaamheid[]
 ):Record<string,string>[] {
-    const stored = videowallItemsVoorType(i, type);
+    const storageKey = videowallStorageKey(soort, type);
+    const stored = videowallItemsVoorType(i, storageKey);
     if(stored.length > 0){
-        return stored;
+        return stored.map((item)=>({
+            ...item,
+            type: soort === "led" ? "LED" : "LCD"
+        }));
     }
-    const single = videowallVeldenVoorType(i, type, actieve);
+    const legacyItems = videowallItemsVoorType(i, type).filter((item)=>{
+        const veldType = (item.type || "").trim();
+        if(soort === "led"){
+            return veldType === "LED";
+        }
+        return veldType !== "LED";
+    });
+    if(legacyItems.length > 0){
+        return legacyItems.map((item)=>({
+            ...item,
+            type: soort === "led" ? "LED" : "LCD"
+        }));
+    }
+    const single = videowallVeldenVoorSoort(i, soort, type, actieve);
     if(videowallHeeftInhoud(single)){
-        return [single];
+        return [{
+            ...single,
+            type: soort === "led" ? "LED" : "LCD"
+        }];
     }
-    return [{}];
+    return [{ type: soort === "led" ? "LED" : "LCD" }];
 }
 
 function schrijfVideowallLijst(
     draft:OpleverData,
+    soort:VideowallSoort,
     type:OpleverWerkzaamheid,
     items:Record<string,string>[],
     videowallTypes:readonly OpleverWerkzaamheid[],
     status:"" | "Geïnstalleerd" | "Gedemonteerd"
 ){
-    const lijst = items.length > 0 ? items : [{}];
-    const eerste = lijst[0] || {};
+    const typeVeld = soort === "led" ? "LED" : "LCD";
+    const lijst = (items.length > 0 ? items : [{}]).map((item)=>({
+        ...item,
+        type: typeVeld
+    }));
+    const eerste = lijst[0] || { type: typeVeld };
+    const storageKey = videowallStorageKey(soort, type);
     draft.installatie.videowall = true;
     draft.installatie.videowallStatus = status;
     draft.installatie.videowallItemsPerType = {
         ...draft.installatie.videowallItemsPerType,
-        [type]:lijst
+        [storageKey]:lijst
     };
     draft.installatie.videowallPerType = {
         ...draft.installatie.videowallPerType,
-        [type]:eerste
+        [storageKey]:eerste
     };
     if(
         videowallTypes.length === 1
@@ -2291,9 +2340,7 @@ export default function OpleverForm({
                 }
             }
 
-            const startVideowallTypes =
-                actieveWerkzaamheden("videowall", startModules);
-            if(startVideowallTypes.length > 0 && aanvraagSpecificaties){
+            if(heeftGroep(startModules, "videowall") && aanvraagSpecificaties){
                 const envelope =
                     aanvraagSpecificaties && typeof aanvraagSpecificaties === "object"
                     ? aanvraagSpecificaties as Record<string, unknown>
@@ -2303,27 +2350,52 @@ export default function OpleverForm({
                         ? envelope.specificaties as Record<string, unknown>
                         : envelope);
                 const fromAanvraag = videowallItemsVanBlok(specs.videowall);
-                const fallback = fallbackWerkzaamheid(startVideowallTypes);
-                const existing =
-                    merged.installatie.videowallItemsPerType?.[fallback]
-                    || [];
-                const heeftBestaand =
-                    existing.some(videowallHeeftInhoud)
-                    || videowallHeeftInhoud(
-                        merged.installatie.videowallPerType?.[fallback] || {}
-                    )
-                    || videowallHeeftInhoud(merged.installatie.videowallVelden || {});
-                if(!heeftBestaand && fromAanvraag.some(videowallHeeftInhoud)){
+                if(fromAanvraag.some(videowallHeeftInhoud)){
                     merged.installatie.videowall = true;
-                    merged.installatie.videowallItemsPerType = {
-                        ...merged.installatie.videowallItemsPerType,
-                        [fallback]:fromAanvraag
-                    };
-                    merged.installatie.videowallPerType = {
-                        ...merged.installatie.videowallPerType,
-                        [fallback]:fromAanvraag[0] || {}
-                    };
-                    merged.installatie.videowallVelden = fromAanvraag[0] || {};
+                    for(const soort of VIDEOWALL_SOORTEN){
+                        const types =
+                            actieveVideowallWerkzaamheden(soort.key, startModules);
+                        if(types.length === 0){
+                            continue;
+                        }
+                        const typeVeld = soort.typeVeld;
+                        const items = fromAanvraag.filter((item)=>{
+                            const veldType = (item.type || "").trim();
+                            if(soort.key === "led"){
+                                return veldType === "LED";
+                            }
+                            return veldType !== "LED";
+                        });
+                        if(!items.some(videowallHeeftInhoud)){
+                            continue;
+                        }
+                        const fallback = fallbackWerkzaamheid(types);
+                        const storageKey = videowallStorageKey(soort.key, fallback);
+                        const existing =
+                            merged.installatie.videowallItemsPerType?.[storageKey]
+                            || [];
+                        const heeftBestaand =
+                            existing.some(videowallHeeftInhoud)
+                            || videowallHeeftInhoud(
+                                merged.installatie.videowallPerType?.[storageKey] || {}
+                            );
+                        if(heeftBestaand){
+                            continue;
+                        }
+                        const tagged = items.map((item)=>({
+                            ...item,
+                            type: typeVeld
+                        }));
+                        merged.installatie.videowallItemsPerType = {
+                            ...merged.installatie.videowallItemsPerType,
+                            [storageKey]:tagged
+                        };
+                        merged.installatie.videowallPerType = {
+                            ...merged.installatie.videowallPerType,
+                            [storageKey]:tagged[0] || { type: typeVeld }
+                        };
+                        merged.installatie.videowallVelden = tagged[0] || {};
+                    }
                 }
             }
 
@@ -2678,8 +2750,10 @@ export default function OpleverForm({
     const schermenTypes =
         actieveWerkzaamheden("schermen", modules);
 
-    const videowallTypes =
-        actieveWerkzaamheden("videowall", modules);
+    const videowallPerSoort = VIDEOWALL_SOORTEN.map((soort)=>({
+        ...soort,
+        types: actieveVideowallWerkzaamheden(soort.key, modules)
+    }));
 
     const kioskTypes =
         actieveWerkzaamheden("kiosk", modules);
@@ -3588,30 +3662,33 @@ export default function OpleverForm({
                     }
 
                     {
-                    videowallTypes.map((type)=>{
+                    videowallPerSoort.flatMap(({ key: soort, label, typeVeld, types })=>
+                        types.map((type)=>{
                         const status =
                             installatieStatusVanWerkzaamheid(type);
                         const items =
-                            videowallLijstVoorType(i, type, videowallTypes);
+                            videowallLijstVoorSoort(i, soort, type, types);
 
                         return (
                     <ModuleKaart
-                        key={`videowall-${type}`}
+                        key={`videowall-${soort}-${type}`}
                         fieldId="videowall"
-                        titel={vakTitel("Videowall", type)}
+                        titel={vakTitel(label, type)}
                         kleur="bg-emerald-50 border-emerald-200"
                     >
                         <VideowallLijst
                             items={items}
                             showOpleverDetails
                             formaatAlsSelect
+                            lockedType={typeVeld}
                             onItemsChange={(volgende)=>
                                 update(draft=>{
                                     schrijfVideowallLijst(
                                         draft,
+                                        soort,
                                         type,
                                         volgende,
-                                        videowallTypes,
+                                        types,
                                         status
                                     );
                                 })
@@ -3620,7 +3697,7 @@ export default function OpleverForm({
                     </ModuleKaart>
                         );
                     })
-                    }
+                    )}
 
                     {
                     kioskTypes.map((type)=>{

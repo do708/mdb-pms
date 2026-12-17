@@ -38,7 +38,7 @@ Kantoorplant de klussen. Jij vult uit en verstuurt de werkbon.
 3. Vink aan wat je die dag doet, bijvoorbeeld:
    - **Uren**
    - **Kilometers**
-   - **Schermen / Videowall / Kiosk / Mediaplayers / Audio** (montage, hermontage of demontage)
+   - **Schermen / LCD videowall / LED videowall / Kiosk / Mediaplayers / Audio** (montage, hermontage of demontage)
    - **Project**, **Extra kosten**, **eValue8**
 4. Vul per onderdeel de vragen in (aantal, merk/type, serienummer, enz.).
 5. Voeg **foto’s** toe (mag met je telefoon; iPhone HEIC is oké). Geef ze een korte naam.

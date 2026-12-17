@@ -18,6 +18,7 @@ import {
 } from "@/types/installatieRuimtes";
 import {
     isOpleverWerkzaamheid,
+    isVideowallStorageKey,
     type OpleverWerkzaamheid,
 } from "@/lib/workorders/opleverModules";
 
@@ -183,8 +184,8 @@ export interface OpleverData {
         videowallAantal:string;
         videowallOrientatie:"" | "Landscape" | "Portrait";
         videowallVelden:Record<string,string>;
-        videowallPerType:Partial<Record<OpleverWerkzaamheid, Record<string,string>>>;
-        videowallItemsPerType:Partial<Record<OpleverWerkzaamheid, Record<string,string>[]>>;
+        videowallPerType:Partial<Record<string, Record<string,string>>>;
+        videowallItemsPerType:Partial<Record<string, Record<string,string>[]>>;
 
         kiosk:boolean | null;
         kioskStatus:"" | "Geïnstalleerd" | "Gedemonteerd";
@@ -813,15 +814,15 @@ function asStringRecord(value:unknown):Record<string,string> {
 
 function mergeVideowallPerType(
     raw:unknown
-):Partial<Record<OpleverWerkzaamheid, Record<string,string>>> {
+):Partial<Record<string, Record<string,string>>> {
     if(!raw || typeof raw !== "object"){
         return {};
     }
 
-    const next:Partial<Record<OpleverWerkzaamheid, Record<string,string>>> = {};
+    const next:Partial<Record<string, Record<string,string>>> = {};
 
     for(const [key, value] of Object.entries(raw as Record<string,unknown>)){
-        if(isOpleverWerkzaamheid(key)){
+        if(isVideowallStorageKey(key)){
             next[key] = asStringRecord(value);
         }
     }
@@ -831,15 +832,15 @@ function mergeVideowallPerType(
 
 function mergeVideowallItemsPerType(
     raw:unknown
-):Partial<Record<OpleverWerkzaamheid, Record<string,string>[]>> {
+):Partial<Record<string, Record<string,string>[]>> {
     if(!raw || typeof raw !== "object"){
         return {};
     }
 
-    const next:Partial<Record<OpleverWerkzaamheid, Record<string,string>[]>> = {};
+    const next:Partial<Record<string, Record<string,string>[]>> = {};
 
     for(const [key, value] of Object.entries(raw as Record<string,unknown>)){
-        if(!isOpleverWerkzaamheid(key) || !Array.isArray(value) || value.length === 0){
+        if(!isVideowallStorageKey(key) || !Array.isArray(value) || value.length === 0){
             continue;
         }
         next[key] = value.map((item)=>asStringRecord(item));

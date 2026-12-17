@@ -25,8 +25,10 @@ import {
 } from "@/types/installatieRuimtes";
 import {
     OPLEVER_WERKZAAMHEDEN,
+    VIDEOWALL_SOORTEN,
     isOpleverWerkzaamheid,
     vakTitel,
+    videowallStorageKey,
     werkzaamheidVanActie,
 } from "@/lib/workorders/opleverModules";
 import {
@@ -897,34 +899,41 @@ function opleverSections(
         ].join("");
     };
 
-    const videowallTypes = OPLEVER_WERKZAAMHEDEN
-        .map((item)=>item.key)
-        .filter((type)=>{
-            const items = videowallItemsVoorType(i, type);
-            if(items.some((item)=>Object.values(item).some((v)=>String(v || "").trim()))){
-                return true;
-            }
-            const velden = i.videowallPerType?.[type];
-            return Boolean(velden && Object.values(velden).some((v)=>String(v || "").trim()));
-        });
-
-    const videowallPdfBlocks =
-        videowallTypes.length > 0
-        ? videowallTypes.map((type)=>{
-            const items = videowallItemsVoorType(i, type);
+    const videowallPdfSlots = VIDEOWALL_SOORTEN.flatMap((soort)=>
+        OPLEVER_WERKZAAMHEDEN.map((item)=>{
+            const type = item.key;
+            const storageKey = videowallStorageKey(soort.key, type);
+            const items = videowallItemsVoorType(i, storageKey);
+            const legacy = videowallItemsVoorType(i, type).filter((row)=>{
+                const veldType = (row.type || "").trim();
+                return soort.key === "led" ? veldType === "LED" : veldType !== "LED";
+            });
             const lijst = items.length > 0
                 ? items
-                : [i.videowallPerType?.[type] || {}];
+                : legacy.length > 0
+                  ? legacy
+                  : [i.videowallPerType?.[storageKey] || {}];
+            const gevuld = lijst.some((row)=>
+                Object.values(row).some((v)=>String(v || "").trim())
+            );
+            if(!gevuld){
+                return "";
+            }
             const meerdere = lijst.length > 1;
             return lijst.map((velden, index)=>
                 qaBlock(
                     meerdere
-                        ? `${vakTitel("Videowall", type)} ${index + 1}`
-                        : vakTitel("Videowall", type),
+                        ? `${vakTitel(soort.label, type)} ${index + 1}`
+                        : vakTitel(soort.label, type),
                     videowallRowsVanVelden(velden)
                 )
             ).join("");
-          }).join("")
+        })
+    ).join("");
+
+    const videowallPdfBlocks =
+        videowallPdfSlots
+        ? videowallPdfSlots
         : alleVideowallItems(i).length > 0
         ? alleVideowallItems(i).map((velden, index, all)=>
             qaBlock(

@@ -209,6 +209,7 @@ interface Props {
     titel?: string;
     onRemove?: () => void;
     onAdd?: () => void;
+    lockedType?: "LCD" | "LED";
 }
 
 export default function VideowallSpecificatie({
@@ -221,8 +222,9 @@ export default function VideowallSpecificatie({
     titel,
     onRemove,
     onAdd,
+    lockedType,
 }: Props) {
-    const type = velden.type || "";
+    const type = lockedType || velden.type || "";
     const gekozenFormaten = parseGekozenOpties(velden.formaat || "");
     const paneelAantal = aantalPanelenVanConfiguratie(
         velden.configuratie || ""
@@ -277,6 +279,7 @@ export default function VideowallSpecificatie({
                     ) : null}
                 </div>
             ) : null}
+            {lockedType ? null : (
             <div className="space-y-1.5">
                 <span className="text-xs text-gray-600 block">
                     Type videowall
@@ -310,6 +313,7 @@ export default function VideowallSpecificatie({
                     ))}
                 </div>
             </div>
+            )}
 
             {type === "LCD" ? (
                 <div className="space-y-3">
@@ -839,11 +843,13 @@ export function VideowallLijst({
     onItemsChange,
     formaatAlsSelect = false,
     showOpleverDetails = false,
+    lockedType,
 }: {
     items: Record<string, string>[];
     onItemsChange: (items: Record<string, string>[]) => void;
     formaatAlsSelect?: boolean;
     showOpleverDetails?: boolean;
+    lockedType?: "LCD" | "LED";
 }) {
     const lijst = items.length > 0 ? items : [{}];
     const meerdere = lijst.length > 1;
@@ -863,6 +869,7 @@ export function VideowallLijst({
                         velden={velden}
                         formaatAlsSelect={formaatAlsSelect}
                         showOpleverDetails={showOpleverDetails}
+                        lockedType={lockedType}
                         titel={meerdere ? `Videowall ${index + 1}` : undefined}
                         onRemove={
                             meerdere
@@ -874,11 +881,17 @@ export function VideowallLijst({
                         }
                         onAdd={
                             index === lijst.length - 1
-                            && (velden.type === "LCD" || velden.type === "LED")
+                            && (
+                                lockedType
+                                || velden.type === "LCD"
+                                || velden.type === "LED"
+                            )
                                 ? () =>
                                       onItemsChange([
                                           ...lijst,
-                                          {},
+                                          lockedType
+                                              ? { type: lockedType }
+                                              : {},
                                       ])
                                 : undefined
                         }
