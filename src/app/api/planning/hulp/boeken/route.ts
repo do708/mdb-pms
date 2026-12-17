@@ -3,6 +3,29 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { amsterdamLocalToDate } from "@/lib/datetime/amsterdam";
+import {
+    PROJECT_PLAN_END,
+    PROJECT_PLAN_START,
+} from "@/lib/planning/projectPlanHours";
+
+function hhmmToMinutes(hhmm: string): number {
+    const [h, m] = hhmm.split(":").map(Number);
+    return (h || 0) * 60 + (m || 0);
+}
+
+function minutesToHHmm(min: number): string {
+    const clamped = Math.max(0, Math.min(24 * 60, Math.round(min)));
+    const h = Math.floor(clamped / 60);
+    const m = clamped % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function clampToWorkday(hhmm: string): string {
+    const start = hhmmToMinutes(PROJECT_PLAN_START);
+    const end = hhmmToMinutes(PROJECT_PLAN_END);
+    const value = hhmmToMinutes(hhmm);
+    return minutesToHHmm(Math.min(end, Math.max(start, value)));
+}
 
 export async function POST(request: Request) {
     const guard = await requireApiRole(["admin", "office"]);
@@ -28,14 +51,16 @@ export async function POST(request: Request) {
                       typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)
               )
             : [];
-        const startTime =
+        const startTime = clampToWorkday(
             typeof body.startTime === "string" && body.startTime.trim()
                 ? body.startTime.trim()
-                : "08:00";
-        const endTime =
+                : PROJECT_PLAN_START
+        );
+        const endTime = clampToWorkday(
             typeof body.endTime === "string" && body.endTime.trim()
                 ? body.endTime.trim()
-                : "16:00";
+                : PROJECT_PLAN_END
+        );
         const title =
             typeof body.title === "string" && body.title.trim()
                 ? body.title.trim()
@@ -63,8 +88,9 @@ export async function POST(request: Request) {
         const created = [];
         for (const dateIso of dates) {
             const isLast = dateIso === lastDate;
-            const dayStart = dateIso === dates[0] ? startTime : "08:00";
-            const dayEnd = isLast ? endTime : "16:00";
+            const dayStart =
+                dateIso === dates[0] ? startTime : PROJECT_PLAN_START;
+            const dayEnd = isLast ? endTime : PROJECT_PLAN_END;
             const startAt = amsterdamLocalToDate(dateIso, dayStart);
             const endAt = amsterdamLocalToDate(dateIso, dayEnd);
             if (endAt.getTime() <= startAt.getTime()) {

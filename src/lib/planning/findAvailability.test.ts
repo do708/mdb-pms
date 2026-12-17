@@ -95,4 +95,51 @@ describe("findAvailability", () => {
         assert.equal(options[0].dates[0], "2026-12-16");
         assert.equal(options[0].startTime, "10:00");
     });
+
+    it("plant nooit voorbij 16:00", () => {
+        const now = amsterdamLocalToDate("2026-12-16", "14:00");
+        const late = findAvailability({
+            aantalPersonen: 1,
+            duurUren: 3,
+            staff: [jan],
+            busy: [],
+            now,
+            limit: 3,
+        });
+        assert.ok(late.length >= 1);
+        assert.equal(late[0].dates[0], "2026-12-17");
+        for (const opt of late) {
+            assert.ok(opt.endTime <= "16:00", opt.endTime);
+            assert.ok(opt.startTime >= "08:00", opt.startTime);
+        }
+
+        const fits = findAvailability({
+            aantalPersonen: 1,
+            duurUren: 2,
+            staff: [jan],
+            busy: [],
+            now,
+            limit: 1,
+        });
+        assert.equal(fits[0].dates[0], "2026-12-16");
+        assert.equal(fits[0].startTime, "14:00");
+        assert.equal(fits[0].endTime, "16:00");
+    });
+
+    it("zonder eindtijd is een werkdag tot 16:00 bezet", () => {
+        const now = amsterdamLocalToDate("2026-12-16", "07:00");
+        const options = findAvailability({
+            aantalPersonen: 1,
+            duurUren: 2,
+            staff: [jan],
+            busy: busyFromWorkorder({
+                assignedUserId: "jan",
+                plannedDate: amsterdamLocalToDate("2026-12-16", "08:00"),
+            }),
+            now,
+            limit: 1,
+        });
+        assert.equal(options[0].dates[0], "2026-12-17");
+        assert.equal(options[0].startTime, "08:00");
+    });
 });

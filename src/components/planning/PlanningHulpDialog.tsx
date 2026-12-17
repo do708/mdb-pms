@@ -129,6 +129,10 @@ export default function PlanningHulpDialog({
                         Zoek het eerstvolgende gat, bijvoorbeeld: “2 man voor 2
                         dagen, zo snel mogelijk.”
                     </p>
+                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                        Let op: alleen werkdagen (maandag t/m vrijdag) van 08:00
+                        tot 16:00. Er wordt niet gepland na 16:00.
+                    </p>
                     <label className="block">
                         <span className="text-xs font-medium text-slate-600">
                             Zoekvraag

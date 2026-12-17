@@ -244,10 +244,18 @@ export function findAvailability(args: {
     }
 
     const workdayHours = (WORK_END_MIN - WORK_START_MIN) / 60;
+    const dayLengthMin = WORK_END_MIN - WORK_START_MIN;
     const fullDays = Math.floor(hours / workdayHours);
     const remainderHours = hours - fullDays * workdayHours;
-    const lastMinutes = Math.round(
-        (remainderHours > 0 ? remainderHours : hours <= workdayHours ? hours : workdayHours) * 60
+    const lastMinutes = Math.min(
+        dayLengthMin,
+        Math.round(
+            (remainderHours > 0
+                ? remainderHours
+                : hours <= workdayHours
+                  ? hours
+                  : workdayHours) * 60
+        )
     );
 
     const options: AvailabilityOption[] = [];
@@ -263,8 +271,8 @@ export function findAvailability(args: {
                     Math.ceil((nowMin - WORK_START_MIN) / STEP_MIN) * STEP_MIN
                 );
             }
-            const need = Math.round(hours * 60);
-            for (let m = startMin; m + need <= WORK_END_MIN - WORK_START_MIN; m += STEP_MIN) {
+            const need = Math.min(dayLengthMin, Math.round(hours * 60));
+            for (let m = startMin; m + need <= dayLengthMin; m += STEP_MIN) {
                 const free = eligible.filter((s) =>
                     isFreeWindow(s.id, dateIso, m, m + need, args.busy)
                 );
@@ -272,6 +280,7 @@ export function findAvailability(args: {
                 const picked = pickPeople(free, n);
                 const startTime = minutesToHHmm(WORK_START_MIN + m);
                 const endTime = minutesToHHmm(WORK_START_MIN + m + need);
+                if (hhmmToMinutes(endTime) > WORK_END_MIN) continue;
                 const startAt = amsterdamLocalToDate(dateIso, startTime);
                 const endAt = amsterdamLocalToDate(dateIso, endTime);
                 const names = picked.map((p) => p.name || "Monteur");
@@ -300,7 +309,7 @@ export function findAvailability(args: {
         }
     } else {
         const dayCount = remainderHours > 0 ? fullDays + 1 : fullDays;
-        const lastNeed = remainderHours > 0 ? lastMinutes : WORK_END_MIN - WORK_START_MIN;
+        const lastNeed = remainderHours > 0 ? lastMinutes : dayLengthMin;
         for (let i = 0; i <= workdays.length - dayCount; i++) {
             if (options.length >= limit) break;
             const windowDays = workdays.slice(i, i + dayCount);
@@ -338,6 +347,7 @@ export function findAvailability(args: {
             const picked = pickPeople(freeAll, n);
             const startTime = PROJECT_PLAN_START;
             const endTime = minutesToHHmm(WORK_START_MIN + lastNeed);
+            if (hhmmToMinutes(endTime) > WORK_END_MIN) continue;
             const startAt = amsterdamLocalToDate(windowDays[0], startTime);
             const endAt = amsterdamLocalToDate(
                 windowDays[windowDays.length - 1],
@@ -383,14 +393,17 @@ export function busyFromWorkorder(args: {
     const start = args.plannedDate instanceof Date
         ? args.plannedDate
         : new Date(args.plannedDate);
+    const startIso = formatAmsterdamDateIso(start);
+    const workdayEnd = amsterdamLocalToDate(startIso, PROJECT_PLAN_END);
     const end = args.plannedEndDate
         ? args.plannedEndDate instanceof Date
             ? args.plannedEndDate
             : new Date(args.plannedEndDate)
-        : new Date(start.getTime() + 60 * 60 * 1000);
+        : workdayEnd.getTime() > start.getTime()
+          ? workdayEnd
+          : new Date(start.getTime() + 60 * 60 * 1000);
     const allDay = !heeftPlanningTijd(start);
 
-    const startIso = formatAmsterdamDateIso(start);
     const endIso = formatAmsterdamDateIso(end);
     const days: string[] = [];
     let iso = startIso;
