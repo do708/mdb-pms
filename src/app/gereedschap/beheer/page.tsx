@@ -9,6 +9,7 @@ import AssetFilters, {
 } from "@/components/gereedschap/AssetFilters";
 import GereedschapPhotoField from "@/components/gereedschap/GereedschapPhotoField";
 import GereedschapQrPreview from "@/components/gereedschap/GereedschapQrPreview";
+import GereedschapQrPrintDialog from "@/components/gereedschap/GereedschapQrPrintDialog";
 import StatusBadge from "@/components/gereedschap/StatusBadge";
 import {
     assetStatusUrl,
@@ -79,6 +80,8 @@ export default function BeheerPortaalPage() {
     const [purchasedAt, setPurchasedAt] = useState("");
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [editingId, setEditingId] = useState<string | null>(null);
+    const [printOpen, setPrintOpen] = useState(false);
+    const [printIds, setPrintIds] = useState<string[]>([]);
 
     const kentekens = uniqueKentekens([
         ...users.map((u) => u.kenteken),
@@ -91,6 +94,7 @@ export default function BeheerPortaalPage() {
         setError("");
         try {
             const params = new URLSearchParams();
+            params.set("limit", "2000");
             if (filters.q) params.set("q", filters.q);
             if (filters.bus) params.set("bus", filters.bus);
             if (filters.kantoor) params.set("kantoor", filters.kantoor);
@@ -310,6 +314,16 @@ export default function BeheerPortaalPage() {
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-3 items-center">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setPrintIds([]);
+                            setPrintOpen(true);
+                        }}
+                        className="text-sm rounded-lg bg-[#0066FF] px-3 py-1.5 font-semibold text-white"
+                    >
+                        QR-codes afdrukken
+                    </button>
                     <a
                         href="/api/gereedschap/export?format=pdf"
                         className="text-sm rounded-lg border border-slate-200 px-3 py-1.5 hover:bg-slate-50"
@@ -585,6 +599,16 @@ export default function BeheerPortaalPage() {
                                             >
                                                 QR PNG
                                             </button>
+                                            <button
+                                                type="button"
+                                                className="text-[#0066FF] underline"
+                                                onClick={() => {
+                                                    setPrintIds([a.id]);
+                                                    setPrintOpen(true);
+                                                }}
+                                            >
+                                                QR vel
+                                            </button>
                                             <Link
                                                 className="text-[#0066FF] underline"
                                                 href={`/gereedschap/keuring?asset=${a.code}`}
@@ -621,6 +645,13 @@ export default function BeheerPortaalPage() {
                     )}
                 </div>
             </SpecPanel>
+            <GereedschapQrPrintDialog
+                open={printOpen}
+                onClose={() => setPrintOpen(false)}
+                assets={assets}
+                users={users}
+                preselectedIds={printIds}
+            />
         </PageShell>
     );
 }

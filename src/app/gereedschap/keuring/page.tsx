@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
 import StatusBadge from "@/components/gereedschap/StatusBadge";
+import GereedschapQrPrintDialog from "@/components/gereedschap/GereedschapQrPrintDialog";
 import {
     PageShell,
     SpecPanel,
@@ -24,8 +25,9 @@ type Asset = {
     category: string;
     categoryLabel: string;
     status: string;
+    busKenteken?: string | null;
     nextInspectionAt: string | null;
-    assignedUser: { name: string | null } | null;
+    assignedUser: { id?: string; name: string | null } | null;
     inspections?: {
         id: string;
         inspectedAt: string;
@@ -52,6 +54,7 @@ function KeuringInner() {
     const [checks, setChecks] = useState<Record<string, boolean>>({});
     const [saving, setSaving] = useState(false);
     const [tab, setTab] = useState<"zoek" | "gepland" | "eigen">("zoek");
+    const [printOpen, setPrintOpen] = useState(false);
 
     const checklistDefs = useMemo(() => {
         if (!asset || !isToolCategory(asset.category)) return [];
@@ -307,6 +310,13 @@ function KeuringInner() {
                         >
                             Publieke status
                         </Link>
+                        <button
+                            type="button"
+                            className="rounded-lg border border-[#0066FF] px-3 py-1 text-sm font-semibold text-[#0066FF]"
+                            onClick={() => setPrintOpen(true)}
+                        >
+                            QR-codes afdrukken
+                        </button>
                     </div>
 
                     {caps.canInspect ? (
@@ -407,6 +417,30 @@ function KeuringInner() {
                     </div>
                 </SpecPanel>
             ) : null}
+            <GereedschapQrPrintDialog
+                open={printOpen}
+                onClose={() => setPrintOpen(false)}
+                assets={
+                    asset
+                        ? [
+                              {
+                                  id: asset.id,
+                                  code: asset.code,
+                                  name: asset.name,
+                                  category: asset.category,
+                                  busKenteken: asset.busKenteken ?? null,
+                                  assignedUser: asset.assignedUser?.id
+                                      ? {
+                                            id: asset.assignedUser.id,
+                                            name: asset.assignedUser.name,
+                                        }
+                                      : null,
+                              },
+                          ]
+                        : []
+                }
+                preselectedIds={asset ? [asset.id] : []}
+            />
         </PageShell>
     );
 }

@@ -34,6 +34,13 @@ export async function GET(request: NextRequest) {
         const category = (searchParams.get("category") ?? "").trim();
         const mine = searchParams.get("mine") === "1";
         const archivedParam = searchParams.get("archived");
+        const assignedUserId = (searchParams.get("assignedUserId") ?? "").trim();
+        const unassigned = searchParams.get("unassigned") === "1";
+        const idsRaw = (searchParams.get("ids") ?? "").trim();
+        const take = Math.min(
+            3000,
+            Math.max(1, Number(searchParams.get("limit")) || 500)
+        );
 
         const where: Record<string, unknown> = {};
 
@@ -68,13 +75,22 @@ export async function GET(request: NextRequest) {
         const viewAll = canViewAllAssets(guard.caps);
         if (mine || !viewAll) {
             where.assignedUserId = guard.user.id;
+        } else if (assignedUserId) {
+            where.assignedUserId = assignedUserId;
+        } else if (unassigned) {
+            where.assignedUserId = null;
+        }
+        if (idsRaw) {
+            where.id = {
+                in: idsRaw.split(",").map((id) => id.trim()).filter(Boolean),
+            };
         }
 
         const assets = await prisma.toolAsset.findMany({
             where,
             include: assetInclude,
             orderBy: [{ code: "asc" }],
-            take: 500,
+            take,
         });
 
         const visible = assets.filter((a) =>

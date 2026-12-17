@@ -7,6 +7,7 @@
     "build": "prisma generate && next build",
     "db:migrate": "node scripts/prisma-migrate-deploy.mjs",
     "test:planning-hulp": "tsx --test src/lib/planning/parsePlanningHulpQuery.test.ts src/lib/planning/findAvailability.test.ts",
+    "test:qr-sheet": "tsx --test src/lib/gereedschap/qrSheetLayout.test.ts",
     "start": "next start",
     "postinstall": "prisma generate"
   },
