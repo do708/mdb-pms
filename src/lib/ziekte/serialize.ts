@@ -118,6 +118,14 @@ export function toPlanningLeave(
     };
 }
 
+export function sickLeaveIdFromPlanningId(id: string): string | null {
+    if (!id.startsWith("sick:")) {
+        return null;
+    }
+    const raw = id.slice("sick:".length);
+    return raw || null;
+}
+
 export function statusLabel(status: string): string {
     if (status === "hersteld") return "Beschikbaar";
     if (status === "gedeeltelijk_hersteld") return "Gedeeltelijk hersteld";

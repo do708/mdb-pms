@@ -38,8 +38,16 @@ export default function ZiekteverzuimPage() {
     } | null>(null);
     const [engineers, setEngineers] = useState<{ id: string; name: string | null; staffKind?: string | null }[]>([]);
     const [actief, setActief] = useState<{ id: string; userId: string; userName: string | null; firstDay: string; status: string }[]>([]);
+    const [meldingen, setMeldingen] = useState<{
+        id: string;
+        userName: string | null;
+        firstDay: string;
+        recoveredAt: string | null;
+        status: string;
+    }[]>([]);
     const [dialog, setDialog] = useState(false);
     const [beterId, setBeterId] = useState<string | null>(null);
+    const [deletingId, setDeletingId] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         const q = new URLSearchParams({ year: String(year) });
@@ -56,6 +64,9 @@ export default function ZiekteverzuimPage() {
         const sick = await fetch("/api/ziekte?status=actief");
         const list = await sick.json();
         if (Array.isArray(list)) setActief(list);
+        const all = await fetch("/api/ziekte");
+        const alle = await all.json();
+        if (Array.isArray(alle)) setMeldingen(alle);
     }, [year, userId, quarter, month, from, to]);
 
     useEffect(() => {
@@ -71,6 +82,32 @@ export default function ZiekteverzuimPage() {
                 )
             );
     }, [can, load]);
+
+    async function verwijderMelding(id: string, naam: string | null) {
+        if (
+            !window.confirm(
+                `Ziekmelding van ${naam || "deze medewerker"} verwijderen?`
+            )
+        ) {
+            return;
+        }
+        setDeletingId(id);
+        try {
+            const res = await fetch(`/api/ziekte/${id}`, { method: "DELETE" });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(
+                    typeof err.error === "string"
+                        ? err.error
+                        : "Verwijderen mislukt"
+                );
+                return;
+            }
+            await load();
+        } finally {
+            setDeletingId(null);
+        }
+    }
 
     if (!can) {
         return (
@@ -168,12 +205,64 @@ export default function ZiekteverzuimPage() {
                                 <span>
                                     <strong>{z.userName}</strong> vanaf {z.firstDay} ({z.status === "gedeeltelijk_hersteld" ? "gedeeltelijk" : "ziek"})
                                 </span>
+                                <div className="flex flex-wrap gap-2">
                                 <button
                                     type="button"
                                     className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
                                     onClick={() => setBeterId(z.id)}
                                 >
                                     Beter melden
+                                </button>
+                                <button
+                                    type="button"
+                                    className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                                    disabled={deletingId === z.id}
+                                    onClick={() =>
+                                        void verwijderMelding(z.id, z.userName)
+                                    }
+                                >
+                                    Verwijderen
+                                </button>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </SpecPanel>
+            ) : null}
+
+            {meldingen.filter((z) => z.firstDay.startsWith(String(year))).length > 0 ? (
+                <SpecPanel title="Ziekmeldingen" tone="white">
+                    <ul className="divide-y divide-slate-100">
+                        {meldingen
+                            .filter((z) => z.firstDay.startsWith(String(year)))
+                            .map((z) => (
+                            <li
+                                key={z.id}
+                                className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                            >
+                                <span>
+                                    <strong>{z.userName || "Medewerker"}</strong>
+                                    {" · "}
+                                    {z.firstDay}
+                                    {z.recoveredAt
+                                        ? ` t/m ${z.recoveredAt}`
+                                        : " (open)"}
+                                    {" · "}
+                                    {z.status === "hersteld"
+                                        ? "Hersteld"
+                                        : z.status === "gedeeltelijk_hersteld"
+                                          ? "Gedeeltelijk"
+                                          : "Ziek"}
+                                </span>
+                                <button
+                                    type="button"
+                                    className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                                    disabled={deletingId === z.id}
+                                    onClick={() =>
+                                        void verwijderMelding(z.id, z.userName)
+                                    }
+                                >
+                                    Verwijderen
                                 </button>
                             </li>
                         ))}

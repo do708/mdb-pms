@@ -12,6 +12,14 @@ export type PlanningMenuTarget =
     | {
           kind: "workorder";
           workorder: any;
+      }
+    | {
+          kind: "sick";
+          leave: {
+              id: string;
+              userName?: string | null;
+              type?: string | null;
+          };
       };
 
 export interface PlanningMenuState {
@@ -62,7 +70,9 @@ export default function PlanningActivityMenu({
     const label =
         menu.target.kind === "agenda"
             ? menu.target.event.title
-            : `${menu.target.workorder.number ?? ""} ${menu.target.workorder.title}`.trim();
+            : menu.target.kind === "sick"
+              ? `Ziek · ${menu.target.leave.userName || "Medewerker"}`
+              : `${menu.target.workorder.number ?? ""} ${menu.target.workorder.title}`.trim();
 
     // Houd het menu binnen het viewport.
     const left = Math.min(menu.x, window.innerWidth - 180);
@@ -72,19 +82,34 @@ export default function PlanningActivityMenu({
         action: PlanningMenuAction;
         label: string;
         danger?: boolean;
-    }[] = [
-        { action: "open", label: "Openen" },
-        ...(allowMutate
-            ? [
-                  { action: "edit" as const, label: "Wijzigen" },
-                  {
-                      action: "delete" as const,
-                      label: "Verwijderen",
-                      danger: true,
-                  },
-              ]
-            : []),
-    ];
+    }[] =
+        menu.target.kind === "sick"
+            ? allowMutate
+                ? [
+                      {
+                          action: "delete" as const,
+                          label: "Ziekmelding verwijderen",
+                          danger: true,
+                      },
+                  ]
+                : []
+            : [
+                  { action: "open", label: "Openen" },
+                  ...(allowMutate
+                      ? [
+                            { action: "edit" as const, label: "Wijzigen" },
+                            {
+                                action: "delete" as const,
+                                label: "Verwijderen",
+                                danger: true,
+                            },
+                        ]
+                      : []),
+              ];
+
+    if (items.length === 0) {
+        return null;
+    }
 
     return (
         <div

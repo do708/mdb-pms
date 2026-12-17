@@ -191,7 +191,8 @@ interface WeekViewProps {
     onActivityMenu?: (args: {
         target:
             | { kind: "agenda"; event: any }
-            | { kind: "workorder"; workorder: any };
+            | { kind: "workorder"; workorder: any }
+            | { kind: "sick"; leave: any };
         x: number;
         y: number;
     }) => void;
@@ -1609,6 +1610,26 @@ export default function WeekView({
                                                                     verlof.omvang,
                                                                     verlof.dagdeel
                                                                 )}
+                                                                onClick={
+                                                                    /ziek/i.test(
+                                                                        String(
+                                                                            verlof.type ||
+                                                                                ""
+                                                                        )
+                                                                    ) && onActivityMenu
+                                                                        ? (e) => {
+                                                                              e.stopPropagation();
+                                                                              onActivityMenu({
+                                                                                  target: {
+                                                                                      kind: "sick",
+                                                                                      leave: verlof,
+                                                                                  },
+                                                                                  x: e.clientX,
+                                                                                  y: e.clientY,
+                                                                              });
+                                                                          }
+                                                                        : undefined
+                                                                }
                                                                 className={
                                                                     /ziek/i.test(
                                                                         String(
@@ -1624,6 +1645,7 @@ export default function WeekView({
                                                                     text-center font-semibold
                                                                     flex flex-col items-center justify-center gap-0.5
                                                                     z-10
+                                                                    ${onActivityMenu ? "cursor-pointer hover:from-red-600 hover:to-red-700" : ""}
                                                                 `
                                                                         : `
                                                                     absolute left-1 right-1

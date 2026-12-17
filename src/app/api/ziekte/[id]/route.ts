@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
-import { requireApiUser } from "@/lib/auth/guard";
+import { requireApiRole, requireApiUser } from "@/lib/auth/guard";
 import { amsterdamLocalToDate, formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
 import { ensureSickLeaveTables } from "@/lib/ziekte/ensure";
 import { serializeSickLeave } from "@/lib/ziekte/serialize";
@@ -136,4 +136,26 @@ export async function PATCH(request: Request, context: Ctx) {
     }
 
     return NextResponse.json(serializeSickLeave(updated));
+}
+
+export async function DELETE(_request: Request, context: Ctx) {
+    const guard = await requireApiRole(["admin", "office"]);
+    if (!guard.ok) return guard.response;
+    const { id } = await context.params;
+    await ensureSickLeaveTables();
+
+    const existing = await prisma.sickLeave.findUnique({
+        where: { id },
+        include: { user: { select: { name: true } } },
+    });
+    if (!existing) {
+        return NextResponse.json({ error: "Niet gevonden" }, { status: 404 });
+    }
+
+    await prisma.sickLeave.delete({ where: { id } });
+    return NextResponse.json({
+        ok: true,
+        id,
+        userName: existing.user.name,
+    });
 }

@@ -35,6 +35,7 @@ import {
 import { parseMasterId } from "@/lib/planning/expandPlanningEvents";
 import { amsterdamLocalToDate, formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
 import { isSchedulableInWeek, isSchedulableOnDay } from "@/constants/staffKind";
+import { sickLeaveIdFromPlanningId } from "@/lib/ziekte/serialize";
 
 
 
@@ -533,6 +534,25 @@ function PlanningPageContent(){
         await loadPlanning();
     }
 
+    async function deleteSickLeave(leave: {
+        id: string;
+        userName?: string | null;
+    }) {
+        const id = sickLeaveIdFromPlanningId(leave.id) || leave.id;
+        const wie = leave.userName || "deze medewerker";
+        if (!window.confirm(`Ziekmelding van ${wie} verwijderen?`)) {
+            return;
+        }
+        const response = await fetch(`/api/ziekte/${id}`, {
+            method: "DELETE",
+        });
+        if (!response.ok) {
+            alert("Verwijderen mislukt");
+            return;
+        }
+        await loadPlanning();
+    }
+
     async function deleteWorkorder(workorder: {
         id: string;
         number?: string;
@@ -561,6 +581,13 @@ function PlanningPageContent(){
         target: PlanningMenuTarget
     ) {
         setActivityMenu(null);
+
+        if (target.kind === "sick") {
+            if (action === "delete" && canEdit) {
+                void deleteSickLeave(target.leave);
+            }
+            return;
+        }
 
         if (target.kind === "agenda") {
             const event = target.event as PlanningAgendaEvent;

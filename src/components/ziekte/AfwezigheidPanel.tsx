@@ -67,6 +67,31 @@ export default function AfwezigheidPanel({
                     ? "Ziekteverzuim telt niet mee voor het vakantiesaldo."
                     : "Verzuim geldt niet voor inleners."}
             </p>
+            {canEdit && actief ? (
+                <button
+                    type="button"
+                    className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                    onClick={async () => {
+                        if (
+                            !window.confirm(
+                                `Ziekmelding van ${userName || "deze medewerker"} verwijderen?`
+                            )
+                        ) {
+                            return;
+                        }
+                        const res = await fetch(`/api/ziekte/${actief.id}`, {
+                            method: "DELETE",
+                        });
+                        if (!res.ok) {
+                            alert("Verwijderen mislukt");
+                            return;
+                        }
+                        await load();
+                    }}
+                >
+                    Ziekmelding verwijderen
+                </button>
+            ) : null}
             {eligible ? (
             <table className="w-full text-sm">
                 <thead>
