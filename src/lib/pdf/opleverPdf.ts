@@ -112,6 +112,8 @@ export interface OpleverPdfInput {
 
     customerAddress:string | null;
 
+    executionAddress?:string | null;
+
     projectName:string;
 
     customerOrderNumber?:string | null;
@@ -769,6 +771,17 @@ export async function generateOpleverPdf(
         opdrachtnummerKlant
     );
 
+    const adres =
+        (input.executionAddress || input.customerAddress || "").trim();
+    if(adres){
+        metaPair(
+            "Adres:",
+            adres,
+            "",
+            ""
+        );
+    }
+
     y -= 10;
 
     const assignedEngineers =
@@ -887,7 +900,7 @@ export async function generateOpleverPdf(
     }
 
 
-    text("Installatie werkzaamheden",{ useBold:true, gap:2 });
+    text("Installatie werkzaamheden",{ useBold:true, gap:2, size:8 });
 
     {
         const ruimtes = data.installatie.ruimtes || [];
@@ -908,7 +921,7 @@ export async function generateOpleverPdf(
                 if (vanType.length === 0) {
                     continue;
                 }
-                text(vakTitel("Scherm", item.key),{ useBold:true, gap:2 });
+                text(vakTitel("Scherm", item.key),{ useBold:true, gap:2, size:8 });
                 const schermRows:string[][] = [];
                 const playerRows:string[][] = [];
                 for (const ruimte of vanType) {
@@ -1131,6 +1144,8 @@ export async function generateOpleverPdf(
         data.installatie.isProject
     );
 
+
+    y -= 14;
 
     labelValue(
         "Opmerkingen:",

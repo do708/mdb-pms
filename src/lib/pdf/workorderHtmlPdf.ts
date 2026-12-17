@@ -1052,6 +1052,9 @@ function opleverSections(
       ${kostenRows}
   `)}
 
+  ${schermenPdfByType || videowallPdfBlocks || kioskPdfBlocks || mediaplayersPdfBlocks || audioPdfBlocks
+      ? `<div class="section-title section-title-sm">Installatie werkzaamheden</div>`
+      : ""}
   ${schermenPdfByType}
   ${videowallPdfBlocks}
   ${kioskPdfBlocks}
@@ -1072,7 +1075,10 @@ function opleverSections(
       ${i.isProject !== null ? row("Project (offertebasis)?",pill(i.isProject)) : ""}
       ${i.isProject === true && i.projectNummer ? row("Projectnummer",textAnswer(i.projectNummer)) : ""}
   `)}
-  ${i.opmerkingen ? `<div class="section"><div class="description-box">${esc(i.opmerkingen)}</div></div>` : ""}
+  ${i.opmerkingen ? `<div class="section" style="margin-top:22px">
+    <div class="section-title">Opmerkingen</div>
+    <div class="description-box">${esc(i.opmerkingen)}</div>
+  </div>` : ""}
 
   ${(()=>{
       const ev = data.evalue8 && typeof data.evalue8 === "object" ? data.evalue8 : {};
@@ -1392,12 +1398,15 @@ function generateHtml(
   .last-page .sig-box, .last-page .sig-inner { min-height: 58px; }
   .last-page .footer { margin-top: 12px; }
   .module-card { border: 1px solid #e6ebf2; border-radius: 9px; padding: 9px; }
-  .module-card .section-title { margin: -9px -9px 9px; border-radius: 8px 8px 0 0; }
+  .module-card .section-title {
+    margin: -9px -9px 9px; border-radius: 8px 8px 0 0; font-size: 9px;
+  }
   .section-title {
     font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px;
     color: #0a2540; margin-bottom: 9px; padding: 6px 0 6px 11px;
     border-left: 4px solid #d6007e; background: #f4f7fb; border-radius: 0 4px 4px 0;
   }
+  .section-title-sm { font-size: 9px; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .info-box { background: #f8fafc; border: 1px solid #e6ebf2; border-radius: 8px; padding: 11px; break-inside: avoid; page-break-inside: avoid; }
@@ -1543,19 +1552,26 @@ function generateHtml(
             opdrachtnummerKlant
                 ? metaCell("Opdrachtnummer opdrachtgever", opdrachtnummerKlant, true)
                 : "",
-            metaCell("Uitvoeringsadres", (data.executionAddress || data.customer.address || "").trim()),
-            metaCell("Contactpersoon", (data.contactName || "").trim(), true),
-            metaCell("Telefoon contact", (data.contactPhone || data.customer.phone || "").trim()),
+            metaCell("Contactpersoon", (data.contactName || "").trim()),
+            metaCell("Telefoon contact", (data.contactPhone || data.customer.phone || "").trim(), true),
         ].filter(Boolean);
         const metaRows = [];
         for(let i = 0; i < cells.length; i += 2){
             metaRows.push(`<tr>${cells[i]}${cells[i + 1] || ""}</tr>`);
         }
+        const adres = (data.executionAddress || data.customer.address || "").trim();
+        const adresBlok = adres
+            ? `<div style="margin-top:2px">
+              <div class="info-label">Adres</div>
+              <div class="info-value">${esc(adres)}</div>
+            </div>`
+            : "";
         return `<div class="section">
     <div class="section-title">Project- en werkbongegevens</div>
     <table class="meta-grid">
       ${metaRows.join("")}
     </table>
+    ${adresBlok}
     ${monteurRow}
   </div>`;
     })()}
@@ -1751,6 +1767,7 @@ async function renderWorkorderPdfWithPdfLib(
         title: data.title,
         customerName: data.customer.name,
         customerAddress: data.customer.address,
+        executionAddress: data.executionAddress,
         projectName: data.projectName,
         customerOrderNumber: data.customerOrderNumber,
         date: data.plannedDate || data.workDate,
