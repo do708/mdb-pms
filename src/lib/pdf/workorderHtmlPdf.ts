@@ -50,6 +50,13 @@ import {
     bevestigingSoortWeergave,
 } from "@/lib/aanvraag/installatieTypes";
 import { werkzaamhedenOverzichtRijen } from "@/lib/pdf/werkzaamhedenOverzicht";
+import {
+    PLUS_INDOOR_LOCATIES,
+    plusIntakeAantallen,
+    plusPositieHeeftInhoud,
+    type PlusIntakeData,
+    type PlusSchermPositie,
+} from "@/lib/workorders/plusIntakePlaatsbepaling";
 
 
 
@@ -570,6 +577,98 @@ function textAnswer(
 
 
 
+function plusPositieRows(p:PlusSchermPositie, outdoor:boolean):string {
+    const beugel =
+        p.beugel === "anders" ? (p.beugelAnders || "anders") : p.beugel;
+    const verlenging =
+        p.verlenging === "anders"
+            ? (p.verlengingAnders || "anders")
+            : p.verlenging;
+    const meerwerk =
+        p.meerwerk === "Meerwerk (toelichten)"
+            ? (p.meerwerkToelichting || p.meerwerk)
+            : p.meerwerk;
+    return [
+        p.bestaande ? row("Bestaande situatie", textAnswer(p.bestaande)) : "",
+        p.bestaandeOrientatie ? row("Oriëntatie", textAnswer(p.bestaandeOrientatie)) : "",
+        p.bestaandeFormaat ? row("Formaat scherm", textAnswer(p.bestaandeFormaat)) : "",
+        p.nieuwe ? row("Nieuwe situatie", textAnswer(p.nieuwe)) : "",
+        p.nieuweOrientatie ? row("Oriëntatie", textAnswer(p.nieuweOrientatie)) : "",
+        p.nieuweFormaat ? row("Formaat scherm", textAnswer(p.nieuweFormaat)) : "",
+        p.lijnkassa ? row("Lijnkassa of zelfscan", textAnswer(p.lijnkassa)) : "",
+        p.mogelijk75 ? row('75" in behuizing mogelijk?', textAnswer(p.mogelijk75)) : "",
+        outdoor && verlenging ? row("Verlenging of sprong", textAnswer(verlenging)) : "",
+        beugel ? row("Nieuwe beugel nodig?", textAnswer(beugel)) : "",
+        p.demontage ? row("Demontage gewenst?", textAnswer(p.demontage)) : "",
+        p.afvoeren ? row("Afvoeren bestaande schermen gewenst?", textAnswer(p.afvoeren)) : "",
+        meerwerk ? row("Meerwerk boven standaardkosten?", textAnswer(meerwerk)) : "",
+        outdoor && p.voorzieningen ? row("Voorzieningen (stroom en netwerk)", textAnswer(p.voorzieningen)) : "",
+        !outdoor && p.stroom ? row("1× stroom aanwezig?", textAnswer(p.stroom)) : "",
+        !outdoor && p.netwerk ? row("1× netwerk aanwezig?", textAnswer(p.netwerk)) : "",
+        p.bijzonderheden ? row("Opmerkingen", textAnswer(p.bijzonderheden)) : "",
+        p.fotoUrl
+            ? `<tr><td colspan="2"><img src="${esc(p.fotoUrl)}" alt="Foto scherm" style="max-height:180px;max-width:100%;border-radius:8px" /></td></tr>`
+            : "",
+    ].join("");
+}
+
+function plusIntakePdf(data:PlusIntakeData):string {
+    const a = plusIntakeAantallen(data);
+    const algemeen = [
+        data.winkelnummer ? row("Winkelnummer", textAnswer(data.winkelnummer)) : "",
+        data.winkelnaam ? row("Winkelnaam", textAnswer(data.winkelnaam)) : "",
+        data.adres ? row("Adres", textAnswer(data.adres)) : "",
+        data.format ? row("Format", textAnswer(data.format)) : "",
+        data.locatieObject ? row("Locatie object", textAnswer(data.locatieObject)) : "",
+        data.datumIntake ? row("Datum intake", textAnswer(data.datumIntake)) : "",
+        data.contactpersoon ? row("Contactpersoon tijdens intake", textAnswer(data.contactpersoon)) : "",
+        data.uitgevoerdMet ? row("Intake uitgevoerd met", textAnswer(data.uitgevoerdMet)) : "",
+        data.uitgevoerdDoor ? row("Intake uitgevoerd door", textAnswer(data.uitgevoerdDoor)) : "",
+        data.rolsteiger ? row("Rolsteiger nodig?", textAnswer(data.rolsteiger)) : "",
+        data.bijzonderMeerwerk ? row("Ander bijzonder meerwerk", textAnswer(data.bijzonderMeerwerk)) : "",
+        data.bijzondereSituaties ? row("Bijzondere situaties", textAnswer(data.bijzondereSituaties)) : "",
+        data.fotoEntreeUrl
+            ? `<tr><td colspan="2"><div class="info-label">Foto winkel — Entree</div><img src="${esc(data.fotoEntreeUrl)}" alt="Entree" style="max-height:180px;max-width:100%;border-radius:8px" /></td></tr>`
+            : "",
+    ].join("");
+
+    const indoor = PLUS_INDOOR_LOCATIES.map((loc)=>{
+        const p = data.indoor[loc.key];
+        if(!p || !plusPositieHeeftInhoud(p)){
+            return "";
+        }
+        return qaBlock(`Scherm locatie ${loc.label}`, plusPositieRows(p, false));
+    }).join("");
+
+    const etalage = plusPositieHeeftInhoud(data.etalage)
+        ? qaBlock("1. Etalage scherm", plusPositieRows(data.etalage, true))
+        : "";
+    const tourniquet = plusPositieHeeftInhoud(data.tourniquet)
+        ? qaBlock("2. Tourniquet scherm", plusPositieRows(data.tourniquet, true))
+        : "";
+
+    if(!algemeen && !etalage && !tourniquet && !indoor){
+        return "";
+    }
+
+    return `
+  <div class="section">
+    <div class="section-title">Intake PLUS schermen plaatsbepalingen</div>
+    ${algemeen ? `<table class="qa">${algemeen}</table>` : ""}
+  </div>
+  ${etalage}
+  ${tourniquet}
+  ${indoor ? `<div class="section-title section-title-sm">3. Indoor schermen</div>${indoor}` : ""}
+  ${data.plattegrondUrl ? `<div class="section"><div class="section-title">Plattegrond ingetekend</div><img src="${esc(data.plattegrondUrl)}" alt="Plattegrond" style="max-width:100%;border-radius:8px" /></div>` : ""}
+  ${qaBlock("Akkoord", `
+      ${row("Etalage schermen", textAnswer(String(a.etalage)))}
+      ${row("Tourniquet schermen", textAnswer(String(a.tourniquet)))}
+      ${row("Indoor schermen", textAnswer(String(a.indoor)))}
+      ${row("Totaal aantal schermen", textAnswer(String(a.totaal)))}
+  `)}
+    `;
+}
+
 function opleverSections(
     data:OpleverData,
     monteur1:string | null,
@@ -1051,6 +1150,8 @@ function opleverSections(
       ${urenRows}
       ${kostenRows}
   `)}
+
+  ${plusIntakePdf(data.plusIntake)}
 
   ${schermenPdfByType || videowallPdfBlocks || kioskPdfBlocks || mediaplayersPdfBlocks || audioPdfBlocks
       ? `<div class="section-title section-title-sm">Installatie werkzaamheden</div>`

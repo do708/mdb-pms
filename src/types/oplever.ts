@@ -21,6 +21,11 @@ import {
     isVideowallStorageKey,
     type OpleverWerkzaamheid,
 } from "@/lib/workorders/opleverModules";
+import {
+    emptyPlusIntakeData,
+    mergePlusIntakeData,
+    type PlusIntakeData,
+} from "@/lib/workorders/plusIntakePlaatsbepaling";
 
 export interface MateriaalStuk {
     merk:string;
@@ -360,6 +365,8 @@ export interface OpleverData {
     evalue8SpareKiosk21:string;
     evalue8SpareMelding:boolean | null;
     evalue8SpareOpmerkingen:string;
+
+    plusIntake:PlusIntakeData;
 
     // Klaargezet materiaal (bij het klaarzetten van de werkbon ingevuld).
     // Pakbon-upload + per soort aantal/omschrijving; status via
@@ -757,6 +764,8 @@ export function emptyOpleverData():OpleverData {
         },
 
         evalue8:{},
+
+        plusIntake:emptyPlusIntakeData(),
 
         evalue8SparePlayer:null,
         evalue8SpareBtr5:"",
@@ -1240,6 +1249,8 @@ export function mergeOpleverData(
             :
             {}
         ),
+
+        plusIntake:mergePlusIntakeData(data.plusIntake),
 
         evalue8SparePlayer:(
             typeof data.evalue8SparePlayer === "boolean"

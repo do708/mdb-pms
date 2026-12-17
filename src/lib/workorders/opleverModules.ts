@@ -25,6 +25,7 @@ export const OPLEVER_MODULE_KEYS = [
     "project",
     "extra_kosten",
     "evalue8",
+    "plus_intake",
 ] as const;
 
 export type OpleverModule = (typeof OPLEVER_MODULE_KEYS)[number];
@@ -94,6 +95,10 @@ export const OPLEVER_MODULE_GROEPEN: {
             { key: "project", label: "Project" },
             { key: "extra_kosten", label: "Extra kosten" },
             { key: "evalue8", label: "eValue8" },
+            {
+                key: "plus_intake",
+                label: "PLUS intake plaatsbepaling",
+            },
         ],
     },
 ];
@@ -168,6 +173,7 @@ const ALLE_INSTALLATIE: OpleverModule[] = OPLEVER_MODULE_KEYS.filter(
         && key !== "kilometers"
         && key !== "extra_kosten"
         && key !== "evalue8"
+        && key !== "plus_intake"
         && !LEGACY_VIDEOWALL_MODULES.has(key)
 );
 
@@ -253,6 +259,7 @@ export function toonInstallatie(modules: readonly string[]): boolean {
         || heeftGroep(modules, "audio")
         || heeftModule(modules, "project")
         || heeftModule(modules, "evalue8")
+        || heeftModule(modules, "plus_intake")
     );
 }
 

@@ -85,6 +85,8 @@ import {
     EVALUE8_SECTIES,
     EVALUE8_SPARE_TYPES,
 } from "@/lib/workorders/evalue8Formulier";
+import PlusIntakePlaatsbepaling from "@/components/workorders/PlusIntakePlaatsbepaling";
+import { emptyPlusIntakeData } from "@/lib/workorders/plusIntakePlaatsbepaling";
 import {
     eersteOntbrekendeOpleverVeld,
     scrollNaarOpleverVeld,
@@ -3950,6 +3952,26 @@ export default function OpleverForm({
                                 </label>
                             )
                         }
+                    </ModuleKaart>
+                    )
+                    }
+
+                    {
+                    heeftModule(modules, "plus_intake") && (
+                    <ModuleKaart
+                        fieldId="plus-intake"
+                        titel="Intake PLUS schermen plaatsbepalingen"
+                        kleur="bg-pink-50 border-pink-200"
+                    >
+                        <PlusIntakePlaatsbepaling
+                            workorderId={workorderId}
+                            data={data.plusIntake || emptyPlusIntakeData()}
+                            onChange={(plusIntake)=>
+                                update((draft)=>{
+                                    draft.plusIntake = plusIntake;
+                                })
+                            }
+                        />
                     </ModuleKaart>
                     )
                     }
