@@ -1088,6 +1088,17 @@ async function completeWorkorder(){
 
     }
 
+    let photoCount = 0;
+    try {
+        const photoRes = await fetch(`/api/workorders/${id}/photos`);
+        const photoData = await photoRes.json();
+        if (Array.isArray(photoData.photos)) {
+            photoCount = photoData.photos.length;
+        }
+    } catch {
+        photoCount = 0;
+    }
+
     const afrondCheck = werkbonAfrondControle({
         opleverData,
         modules: opleverModules,
@@ -1099,6 +1110,7 @@ async function completeWorkorder(){
             .filter((naam):naam is string => Boolean(naam && naam.trim())),
         signatureUrl: opleverData?.afronding.handtekening ?? null,
         signedBy: opleverData?.afronding.contactpersoon ?? null,
+        photoCount,
     });
 
     if (afrondCheck.errors.length > 0) {
