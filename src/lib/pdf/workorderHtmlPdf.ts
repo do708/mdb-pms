@@ -47,6 +47,7 @@ import {
     bevestigingDetailWeergave,
     bevestigingSoortWeergave,
 } from "@/lib/aanvraag/installatieTypes";
+import { werkzaamhedenOverzichtRijen } from "@/lib/pdf/werkzaamhedenOverzicht";
 
 
 
@@ -102,10 +103,22 @@ function formatNumber(
 
 
 function esc(
-    value:string | null | undefined
+    value:unknown
 ):string {
+    if(value === null || value === undefined){
+        return "";
+    }
+    if(typeof value === "number"){
+        return Number.isFinite(value) ? String(value) : "";
+    }
+    if(typeof value === "boolean"){
+        return value ? "Ja" : "Nee";
+    }
+    if(typeof value !== "string"){
+        return "";
+    }
 
-    return (value ?? "")
+    return value
         .replace(/&/g,"&amp;")
         .replace(/</g,"&lt;")
         .replace(/>/g,"&gt;")
@@ -222,7 +235,15 @@ export interface WorkorderHtmlPdfInput {
 
     projectName:string;
 
+    projectNumber?:string | null;
+
     customerOrderNumber?:string | null;
+
+    executionAddress?:string | null;
+
+    contactName?:string | null;
+
+    contactPhone?:string | null;
 
     customer:{
         name:string;
@@ -446,7 +467,7 @@ function schermTabel(
                 ? (scherm.formaatAnders || "Anders")
                 : scherm.formaat;
             const bevestiging = [
-                bevestigingSoortWeergave(scherm.beugel) || scherm.beugel,
+                bevestigingSoortWeergave(scherm.beugel) || beugelLabel(scherm.beugel) || scherm.beugel,
                 bevestigingDetailWeergave(scherm.bevestigingDetail),
                 scherm.bevestigingAnders,
                 scherm.plafondHoogte,
@@ -1324,8 +1345,8 @@ function generateHtml(
     line-height: 1.45;
     background: #fff;
   }
-  @page { size: A4; margin: 0; }
-  .page { width: 210mm; padding: 15mm 14mm; }
+  @page { size: A4; margin: 12mm 0 14mm 0; }
+  .page { width: 210mm; padding: 8mm 14mm 10mm; }
   /* Header */
   .header {
     display: flex;
@@ -1337,6 +1358,7 @@ function generateHtml(
   }
   .logo-block { display: flex; align-items: center; gap: 12px; }
   .mdb-logo { height: 46px; width: auto; object-fit: contain; }
+  .company-block { display: flex; flex-direction: column; justify-content: center; }
   .logo-box { width: 40px; height: 40px; background: #0066ff; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
   .logo-text { color: #fff; font-weight: 800; font-size: 18px; }
   .company-name { font-weight: 700; font-size: 15px; color: #0a2540; }
@@ -1352,8 +1374,6 @@ function generateHtml(
   .photos-page { break-before: page; page-break-before: always; }
   .materials-table td:last-child, .materials-table th:last-child { text-align: right; white-space: nowrap; }
   .last-page {
-    break-before: page;
-    page-break-before: always;
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -1439,7 +1459,7 @@ function generateHtml(
   .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
   .photo-item { break-inside: avoid; page-break-inside: avoid; border: 1px solid #e6ebf2; border-radius: 8px; overflow: hidden; }
   .photo-link { display: block; text-decoration: none; }
-  .photo-item img { width: 100%; max-height: 220px; object-fit: contain; border: 1px solid #e6ebf2; border-radius: 8px; background: #f8fafc; }
+  .photo-item img { width: 100%; max-height: 220px; height: auto; object-fit: contain; object-position: center; border: 1px solid #e6ebf2; border-radius: 8px; background: #f8fafc; }
   .photo-caption { font-size: 9px; color: #334155; padding: 6px 8px; background: #f4f7fb; text-align: center; }
   .photo-original { font-size: 7.5px; color: #64748b; padding: 0 8px 6px; background: #f4f7fb; text-align: center; }
   /* Handtekeningen */
@@ -1463,7 +1483,7 @@ function generateHtml(
       ${logoDataUrl
         ? `<img src="${logoDataUrl}" alt="MDB Networks" class="mdb-logo" />`
         : `<div class="logo-box"><span class="logo-text">M</span></div>
-           <div>
+           <div class="company-block">
              <div class="company-name">MDB Networks</div>
              <div class="company-sub">Data- Telecom- en Narrowcasting Installaties</div>
            </div>`
@@ -1506,12 +1526,17 @@ function generateHtml(
               }</div>`
             : "";
         const cells = [
-            metaCell("Project- / werkbonnaam", data.title),
+            metaCell("Werkbonnummer", data.number),
             metaCell("Datum", uitgevoerd ? formatDate(data.workDate ?? data.plannedDate) : "", true),
             metaCell("Opdrachtgever", opdrachtgever || data.customer.name),
+            metaCell("Klant / vestiging", data.title, true),
+            metaCell("Projectnummer", (data.projectNumber || "").trim()),
             opdrachtnummerKlant
                 ? metaCell("Opdrachtnummer opdrachtgever", opdrachtnummerKlant, true)
                 : "",
+            metaCell("Uitvoeringsadres", (data.executionAddress || data.customer.address || "").trim()),
+            metaCell("Contactpersoon", (data.contactName || "").trim(), true),
+            metaCell("Telefoon contact", (data.contactPhone || data.customer.phone || "").trim()),
         ].filter(Boolean);
         const metaRows = [];
         for(let i = 0; i < cells.length; i += 2){
@@ -1533,6 +1558,27 @@ function generateHtml(
     <div class="description-box">${esc(data.description)}</div>
   </div>` : ""}
 
+  ${(()=>{
+        const overzicht = werkzaamhedenOverzichtRijen(oplever);
+        if(overzicht.length === 0){
+            return "";
+        }
+        return cardSection(
+            "Uitgevoerde werkzaamheden",
+            dataTable(
+                ["Categorie","Werkzaamheid","Specificatie","Aantal"],
+                overzicht.map((rij)=>[
+                    rij.categorie,
+                    rij.werkzaamheid,
+                    rij.specificatie,
+                    rij.aantal,
+                ]),
+                "data-table",
+                ["18%","18%","52%","12%"]
+            )
+        );
+    })()}
+
   <!-- UREN -->
   ${data.hours.length > 0 ? (()=>{
         const hasTravel = data.hours.some((item)=>Number(item.travelTime));
@@ -1551,8 +1597,8 @@ function generateHtml(
         ${data.hours.map(item=>`<tr>
           ${td(formatDate(item.date))}
           ${td(formatNumber(Number(item.hours),1))}
-          ${hasTravel ? td(Number(item.travelTime) ? formatNumber(Number(item.travelTime),1) : "") : ""}
-          ${hasKm ? td(Number(item.kilometers) ? formatNumber(Number(item.kilometers),0) : "") : ""}
+          ${hasTravel ? td(formatNumber(Number(item.travelTime),1)) : ""}
+          ${hasKm ? td(formatNumber(Number(item.kilometers),0)) : ""}
           ${hasHotel ? td(item.hotel ? "✓" : "") : ""}
         </tr>`).join("")}
       </tbody>
@@ -1639,14 +1685,14 @@ function generateHtml(
         ? `<strong>Ondertekend door:</strong> ${esc(data.signedBy || oplever.afronding.contactpersoon || "")}${data.signedAt ? ` · ${formatDateTime(data.signedAt)}` : ""}`
         : (data.signedAt ? `<strong>Ondertekend:</strong> ${formatDateTime(data.signedAt)}` : "")
       }</div>
-      <div class="sig-box">
+      ${handtekeningUrl ? `<div class="sig-box">
         <svg class="sig-frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" preserveAspectRatio="none">
           <rect x="1" y="1" width="398" height="98" rx="12" ry="12" fill="#ffffff" stroke="#e6ebf2" stroke-width="1.5"/>
         </svg>
         <div class="sig-inner">
-        ${handtekeningUrl ? `<img src="${esc(handtekeningUrl)}" class="sig-img" alt="Handtekening klant" />` : `<div class="sig-line">Handtekening niet als afbeelding beschikbaar</div>`}
+        <img src="${esc(handtekeningUrl)}" class="sig-img" alt="Handtekening klant" />
         </div>
-      </div>
+      </div>` : ""}
     </div>
   </div>` : ""}
     <div class="footer">
@@ -1768,13 +1814,17 @@ async function renderWorkorderPdfWithBrowser(
         // Korte pauze zodat externe foto-URL's kunnen laden (zonder networkidle0).
         await new Promise((resolve)=>setTimeout(resolve,2_000));
 
+        const headerSafe = esc(data.number);
         const pdf =
             await page.pdf({
                 format:"A4",
+                displayHeaderFooter:true,
+                headerTemplate:`<div style="font-size:8px;width:100%;padding:4px 14mm 0;color:#64748b;font-family:Arial,Helvetica,sans-serif;">MDB Networks · Werkbon ${headerSafe}</div>`,
+                footerTemplate:`<div style="font-size:8px;width:100%;padding:0 14mm 4px;color:#64748b;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:space-between;"><span>Werkbon ${headerSafe}</span><span>Pagina <span class="pageNumber"></span> van <span class="totalPages"></span></span></div>`,
                 margin:{
-                    top:"0",
+                    top:"12mm",
                     right:"0",
-                    bottom:"0",
+                    bottom:"14mm",
                     left:"0"
                 },
                 printBackground:true

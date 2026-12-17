@@ -1,0 +1,213 @@
+import {
+    audioBlokkenVoorPdf,
+    audioBlokHeeftGegevens,
+} from "@/lib/pdf/opleverMateriaalRijen";
+import {
+    EVALUE8_SECTIES,
+} from "@/lib/workorders/evalue8Formulier";
+import {
+    isOpleverWerkzaamheid,
+    werkzaamheidVanActie,
+} from "@/lib/workorders/opleverModules";
+import {
+    beugelLabel,
+    schermHeeftGegevens,
+} from "@/types/installatieRuimtes";
+import {
+    parseAantal,
+    type ExtraKosten,
+    type OpleverData,
+} from "@/types/oplever";
+
+export type WerkzaamheidOverzichtRij = {
+    categorie: string;
+    werkzaamheid: string;
+    specificatie: string;
+    aantal: string;
+};
+
+function werkzaamheidTitel(key: string): string {
+    if (key === "hermontage") return "Hermontage";
+    if (key === "demontage") return "Demontage";
+    if (key === "montage") return "Montage";
+    return key;
+}
+
+function extraKostenRij(
+    categorie: string,
+    label: string,
+    blok: ExtraKosten | undefined
+): WerkzaamheidOverzichtRij | null {
+    if (!blok?.actief && !(blok?.kosten || "").trim()) {
+        return null;
+    }
+    const spec = [
+        (blok.kosten || "").trim() ? `€ ${blok.kosten}` : "",
+        blok.voorgeschoten === true ? "voorgeschoten" : "",
+    ]
+        .filter(Boolean)
+        .join(" · ");
+    return {
+        categorie,
+        werkzaamheid: label,
+        specificatie: spec,
+        aantal: "1",
+    };
+}
+
+export function werkzaamhedenOverzichtRijen(
+    data: OpleverData
+): WerkzaamheidOverzichtRij[] {
+    const rijen: WerkzaamheidOverzichtRij[] = [];
+    const i = data.installatie;
+
+    for (const ruimte of i.ruimtes || []) {
+        const schermen = (ruimte.schermen || []).filter(schermHeeftGegevens);
+        for (const scherm of schermen) {
+            const werk =
+                werkzaamheidVanActie(ruimte.actie || "")
+                || (ruimte.werkzaamheid === "hermontage"
+                    ? "hermontage"
+                    : ruimte.werkzaamheid === "demontage"
+                      ? "demontage"
+                      : "montage");
+            const formaat =
+                scherm.formaat === "Anders"
+                    ? scherm.formaatAnders || "Anders"
+                    : scherm.formaat;
+            const spec = [
+                ruimte.naam,
+                formaat,
+                scherm.locatie,
+                scherm.beugel ? beugelLabel(scherm.beugel) : "",
+                scherm.label,
+            ]
+                .filter(Boolean)
+                .join(" · ");
+            rijen.push({
+                categorie: "Schermen",
+                werkzaamheid: werkzaamheidTitel(werk),
+                specificatie: spec,
+                aantal: "1",
+            });
+        }
+    }
+
+    const videowallTypes = ["montage", "hermontage", "demontage"] as const;
+    for (const type of videowallTypes) {
+        const items = i.videowallItemsPerType?.[type] ?? [];
+        const gevuld = items.filter((item) =>
+            Object.values(item).some((value) => String(value || "").trim())
+        );
+        if (gevuld.length === 0) {
+            continue;
+        }
+        rijen.push({
+            categorie: "Videowall",
+            werkzaamheid: werkzaamheidTitel(type),
+            specificatie: `${gevuld.length} paneel${gevuld.length === 1 ? "" : "en"}`,
+            aantal: String(gevuld.length),
+        });
+    }
+
+    for (const kb of i.kioskBlokken || []) {
+        if (
+            !(
+                kb.status ||
+                kb.omschrijving ||
+                kb.aantal ||
+                kb.formaat ||
+                kb.merk
+            )
+        ) {
+            continue;
+        }
+        const soort = isOpleverWerkzaamheid(kb.soort)
+            ? kb.soort
+            : kb.status === "Gedemonteerd"
+              ? "demontage"
+              : "montage";
+        const formaat =
+            kb.formaat === "Anders" ? kb.formaatAnders || "Anders" : kb.formaat;
+        rijen.push({
+            categorie: "Kiosk",
+            werkzaamheid: werkzaamheidTitel(soort),
+            specificatie: [kb.omschrijving, formaat, kb.merk, kb.type]
+                .filter(Boolean)
+                .join(" · "),
+            aantal: kb.aantal || "1",
+        });
+    }
+
+    for (const type of videowallTypes) {
+        const items = i.mediaplayersItemsPerType?.[type] ?? [];
+        const gevuld = items.filter(
+            (item) => item.merk || item.type || item.serienummer
+        );
+        if (gevuld.length === 0) {
+            continue;
+        }
+        rijen.push({
+            categorie: "Mediaplayers",
+            werkzaamheid: werkzaamheidTitel(type),
+            specificatie: `${gevuld.length} player${gevuld.length === 1 ? "" : "s"}`,
+            aantal: String(gevuld.length),
+        });
+    }
+
+    for (const { titel, blok } of audioBlokkenVoorPdf(data)) {
+        if (!audioBlokHeeftGegevens(blok)) {
+            continue;
+        }
+        const type = titel.toLowerCase().includes("hermontage")
+            ? "hermontage"
+            : titel.toLowerCase().includes("demontage")
+              ? "demontage"
+              : "montage";
+        const aantallen = [
+            blok.speakersPlafond
+                ? `${blok.speakersPlafond} plafond`
+                : "",
+            blok.speakersWand ? `${blok.speakersWand} wand` : "",
+            blok.speakersSubwoofers
+                ? `${blok.speakersSubwoofers} sub`
+                : "",
+            blok.speakers ? `${blok.speakers} speakers` : "",
+        ].filter(Boolean);
+        const n =
+            parseAantal(blok.speakersPlafond) +
+            parseAantal(blok.speakersWand) +
+            parseAantal(blok.speakersSubwoofers) +
+            parseAantal(blok.speakers);
+        rijen.push({
+            categorie: "Audio",
+            werkzaamheid: werkzaamheidTitel(type),
+            specificatie: aantallen.join(" · ") || "Audio-installatie",
+            aantal: n > 0 ? String(n) : "1",
+        });
+    }
+
+    for (const sectie of EVALUE8_SECTIES) {
+        for (const regel of sectie.regels) {
+            const item = data.evalue8?.[regel.key];
+            if (!item?.aan) {
+                continue;
+            }
+            rijen.push({
+                categorie: "eValue8",
+                werkzaamheid: sectie.titel,
+                specificatie: regel.naam,
+                aantal: (item.aantal || "").trim() || "1",
+            });
+        }
+    }
+
+    const extra = [
+        extraKostenRij("Extra kosten", "Parkeerkosten", data.tarief.parkeerkosten),
+        extraKostenRij("Extra kosten", "Materiaalkosten", data.tarief.materiaalkosten),
+        extraKostenRij("Extra kosten", "Séjour", data.tarief.sejour),
+    ].filter((rij): rij is WerkzaamheidOverzichtRij => Boolean(rij));
+    rijen.push(...extra);
+
+    return rijen;
+}

@@ -18,6 +18,7 @@ export interface WorkorderMailData {
     /** Deep link naar de werkbon in PMS (kantoor). */
     workorderUrl?: string | null;
     pdfBuffer?: Buffer | null;
+    pdfFilename?: string | null;
     zipBuffer?: Buffer | null;
 }
 
@@ -138,7 +139,9 @@ Team MDB Networks
         ...(data.pdfBuffer
             ? [
                   {
-                      filename: `${data.workorderNumber}.pdf`,
+                      filename:
+                          data.pdfFilename
+                          || `${data.workorderNumber}.pdf`,
                       content: data.pdfBuffer.toString("base64"),
                   },
               ]

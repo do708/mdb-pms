@@ -28,6 +28,8 @@ import {
     eersteOntbrekendeOpleverVeld,
     scrollNaarOpleverVeld,
 } from "@/lib/workorders/opleverVerplichteVelden";
+import { werkbonAfrondControle } from "@/lib/workorders/werkbonAfrondControle";
+import { customerName } from "@/lib/workorderCustomer";
 import {
     klaarzetVanAanvraagSpecificaties,
     mergeKlaarzetPrefill,
@@ -1086,6 +1088,35 @@ async function completeWorkorder(){
 
     }
 
+    const afrondCheck = werkbonAfrondControle({
+        opleverData,
+        modules: opleverModules,
+        customerName: workorder ? customerName(workorder) : null,
+        plannedDate: workorder?.plannedDate ?? null,
+        engineerName: workorder?.assignedUser?.name ?? null,
+        extraEngineerNames: (workorder?.extraEngineers ?? [])
+            .map((extra)=>extra.user?.name)
+            .filter((naam):naam is string => Boolean(naam && naam.trim())),
+        signatureUrl: opleverData?.afronding.handtekening ?? null,
+        signedBy: opleverData?.afronding.contactpersoon ?? null,
+    });
+
+    if (afrondCheck.errors.length > 0) {
+        const tekst = afrondCheck.errors.join("\n");
+        setFormError(tekst);
+        alert(tekst);
+        return;
+    }
+
+    if (afrondCheck.warnings.length > 0) {
+        const doorgaan = confirm(
+            `Let op:\n${afrondCheck.warnings.join("\n")}\n\nToch versturen?`
+        );
+        if (!doorgaan) {
+            return;
+        }
+    }
+
 
     const confirmComplete =
         confirm(
@@ -1431,6 +1462,18 @@ async function completeWorkorder(){
                         bg-white p-3
                     ">
                         <a
+                            href={`/api/workorders/${id}/pdf?preview=1`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="
+                                border border-gray-200 rounded-lg
+                                px-3 py-1.5 text-sm font-medium
+                                text-gray-700 hover:bg-gray-50
+                            "
+                        >
+                            PDF bekijken
+                        </a>
+                        <a
                             href={`/api/workorders/${id}/pdf`}
                             className="
                                 border border-gray-200 rounded-lg
@@ -1440,6 +1483,22 @@ async function completeWorkorder(){
                         >
                             PDF downloaden
                         </a>
+                        <button
+                            type="button"
+                            onClick={async ()=>{
+                                await fetch(`/api/workorders/${id}/generate-pdf`, {
+                                    method:"POST",
+                                });
+                                alert("PDF opnieuw gegenereerd.");
+                            }}
+                            className="
+                                border border-gray-200 rounded-lg
+                                px-3 py-1.5 text-sm font-medium
+                                text-gray-700 hover:bg-gray-50
+                            "
+                        >
+                            PDF opnieuw genereren
+                        </button>
                         <a
                             href={`/api/workorders/${id}/photos/zip`}
                             className="
@@ -2297,8 +2356,35 @@ async function completeWorkorder(){
             }
 
             afterHandtekening={
-                !heeftUitgevoerdeWerkbon(status || workorder.status)
-                ? (
+                <div className="space-y-2">
+                    <div className="flex flex-wrap gap-2">
+                        <a
+                            href={`/api/workorders/${id}/pdf?preview=1`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="
+                                flex-1 text-center
+                                border border-gray-200 rounded-lg
+                                px-3 py-2 text-sm font-medium
+                                text-gray-700 hover:bg-gray-50
+                            "
+                        >
+                            PDF bekijken
+                        </a>
+                        <a
+                            href={`/api/workorders/${id}/pdf`}
+                            className="
+                                flex-1 text-center
+                                border border-gray-200 rounded-lg
+                                px-3 py-2 text-sm font-medium
+                                text-gray-700 hover:bg-gray-50
+                            "
+                        >
+                            PDF downloaden
+                        </a>
+                    </div>
+                    {!heeftUitgevoerdeWerkbon(status || workorder.status)
+                    ? (
                     <button
                         type="button"
                         onClick={completeWorkorder}
@@ -2313,8 +2399,9 @@ async function completeWorkorder(){
                     >
                         {saving ? "Bezig..." : "Verstuur werkbon"}
                     </button>
-                )
-                : null
+                    )
+                    : null}
+                </div>
             }
 
         />

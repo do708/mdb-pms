@@ -2,9 +2,11 @@ import { NextRequest, NextResponse, after } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 
-import { customerName, workorderLocation, resolveCustomer } from "@/lib/workorderCustomer";
+import { customerName, workorderLocation } from "@/lib/workorderCustomer";
 
 import { generateWorkorderHtmlPdf } from "@/lib/pdf/workorderHtmlPdf";
+import { mapWorkorderToHtmlPdfInput } from "@/lib/pdf/mapWorkorderToHtmlPdfInput";
+import { werkbonPdfBestandsnaam } from "@/lib/pdf/workorderPdfFilename";
 
 
 import { sendWorkorderMail } from "@/lib/email/sendWorkorderMail";
@@ -185,115 +187,13 @@ export async function POST(
         try {
 
             const pdf =
-
-                await generateWorkorderHtmlPdf({
-
-                    number:
-                        workorder.number,
-
-                    title:
-                        workorder.title,
-
-                    status:
-                        "uitgevoerd",
-
-                    description:
-                        workorder.description,
-
-                    plannedDate:
-                        workorder.plannedDate,
-
-                    workDate:
-                        workorder.workDate,
-
-                    createdAt:
-                        workorder.createdAt,
-
-                    projectName:
-                        (workorder.project?.name ?? customerName(workorder)),
-
-                    customerOrderNumber:
-                        workorder.opdrachtnummerOpdrachtgever,
-
-                    customer:{
-                        name:
-                            customerName(workorder),
-                        address:
-                            (resolveCustomer(workorder)?.address ?? null),
-                        phone:
-                            (resolveCustomer(workorder)?.phone ?? null),
-                        email:
-                            (resolveCustomer(workorder)?.email ?? null)
-                    },
-
-                    engineerName:
-                        workorder.assignedUser?.name ?? null,
-
-                    extraEngineerNames:
-                        (workorder.extraEngineers ?? [])
-                        .map((extra)=>extra.user?.name)
-                        .filter((name):name is string => Boolean(name && name.trim())),
-
-                    hours:
-                        workorder.hours.map(item=>({
-                            date:
-                                item.date,
-                            hours:
-                                Number(item.hours ?? 0),
-                            travelTime:
-                                Number(item.travelTime ?? 0),
-                            kilometers:
-                                Number(item.kilometers ?? 0),
-                            hotel:
-                                item.hotel
-                        })),
-
-                    hardware:
-                        (workorder.hardware ?? []).map(item=>({
-                            name:
-                                item.name,
-                            brand:
-                                item.brand,
-                            model:
-                                item.model,
-                            serialNumber:
-                                item.serialNumber,
-                            quantity:
-                                item.quantity,
-                            location:
-                                item.location,
-                            status:
-                                item.status
-                        })),
-
-                    photos:
-                        zonderInstructieFotos(
-                            workorder.photos ?? [],
-                            workorder.werkInstructie
-                        ).map(photo=>({
-                            url:
-                                photo.url,
-                            caption:
-                                photo.caption ?? null
-                        })),
-
-                    signatureUrl:
-                        workorder.signature?.signatureUrl ?? null,
-
-                    signedBy:
-                        workorder.signature?.customerName ?? null,
-
-                    signedAt:
-                        workorder.signature?.createdAt ?? null,
-
-                    formData:
-                        workorder.formData,
-
-                    customerSchema:
-                        workorder.customer?.formSchema ?? null
-
-                },
-                appUrl);
+                await generateWorkorderHtmlPdf(
+                    mapWorkorderToHtmlPdfInput({
+                        ...workorder,
+                        status: "uitgevoerd",
+                    }),
+                    appUrl
+                );
 
             pdfBuffer = Buffer.from(pdf);
 
@@ -344,6 +244,12 @@ export async function POST(
             await sendWorkorderMail({
                 workorderNumber:
                     workorder.number,
+                pdfFilename: werkbonPdfBestandsnaam({
+                    number: workorder.number,
+                    customerName: customerName(workorder),
+                    locationTitle: workorder.title,
+                    date: workorder.workDate ?? workorder.plannedDate ?? workorder.createdAt,
+                }),
                 customer:
                     customerName(workorder),
                 project:

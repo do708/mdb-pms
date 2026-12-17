@@ -2,24 +2,29 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 
-import { customerName, resolveCustomer } from "@/lib/workorderCustomer";
+import { customerName } from "@/lib/workorderCustomer";
 
 import { generateWorkorderHtmlPdf } from "@/lib/pdf/workorderHtmlPdf";
+import { mapWorkorderToHtmlPdfInput } from "@/lib/pdf/mapWorkorderToHtmlPdfInput";
+import { werkbonPdfBestandsnaam } from "@/lib/pdf/workorderPdfFilename";
 import { requireWorkorderAccess } from "@/lib/auth/guard";
-import { zonderInstructieFotos } from "@/lib/werkInstructie/parseWerkInstructie";
 
 export const maxDuration = 60;
 export const runtime = "nodejs";
 
 function pdfDownloadResponse(
     bytes: Buffer | Uint8Array,
-    filename: string
+    filename: string,
+    inline = false
 ) {
+    const safe = filename.toLowerCase().endsWith(".pdf")
+        ? filename
+        : `${filename}.pdf`;
     return new NextResponse(new Uint8Array(bytes), {
         status: 200,
         headers: {
             "Content-Type": "application/pdf",
-            "Content-Disposition": `attachment; filename="${filename}.pdf"`,
+            "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${safe}"`,
             "Cache-Control": "no-store",
         },
     });
@@ -144,125 +149,22 @@ customer:true,
 
 
         const pdf =
+            await generateWorkorderHtmlPdf(
+                mapWorkorderToHtmlPdfInput(workorder),
+                (
+                    process.env.NEXT_PUBLIC_APP_URL
+                    ?? "http://localhost:3000"
+                )
+            );
 
-            await generateWorkorderHtmlPdf({
-
-                number:
-                    workorder.number,
-
-                title:
-                    workorder.title,
-
-                status:
-                    workorder.status,
-
-                description:
-                    workorder.description,
-
-                plannedDate:
-                    workorder.plannedDate,
-
-                workDate:
-                    workorder.workDate,
-
-                createdAt:
-                    workorder.createdAt,
-
-                projectName:
-                    (workorder.project?.name ?? customerName(workorder)),
-
-                customerOrderNumber:
-                    workorder.opdrachtnummerOpdrachtgever,
-
-                customer:{
-                    name:
-                        customerName(workorder),
-                    address:
-                        (resolveCustomer(workorder)?.address ?? null),
-                    phone:
-                        (resolveCustomer(workorder)?.phone ?? null),
-                    email:
-                        (resolveCustomer(workorder)?.email ?? null)
-                },
-
-                    engineerName:
-                        workorder.assignedUser?.name ?? null,
-
-                    extraEngineerNames:
-                        (workorder.extraEngineers ?? [])
-                        .map((extra)=>extra.user?.name)
-                        .filter((name):name is string => Boolean(name && name.trim())),
-
-                    hours:
-                    workorder.hours.map(item=>({
-                        date:
-                            item.date,
-                        hours:
-                            Number(item.hours ?? 0),
-                        travelTime:
-                            Number(item.travelTime ?? 0),
-                        kilometers:
-                            Number(item.kilometers ?? 0),
-                        hotel:
-                            item.hotel
-                    })),
-
-                hardware:
-                    (workorder.hardware ?? []).map(item=>({
-                        name:
-                            item.name,
-                        brand:
-                            item.brand,
-                        model:
-                            item.model,
-                        serialNumber:
-                            item.serialNumber,
-                        quantity:
-                            item.quantity,
-                        location:
-                            item.location,
-                        status:
-                            item.status
-                    })),
-
-                photos:
-                    zonderInstructieFotos(
-                        workorder.photos ?? [],
-                        workorder.werkInstructie
-                    ).map(photo=>({
-                        url:
-                            photo.url,
-                        caption:
-                            photo.caption ?? null
-                    })),
-
-                signatureUrl:
-                    workorder.signature?.signatureUrl ?? null,
-
-                signedBy:
-                    workorder.signature?.customerName ?? null,
-
-                signedAt:
-                    workorder.signature?.createdAt ?? null,
-
-                formData:
-                    workorder.formData,
-
-                customerSchema:
-                    workorder.customer?.formSchema ?? null
-
-            },
-            (
-                process.env.NEXT_PUBLIC_APP_URL
-                ?? "http://localhost:3000"
-            ));
-
-
-
-
-
-
-        return pdfDownloadResponse(pdf, workorder.number);
+        const bestandsnaam = werkbonPdfBestandsnaam({
+            number: workorder.number,
+            customerName: customerName(workorder),
+            locationTitle: workorder.title,
+            date: workorder.workDate ?? workorder.plannedDate ?? workorder.createdAt,
+        });
+        const preview = request.nextUrl.searchParams.get("preview") === "1";
+        return pdfDownloadResponse(pdf, bestandsnaam, preview);
 
 
 
