@@ -56,6 +56,56 @@ function formatDayLabel(dateStr: string): { label: string; overdue: boolean } {
     return { label: dateStr, overdue: false };
 }
 
+function plannedKey(wo: EngineerWorkorder): string {
+    return wo.plannedDate ? wo.plannedDate.slice(0, 10) : "";
+}
+
+function WerkbonRij({ item }: { item: EngineerWorkorder }) {
+    const kleur =
+        item.project?.customer?.color ||
+        item.customer?.color ||
+        "#d1d5db";
+    const opdrachtgever =
+        item.customer?.name ||
+        item.project?.customer?.name ||
+        "—";
+
+    return (
+        <div
+            className="rounded-lg border border-gray-200 bg-white border-l-4"
+            style={{ borderLeftColor: kleur }}
+        >
+            <div className="flex flex-col gap-3 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-bold text-sm text-gray-900">
+                            {item.number}
+                        </h3>
+                        <span className={`px-2 py-0.5 rounded-full text-xs ${getStatus(item.status).badge}`}>
+                            {getStatus(item.status).label}
+                        </span>
+                    </div>
+                    <p className="text-sm text-gray-800 mt-0.5">
+                        {item.title}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-0.5 truncate">
+                        {opdrachtgever}
+                        {item.project?.name ? ` · ${item.project.name}` : ""}
+                        {item.assignedUser?.name ? ` · ${item.assignedUser.name}` : ""}
+                    </p>
+                </div>
+
+                <Link
+                    href={`/engineer/workorders/${item.id}`}
+                    className="shrink-0 inline-flex justify-center bg-[#d6007e] text-white px-4 py-2.5 rounded-xl text-sm font-semibold"
+                >
+                    Open werkbon
+                </Link>
+            </div>
+        </div>
+    );
+}
+
 export default function EngineerPage() {
     const [workorders, setWorkorders] = useState<EngineerWorkorder[]>([]);
     const [vergetenProjectUren, setVergetenProjectUren] = useState<
@@ -97,9 +147,19 @@ export default function EngineerPage() {
         );
     }
 
+    const todayKey = toDateKey(new Date());
+    const teLaat = workorders.filter((wo) => {
+        const key = plannedKey(wo);
+        return !key || key < todayKey;
+    });
+    const rest = workorders.filter((wo) => {
+        const key = plannedKey(wo);
+        return key && key >= todayKey;
+    });
+
     const grouped = new Map<string, EngineerWorkorder[]>();
-    for (const wo of workorders) {
-        const key = wo.plannedDate ? wo.plannedDate.slice(0, 10) : "geen-datum";
+    for (const wo of rest) {
+        const key = plannedKey(wo);
         if (!grouped.has(key)) grouped.set(key, []);
         grouped.get(key)!.push(wo);
     }
@@ -112,6 +172,39 @@ export default function EngineerPage() {
                 subtitle="Werkbonnen die nog ingevuld moeten worden"
                 hideOnMobile
             />
+
+            {teLaat.length > 0 ? (
+                <SpecPageCard>
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <h2 className="text-sm font-semibold text-red-700">
+                                Te laat invullen
+                            </h2>
+                            <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-medium">
+                                {teLaat.length}{" "}
+                                {teLaat.length === 1 ? "opdracht" : "opdrachten"}
+                            </span>
+                        </div>
+                        <p className="text-xs text-gray-500">
+                            Gepland vóór vandaag en nog niet verstuurd.
+                        </p>
+                        {teLaat.map((item) => (
+                            <div key={item.id} className="space-y-1">
+                                {plannedKey(item) ? (
+                                    <p className="text-[11px] font-medium text-red-700 px-0.5">
+                                        {formatDayLabel(plannedKey(item)).label}
+                                    </p>
+                                ) : (
+                                    <p className="text-[11px] font-medium text-red-700 px-0.5">
+                                        Zonder datum
+                                    </p>
+                                )}
+                                <WerkbonRij item={item} />
+                            </div>
+                        ))}
+                    </div>
+                </SpecPageCard>
+            ) : null}
 
             {vergetenProjectUren.length > 0 ? (
                 <SpecPageCard>
@@ -147,34 +240,24 @@ export default function EngineerPage() {
                 </SpecPageCard>
             ) : null}
 
-            {workorders.length === 0 ? (
+            {rest.length === 0 && teLaat.length === 0 ? (
                 <SpecPageCard>
                     <p className="text-sm text-gray-500">
                         Geen openstaande opdrachten.
                     </p>
                 </SpecPageCard>
-            ) : (
+            ) : rest.length === 0 ? null : (
                 <div className="space-y-4">
                     {sortedKeys.map((dateKey) => {
                         const items = grouped.get(dateKey)!;
-                        const { label, overdue } = dateKey === "geen-datum"
-                            ? { label: "Zonder datum", overdue: true }
-                            : formatDayLabel(dateKey);
+                        const { label } = formatDayLabel(dateKey);
 
                         return (
                             <div key={dateKey}>
                                 <div className="flex items-center gap-2 mb-2 px-1">
-                                    <h2 className={
-                                        "text-sm font-semibold " +
-                                        (overdue ? "text-orange-600" : "text-gray-800")
-                                    }>
+                                    <h2 className="text-sm font-semibold text-gray-800">
                                         {label}
                                     </h2>
-                                    {overdue && (
-                                        <span className="text-[10px] bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded-full font-medium">
-                                            Achterstallig
-                                        </span>
-                                    )}
                                     <span className="text-xs text-gray-400">
                                         {items.length} {items.length === 1 ? "opdracht" : "opdrachten"}
                                     </span>
@@ -182,52 +265,9 @@ export default function EngineerPage() {
 
                                 <SpecPageCard>
                                     <div className="space-y-2">
-                                        {items.map((item) => {
-                                            const kleur =
-                                                item.project?.customer?.color ||
-                                                item.customer?.color ||
-                                                "#d1d5db";
-                                            const opdrachtgever =
-                                                item.customer?.name ||
-                                                item.project?.customer?.name ||
-                                                "—";
-
-                                            return (
-                                                <div
-                                                    key={item.id}
-                                                    className="rounded-lg border border-gray-200 bg-white border-l-4"
-                                                    style={{ borderLeftColor: kleur }}
-                                                >
-                                                    <div className="flex flex-col gap-3 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-                                                        <div className="min-w-0 flex-1">
-                                                            <div className="flex items-center gap-2 flex-wrap">
-                                                                <h3 className="font-bold text-sm text-gray-900">
-                                                                    {item.number}
-                                                                </h3>
-                                                                <span className={`px-2 py-0.5 rounded-full text-xs ${getStatus(item.status).badge}`}>
-                                                                    {getStatus(item.status).label}
-                                                                </span>
-                                                            </div>
-                                                            <p className="text-sm text-gray-800 mt-0.5">
-                                                                {item.title}
-                                                            </p>
-                                                            <p className="text-xs text-gray-500 mt-0.5 truncate">
-                                                                {opdrachtgever}
-                                                                {item.project?.name ? ` · ${item.project.name}` : ""}
-                                                                {item.assignedUser?.name ? ` · ${item.assignedUser.name}` : ""}
-                                                            </p>
-                                                        </div>
-
-                                                        <Link
-                                                            href={`/engineer/workorders/${item.id}`}
-                                                            className="shrink-0 inline-flex justify-center bg-[#d6007e] text-white px-4 py-2.5 rounded-xl text-sm font-semibold"
-                                                        >
-                                                            Open werkbon
-                                                        </Link>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
+                                        {items.map((item) => (
+                                            <WerkbonRij key={item.id} item={item} />
+                                        ))}
                                     </div>
                                 </SpecPageCard>
                             </div>
