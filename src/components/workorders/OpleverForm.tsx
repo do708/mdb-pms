@@ -4980,21 +4980,16 @@ export default function OpleverForm({
                     label="4. Zijn de schermen gekoppeld aan remote services?"
                     kleur="bg-violet-50 border-violet-200"
                 >
-                    <JaNee
-                        value={
-                            c.remoteServices === "Ja"
-                            ? true
-                            : c.remoteServices === "Nee"
-                                ? false
-                                : null
-                        }
-                        jaKleur="green"
-                        neeKleur="red"
+                    <JaNeeNvt
+                        value={c.remoteServices}
                         onChange={(v)=>update(draft=>{
-                            draft.checklist.remoteServices = v ? "Ja" : "Nee";
-                            if(!v){
+                            draft.checklist.remoteServices = v;
+                            if(v !== "Ja"){
                                 draft.checklist.remoteServicesVerbinding = "";
                                 draft.checklist.remoteServicesWifiAdapter = null;
+                            }
+                            if(v !== "Nee"){
+                                draft.checklist.redenRemote = "";
                             }
                         })}
                     />
