@@ -92,13 +92,13 @@ export function hoursOnDay(
 export function tallyLeave(
     rec: SickLeaveRecord,
     fromIso: string,
-    toIso: string,
+    periodToIso: string,
     weekUren?: number | null
 ): { days: number; hours: number } {
     const first = toIso(rec.firstDay);
-    const last = effectiveEndIso(rec, toIso);
+    const last = effectiveEndIso(rec, periodToIso);
     const start = first > fromIso ? first : fromIso;
-    const end = last < toIso ? last : toIso;
+    const end = last < periodToIso ? last : periodToIso;
     const days = workdaysInRange(start, end);
     let hours = 0;
     for (const d of days) {

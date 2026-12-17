@@ -38,7 +38,10 @@ function extraKostenRij(
     label: string,
     blok: ExtraKosten | undefined
 ): WerkzaamheidOverzichtRij | null {
-    if (!blok?.actief && !(blok?.kosten || "").trim()) {
+    if (!blok) {
+        return null;
+    }
+    if (!blok.actief && !(blok.kosten || "").trim()) {
         return null;
     }
     const spec = [
@@ -64,13 +67,7 @@ export function werkzaamhedenOverzichtRijen(
     for (const ruimte of i.ruimtes || []) {
         const schermen = (ruimte.schermen || []).filter(schermHeeftGegevens);
         for (const scherm of schermen) {
-            const werk =
-                werkzaamheidVanActie(ruimte.actie || "")
-                || (ruimte.werkzaamheid === "hermontage"
-                    ? "hermontage"
-                    : ruimte.werkzaamheid === "demontage"
-                      ? "demontage"
-                      : "montage");
+            const werk = werkzaamheidVanActie(ruimte.actie || "") || "montage";
             const formaat =
                 scherm.formaat === "Anders"
                     ? scherm.formaatAnders || "Anders"
