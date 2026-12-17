@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { assignedToEngineer } from "@/lib/archive";
 import { ENGINEER_OPDRACHT_STATUS_KEYS } from "@/constants/workorderStatus";
 import { loadForgottenProjectHours } from "@/lib/projects/forgottenHours";
+import { teLaatInvullenWhere } from "@/lib/workorders/teLaatFilter";
 
 
 
@@ -51,10 +52,15 @@ export async function GET(){
                     AND: [
                         assignedToEngineer(session.user.id),
                         {
-                            plannedDate: { lt: tomorrow },
-                            status: {
-                                in: [...ENGINEER_OPDRACHT_STATUS_KEYS],
-                            },
+                            OR: [
+                                {
+                                    plannedDate: { lt: tomorrow },
+                                    status: {
+                                        in: [...ENGINEER_OPDRACHT_STATUS_KEYS],
+                                    },
+                                },
+                                teLaatInvullenWhere(),
+                            ],
                         },
                     ],
                 },

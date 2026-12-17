@@ -57,7 +57,10 @@ function formatDayLabel(dateStr: string): { label: string; overdue: boolean } {
 }
 
 function plannedKey(wo: EngineerWorkorder): string {
-    return wo.plannedDate ? wo.plannedDate.slice(0, 10) : "";
+    if (!wo.plannedDate) return "";
+    const d = new Date(wo.plannedDate);
+    if (isNaN(d.getTime())) return wo.plannedDate.slice(0, 10);
+    return toDateKey(d);
 }
 
 function WerkbonRij({ item }: { item: EngineerWorkorder }) {
@@ -178,7 +181,7 @@ export default function EngineerPage() {
                     <div className="space-y-2">
                         <div className="flex items-center gap-2 flex-wrap">
                             <h2 className="text-sm font-semibold text-red-700">
-                                Te laat invullen
+                                Te laat invullen — datum verstreken
                             </h2>
                             <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-medium">
                                 {teLaat.length}{" "}
@@ -186,7 +189,7 @@ export default function EngineerPage() {
                             </span>
                         </div>
                         <p className="text-xs text-gray-500">
-                            Gepland vóór vandaag en nog niet verstuurd.
+                            Geplande datum is voorbij; opdracht nog niet ingevuld.
                         </p>
                         {teLaat.map((item) => (
                             <div key={item.id} className="space-y-1">
