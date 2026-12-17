@@ -36,6 +36,13 @@ export function countsTowardKilometers(
     return countsTowardCapacity(staffKind);
 }
 
+/** Ziekteverzuim: niet voor inleners (ZZP). */
+export function countsTowardVerzuim(
+    staffKind: string | null | undefined
+): boolean {
+    return parseStaffKind(staffKind) !== "inlener";
+}
+
 /** YYYY-MM-DD uit Date of ISO-string (lokale kalenderdag). */
 export function toIsoDay(value: string | Date | null | undefined): string | null {
     if (!value) return null;

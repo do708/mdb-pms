@@ -17,12 +17,16 @@ export default function AfwezigheidPanel({
     const [actief, setActief] = useState<{ id: string; status: string } | null>(null);
     const [dialog, setDialog] = useState(false);
     const [beter, setBeter] = useState(false);
+    const [eligible, setEligible] = useState(true);
 
     async function load() {
         const year = new Date().getFullYear();
         const res = await fetch(`/api/ziekte/afwezigheid?userId=${userId}&year=${year}`);
         const data = await res.json();
-        if (res.ok) setRegels(data.regels || []);
+        if (res.ok) {
+            setEligible(data.eligible !== false);
+            setRegels(data.regels || []);
+        }
         const sick = await fetch(`/api/ziekte?userId=${userId}&status=actief`);
         const list = await sick.json();
         setActief(Array.isArray(list) && list[0] ? list[0] : null);
@@ -36,7 +40,7 @@ export default function AfwezigheidPanel({
         <section className="space-y-3 rounded-2xl border bg-white p-4">
             <div className="flex items-center justify-between gap-2">
                 <h2 className="text-lg font-bold">Afwezigheid</h2>
-                {canEdit ? (
+                {canEdit && eligible ? (
                     <div className="flex gap-2">
                         {actief ? (
                             <button
@@ -59,8 +63,11 @@ export default function AfwezigheidPanel({
                 ) : null}
             </div>
             <p className="text-xs text-slate-500">
-                Ziekteverzuim telt niet mee voor het vakantiesaldo.
+                {eligible
+                    ? "Ziekteverzuim telt niet mee voor het vakantiesaldo."
+                    : "Verzuim geldt niet voor inleners."}
             </p>
+            {eligible ? (
             <table className="w-full text-sm">
                 <thead>
                     <tr className="text-left text-xs uppercase text-slate-500">
@@ -79,6 +86,7 @@ export default function AfwezigheidPanel({
                     ))}
                 </tbody>
             </table>
+            ) : null}
             <ZiekmeldingDialog
                 open={dialog}
                 onClose={() => setDialog(false)}

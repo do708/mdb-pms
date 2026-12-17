@@ -44,6 +44,7 @@ export async function loadZiekteRapportage(params: URLSearchParams) {
         where: {
             role: "engineer",
             active: true,
+            NOT: { staffKind: "inlener" },
             ...(userId ? { id: userId } : {}),
         },
         select: { id: true, name: true, weekUren: true },

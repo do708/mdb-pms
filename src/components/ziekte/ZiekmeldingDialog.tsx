@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
+import { countsTowardVerzuim } from "@/constants/staffKind";
 
-type Engineer = { id: string; name: string | null };
+type Engineer = { id: string; name: string | null; staffKind?: string | null };
 type Conflict = {
     id: string;
     number: string;
@@ -41,7 +42,15 @@ export default function ZiekmeldingDialog({
 
     useEffect(() => {
         if (open) {
-            setUserId(defaultUserId || engineers[0]?.id || "");
+            const eligible = engineers.filter((e) =>
+                countsTowardVerzuim(e.staffKind)
+            );
+            const preferred =
+                defaultUserId &&
+                eligible.some((e) => e.id === defaultUserId)
+                    ? defaultUserId
+                    : eligible[0]?.id || "";
+            setUserId(preferred);
             setFirstDay(formatAmsterdamDateIso(new Date()));
             setError("");
             setConflicts([]);
@@ -49,6 +58,10 @@ export default function ZiekmeldingDialog({
             setSickId(null);
         }
     }, [open, defaultUserId, engineers]);
+
+    const eligibleEngineers = engineers.filter((e) =>
+        countsTowardVerzuim(e.staffKind)
+    );
 
     if (!open) return null;
 
@@ -130,7 +143,7 @@ export default function ZiekmeldingDialog({
                                 value={userId}
                                 onChange={(e) => setUserId(e.target.value)}
                             >
-                                {engineers.map((e) => (
+                                {eligibleEngineers.map((e) => (
                                     <option key={e.id} value={e.id}>
                                         {e.name || e.id}
                                     </option>

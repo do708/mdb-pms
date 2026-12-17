@@ -6,6 +6,7 @@ import { amsterdamLocalToDate, formatAmsterdamDateIso } from "@/lib/datetime/ams
 import { ensureSickLeaveTables } from "@/lib/ziekte/ensure";
 import { rangesOverlap } from "@/lib/ziekte/calc";
 import { serializeSickLeave } from "@/lib/ziekte/serialize";
+import { countsTowardVerzuim } from "@/constants/staffKind";
 
 function parseDay(value: unknown): Date | null {
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
@@ -42,13 +43,17 @@ export async function GET(request: Request) {
             },
             orderBy: { firstDay: "desc" },
             include: {
-                user: { select: { name: true } },
+                user: { select: { name: true, staffKind: true } },
                 createdBy: { select: { name: true } },
             },
             take: 500,
         });
 
-        return NextResponse.json(rows.map(serializeSickLeave));
+        return NextResponse.json(
+            rows
+                .filter((row) => countsTowardVerzuim(row.user.staffKind))
+                .map(serializeSickLeave)
+        );
     } catch (error) {
         console.error("ZIEKTE GET", error);
         return NextResponse.json(
@@ -74,6 +79,17 @@ export async function POST(request: Request) {
 
         if (!office && userId !== guard.user.id) {
             return NextResponse.json({ error: "Geen toegang" }, { status: 403 });
+        }
+
+        const target = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { staffKind: true },
+        });
+        if (!target || !countsTowardVerzuim(target.staffKind)) {
+            return NextResponse.json(
+                { error: "Verzuim geldt niet voor inleners" },
+                { status: 400 }
+            );
         }
 
         const firstDay = parseDay(body.firstDay);

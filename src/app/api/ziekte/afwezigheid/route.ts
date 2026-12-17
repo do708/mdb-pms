@@ -12,6 +12,7 @@ import {
     parseLeaveOmvang,
     weekdaysInYear,
 } from "@/lib/reports/vacation";
+import { countsTowardVerzuim } from "@/constants/staffKind";
 
 export async function GET(request: Request) {
     const guard = await requireApiUser();
@@ -27,10 +28,17 @@ export async function GET(request: Request) {
 
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        select: { id: true, name: true, weekUren: true },
+        select: { id: true, name: true, weekUren: true, staffKind: true },
     });
     if (!user) {
         return NextResponse.json({ error: "Niet gevonden" }, { status: 404 });
+    }
+    if (!countsTowardVerzuim(user.staffKind)) {
+        return NextResponse.json({
+            eligible: false,
+            regels: [],
+            message: "Verzuim geldt niet voor inleners.",
+        });
     }
 
     const fromIso = `${year}-01-01`;
@@ -84,6 +92,7 @@ export async function GET(request: Request) {
         year,
         userId,
         name: user.name,
+        eligible: true,
         regels: [
             { label: "Beschikbare vakantie", dagen: entitled, uren: entitled * daily },
             { label: "Opgenomen vakantie", dagen: vacationUsed, uren: vacationUsed * daily },

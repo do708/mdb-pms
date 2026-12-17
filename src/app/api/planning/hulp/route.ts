@@ -120,7 +120,10 @@ export async function POST(request: Request) {
 
         try {
             const sickRows = await prisma.sickLeave.findMany({
-                where: { status: { in: ["ziek", "gedeeltelijk_hersteld"] } },
+                where: {
+                    status: { in: ["ziek", "gedeeltelijk_hersteld"] },
+                    user: { NOT: { staffKind: "inlener" } },
+                },
             });
             const rangeEndIso = formatAmsterdamDateIso(rangeEnd);
             for (const rec of sickRows) {

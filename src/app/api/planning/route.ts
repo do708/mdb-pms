@@ -11,6 +11,7 @@ import {
 import { formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
 import { ensureSickLeaveTables } from "@/lib/ziekte/ensure";
 import { toPlanningLeave } from "@/lib/ziekte/serialize";
+import { countsTowardVerzuim } from "@/constants/staffKind";
 
 
 
@@ -184,10 +185,12 @@ export async function GET(){
                     guard.user.role === "engineer"
                         ? { userId: guard.user.id }
                         : {},
-                include: { user: { select: { name: true } } },
+                include: { user: { select: { name: true, staffKind: true } } },
             });
             const rangeEndIso = formatAmsterdamDateIso(rangeEnd);
-            sickLeave = sickRows.map((row) =>
+            sickLeave = sickRows
+                .filter((row) => countsTowardVerzuim(row.user.staffKind))
+                .map((row) =>
                 toPlanningLeave(
                     {
                         ...row,

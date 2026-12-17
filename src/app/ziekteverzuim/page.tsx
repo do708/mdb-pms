@@ -36,7 +36,7 @@ export default function ZiekteverzuimPage() {
         vorigJaarPerMaand: { maand: number; uren: number }[];
         year: number;
     } | null>(null);
-    const [engineers, setEngineers] = useState<{ id: string; name: string | null }[]>([]);
+    const [engineers, setEngineers] = useState<{ id: string; name: string | null; staffKind?: string | null }[]>([]);
     const [actief, setActief] = useState<{ id: string; userId: string; userName: string | null; firstDay: string; status: string }[]>([]);
     const [dialog, setDialog] = useState(false);
     const [beterId, setBeterId] = useState<string | null>(null);
@@ -63,7 +63,13 @@ export default function ZiekteverzuimPage() {
         void load();
         void fetch("/api/engineers")
             .then((r) => r.json())
-            .then((d) => setEngineers(Array.isArray(d) ? d : []));
+            .then((d) =>
+                setEngineers(
+                    Array.isArray(d)
+                        ? d.filter((e: { staffKind?: string | null }) => e.staffKind !== "inlener")
+                        : []
+                )
+            );
     }, [can, load]);
 
     if (!can) {
