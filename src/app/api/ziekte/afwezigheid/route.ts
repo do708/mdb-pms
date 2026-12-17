@@ -94,9 +94,8 @@ export async function GET(request: Request) {
         name: user.name,
         eligible: true,
         regels: [
-            { label: "Beschikbare vakantie", dagen: entitled, uren: entitled * daily },
+            { label: "Beschikbare vakantie", dagen: remaining, uren: remaining * daily },
             { label: "Opgenomen vakantie", dagen: vacationUsed, uren: vacationUsed * daily },
-            { label: "Resterende vakantie", dagen: remaining, uren: remaining * daily },
             { label: "Ziekteverzuim", dagen: sickDays, uren: Math.round(sickHours * 10) / 10 },
             { label: "Bijzonder verlof", dagen: specialDays, uren: specialDays * daily },
         ],
