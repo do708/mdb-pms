@@ -2368,35 +2368,8 @@ async function completeWorkorder(){
             }
 
             afterHandtekening={
-                <div className="space-y-2">
-                    <div className="flex flex-wrap gap-2">
-                        <a
-                            href={`/api/workorders/${id}/pdf?preview=1`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="
-                                flex-1 text-center
-                                border border-gray-200 rounded-lg
-                                px-3 py-2 text-sm font-medium
-                                text-gray-700 hover:bg-gray-50
-                            "
-                        >
-                            PDF bekijken
-                        </a>
-                        <a
-                            href={`/api/workorders/${id}/pdf`}
-                            className="
-                                flex-1 text-center
-                                border border-gray-200 rounded-lg
-                                px-3 py-2 text-sm font-medium
-                                text-gray-700 hover:bg-gray-50
-                            "
-                        >
-                            PDF downloaden
-                        </a>
-                    </div>
-                    {!heeftUitgevoerdeWerkbon(status || workorder.status)
-                    ? (
+                !heeftUitgevoerdeWerkbon(status || workorder.status)
+                ? (
                     <button
                         type="button"
                         onClick={completeWorkorder}
@@ -2411,9 +2384,8 @@ async function completeWorkorder(){
                     >
                         {saving ? "Bezig..." : "Verstuur werkbon"}
                     </button>
-                    )
-                    : null}
-                </div>
+                )
+                : null
             }
 
         />
