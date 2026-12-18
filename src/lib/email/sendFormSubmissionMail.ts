@@ -128,6 +128,39 @@ Team MDB Networks
     };
 }
 
+function buildDeclaratieMail(data: FormSubmissionMailData, formsUrl: string) {
+    const wie = data.submitterName;
+    const tekst = `Er is een bon gedeclareerd via PMS.
+
+Ingediend door: ${wie}
+
+Bekijk de declaratie in PMS:
+${formsUrl}
+
+Team MDB Networks
+`;
+    const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#0f172a;line-height:1.6">
+  <p style="font-size:16px;font-weight:800;color:#0066ff;margin-bottom:4px">
+    Bon gedeclareerd
+  </p>
+  <p>Er is een bon gedeclareerd via PMS.</p>
+  <p><strong>Ingediend door:</strong> ${escapeHtml(wie)}</p>
+  <p>
+    <a href="${formsUrl}"
+       style="display:inline-block;background:#0066ff;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:700">
+       Formulieren in PMS
+    </a>
+  </p>
+  <p>Team MDB Networks</p>
+</div>`;
+
+    return {
+        subject: `Bon gedeclareerd — ${wie}`,
+        text: tekst,
+        html,
+    };
+}
+
 export async function sendFormSubmissionMail(data: FormSubmissionMailData) {
     const definition = getFormDefinition(data.formType);
     const label = definition?.label ?? data.formType;
@@ -135,13 +168,18 @@ export async function sendFormSubmissionMail(data: FormSubmissionMailData) {
 
     const verlofMail =
         data.formType === "verlof" ? buildVerlofMail(data, formsUrl) : null;
+    const declaratieMail =
+        data.formType === "declaratie"
+            ? buildDeclaratieMail(data, formsUrl)
+            : null;
+    const specialMail = verlofMail ?? declaratieMail;
 
     const summary = definition
         ? summarizeFormData(definition, data.data)
         : JSON.stringify(data.data, null, 2);
 
     const tekst =
-        verlofMail?.text ??
+        specialMail?.text ??
         `Nieuw ingevuld formulier via PMS
 
 Formulier: ${label}
@@ -159,7 +197,7 @@ Team MDB Networks
     const htmlSummary = escapeHtml(summary).replace(/\n/g, "<br>");
 
     const html =
-        verlofMail?.html ??
+        specialMail?.html ??
         `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#0f172a;line-height:1.6">
   <p style="font-size:16px;font-weight:800;color:#0066ff;margin-bottom:4px">
      Nieuw ingevuld formulier via PMS
@@ -177,12 +215,13 @@ Team MDB Networks
   <p>Team MDB Networks</p>
 </div>`;
 
+    const isDeclaratie = data.formType === "declaratie";
     await sendResendEmail({
         from: "MDB Networks <noreply@mdb-networks.nl>",
-        to: [projectMailbox()],
-        cc: [infoMailbox()],
+        to: isDeclaratie ? [infoMailbox()] : [projectMailbox()],
+        ...(isDeclaratie ? {} : { cc: [infoMailbox()] }),
         subject:
-            verlofMail?.subject ??
+            specialMail?.subject ??
             `Nieuw formulier: ${label} — ${data.submitterName}`,
         text: tekst,
         html,
