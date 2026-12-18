@@ -28,12 +28,16 @@ function serializeFile(file: {
 export async function GET() {
     const guard = await requireApiUser();
 
-    if (!guard.ok) {
-        return guard.response;
-    }
+        if (!guard.ok) {
+            return guard.response;
+        }
 
-    try {
-        await syncCompletedProjectArchiveFolders().catch((error) => {
+        if (guard.user.role === "engineer") {
+            return NextResponse.json({ folders: [] });
+        }
+
+        try {
+            await syncCompletedProjectArchiveFolders().catch((error) => {
             console.error("ARCHIVE PROJECT FOLDERS SYNC ERROR", error);
         });
 

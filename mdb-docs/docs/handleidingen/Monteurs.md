@@ -22,6 +22,7 @@ Wachtwoord vergeten? Vraag kantoor.
 | **Mijn dashboard** | Jouw openstaande klussen, te laat invullen, vergeten projecturen |
 | **Planning** | Weekoverzicht: waar je ingepland staat |
 | **Opdrachten** | Alle werkbonnen waar jij (mee) op staat |
+| **Archief** | Alleen jouw verstuurde werkbonnen, om terug te lezen |
 | **Projecten** | Uren en kilometers op een project boeken |
 | **Gereedschap** | Jouw spullen, keuringen, QR |
 | **Formulieren** | o.a. verlofaanvraag |

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 
 import { FORM_DEFINITIONS } from "@/constants/formDefinitions";
+import { getStatus } from "@/constants/workorderStatus";
 import ArchiveTree, {
     type ArchiveProject,
     type ArchiveWorkorder,
@@ -36,6 +37,7 @@ export default function ArchivePage() {
     const { data: session } = useSession();
     const role = session?.user?.role ?? "";
     const canManage = role === "admin" || role === "office";
+    const isEngineer = role === "engineer";
     const showMonteurFilter = canManage;
 
     const [q, setQ] = useState("");
@@ -81,7 +83,7 @@ export default function ArchivePage() {
 
         const [archiveRes] = await Promise.all([
             fetch(`/api/archive?${params.toString()}`),
-            loadFolders(),
+            canManage ? loadFolders() : Promise.resolve(),
         ]);
 
         if (archiveRes.ok) {
@@ -95,13 +97,20 @@ export default function ArchivePage() {
     }
 
     useEffect(() => {
-        search();
+        if (!role) return;
+        void search();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [role]);
 
     useEffect(() => {
         (async () => {
             try {
+                if (!canManage) {
+                    setCustomerOptions([]);
+                    setEngineerOptions([]);
+                    return;
+                }
+
                 const customerRes = await fetch("/api/customers");
                 const cData = await customerRes.json();
                 setCustomerOptions(Array.isArray(cData) ? cData : []);
@@ -118,7 +127,7 @@ export default function ArchivePage() {
                 // stil
             }
         })();
-    }, [showMonteurFilter]);
+    }, [showMonteurFilter, canManage]);
 
     function reset() {
         setQ("");
@@ -146,6 +155,7 @@ export default function ArchivePage() {
                         className={specInputClassName}
                     />
 
+                    {canManage ? (
                     <select
                         value={customer}
                         onChange={(e) => setCustomer(e.target.value)}
@@ -158,6 +168,7 @@ export default function ArchivePage() {
                             </option>
                         ))}
                     </select>
+                    ) : null}
 
                     {showMonteurFilter ? (
                         <select
@@ -205,8 +216,12 @@ export default function ArchivePage() {
                         >
                             <option value="">Alles</option>
                             <option value="werkbon">Opdrachten</option>
+                            {canManage ? (
+                                <>
                             <option value="project">Projecten</option>
                             <option value="formulier">Formulieren</option>
+                                </>
+                            ) : null}
                         </select>
                     </label>
                 </div>
@@ -237,8 +252,10 @@ export default function ArchivePage() {
             {type !== "formulier" && (
                 <SpecPageCard>
                     <h2 className="font-semibold text-sm text-gray-800">
-                        Opdrachten ({workorders.length})
-                        {projects.length > 0
+                        {isEngineer
+                            ? `Mijn ingevulde werkbonnen (${workorders.length})`
+                            : `Opdrachten (${workorders.length})`}
+                        {!isEngineer && projects.length > 0
                             ? ` · Projecten (${projects.length})`
                             : ""}
                     </h2>
@@ -248,8 +265,47 @@ export default function ArchivePage() {
                             Mappen aanmaken, hernoemen of verwijderen, en
                             bestanden slepen naar een map.
                         </p>
-                    ) : null}
+                    ) : (
+                        <p className="text-xs text-gray-500 -mt-1">
+                            Alleen werkbonnen die jij hebt verstuurd, om
+                            terug te lezen.
+                        </p>
+                    )}
 
+                    {isEngineer ? (
+                        <div className="space-y-2">
+                            {workorders.map((wo) => {
+                                const opdrachtgever =
+                                    wo.customer?.name ||
+                                    wo.project?.customer?.name ||
+                                    "—";
+                                return (
+                                    <a
+                                        key={wo.id}
+                                        href={`/engineer/workorders/${wo.id}`}
+                                        className="block"
+                                    >
+                                        <SpecListRow className="flex justify-between items-center gap-3 hover:bg-gray-50">
+                                            <div className="min-w-0">
+                                                <p className="font-medium text-sm truncate">
+                                                    {wo.number} — {wo.title}
+                                                </p>
+                                                <p className="text-xs text-gray-500 truncate">
+                                                    {opdrachtgever}
+                                                    {wo.plannedDate
+                                                        ? ` · ${new Date(wo.plannedDate).toLocaleDateString("nl-NL")}`
+                                                        : ""}
+                                                </p>
+                                            </div>
+                                            <span className="text-xs text-gray-400 shrink-0">
+                                                {getStatus(wo.status).label}
+                                            </span>
+                                        </SpecListRow>
+                                    </a>
+                                );
+                            })}
+                        </div>
+                    ) : (
                     <ArchiveTree
                         workorders={type === "project" ? [] : workorders}
                         projects={type === "werkbon" ? [] : projects}
@@ -259,6 +315,7 @@ export default function ArchivePage() {
                             await loadFolders();
                         }}
                     />
+                    )}
 
                     {!loading && workorders.length === 0 && projects.length === 0 && storedFolders.length === 0 && (
                         <p className="text-sm text-gray-400">
@@ -268,7 +325,7 @@ export default function ArchivePage() {
                 </SpecPageCard>
             )}
 
-            {type !== "werkbon" && (
+            {canManage && type !== "werkbon" && (
                 <SpecPageCard>
                     <h2 className="font-semibold text-sm text-gray-800">
                         Formulieren ({forms.length})

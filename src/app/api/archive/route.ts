@@ -209,7 +209,7 @@ export async function GET(
         // Als er op opdrachtgever gefilterd wordt, tonen we geen
         // formulieren (die hebben geen opdrachtgever).
         const forms =
-            (type === "werkbon" || customer)
+            isEngineer || type === "werkbon" || customer
             ?
             []
             :
