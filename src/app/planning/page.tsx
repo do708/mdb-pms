@@ -206,6 +206,10 @@ function PlanningPageContent(){
         id: string;
         dateIso?: string;
     } | null>(null);
+    const [woClipboard, setWoClipboard] = useState<{
+        id: string;
+        label: string;
+    } | null>(null);
 
 
     const [agendaPrefill,setAgendaPrefill] =
@@ -503,7 +507,7 @@ function PlanningPageContent(){
     }
 
 
-    function openCreateAgenda(args: {
+    function openAgendaDirect(args: {
         dateIso: string;
         hour?: number;
         engineerId?: string | null;
@@ -518,6 +522,29 @@ function PlanningPageContent(){
             engineerId: args.engineerId ?? null,
         });
         setAgendaOpen(true);
+    }
+
+    function openCreateAgenda(args: {
+        dateIso: string;
+        hour?: number;
+        engineerId?: string | null;
+        x?: number;
+        y?: number;
+    }) {
+        if (woClipboard && canEdit) {
+            setActivityMenu({
+                target: {
+                    kind: "day",
+                    dateIso: args.dateIso,
+                    hour: args.hour,
+                    engineerId: args.engineerId ?? null,
+                },
+                x: args.x ?? 200,
+                y: args.y ?? 200,
+            });
+            return;
+        }
+        openAgendaDirect(args);
     }
 
 
@@ -645,6 +672,27 @@ function PlanningPageContent(){
             return;
         }
 
+        if (target.kind === "day") {
+            if (action === "paste" && canEdit) {
+                void pasteWorkorder({
+                    dateIso: target.dateIso,
+                    hour: target.hour,
+                    engineerId: target.engineerId,
+                });
+            }
+            if (action === "agenda" && canEdit) {
+                openAgendaDirect({
+                    dateIso: target.dateIso,
+                    hour: target.hour,
+                    engineerId: target.engineerId,
+                });
+            }
+            if (action === "cancelCopy") {
+                setWoClipboard(null);
+            }
+            return;
+        }
+
         const wo = target.workorder;
         if (action === "open") {
             router.push(`/workorders/${wo.id}`);
@@ -657,7 +705,46 @@ function PlanningPageContent(){
         if (action === "delete") {
             if (!canEdit) return;
             void deleteWorkorder(wo);
+            return;
         }
+        if (action === "duplicate" && canEdit) {
+            const label =
+                [wo.number, wo.title].filter(Boolean).join(" · ") ||
+                "opdracht";
+            setWoClipboard({ id: wo.id, label });
+        }
+    }
+
+    async function pasteWorkorder(args: {
+        dateIso: string;
+        hour?: number;
+        engineerId?: string | null;
+    }) {
+        if (!woClipboard || !canEdit) return;
+        const response = await fetch(
+            `/api/workorders/${encodeURIComponent(woClipboard.id)}/duplicate`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    dateIso: args.dateIso,
+                    hour: args.hour,
+                    assignedUserId: args.engineerId || null,
+                }),
+            }
+        );
+        if (!response.ok) {
+            let message = "Plakken mislukt";
+            try {
+                const data = await response.json();
+                if (typeof data?.error === "string") message = data.error;
+            } catch {
+                /* ignore */
+            }
+            alert(message);
+            return;
+        }
+        await loadPlanning();
     }
 
 
@@ -1400,6 +1487,22 @@ function PlanningPageContent(){
             ) : null}
 
 
+            {woClipboard && canEdit ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0066FF]/30 bg-[#e8f0ff] px-3 py-2 text-sm">
+                    <p className="text-[#0066FF] font-medium">
+                        Gekopieerd: {woClipboard.label}. Klik op een dag om te
+                        plakken.
+                    </p>
+                    <button
+                        type="button"
+                        className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+                        onClick={() => setWoClipboard(null)}
+                    >
+                        Annuleren
+                    </button>
+                </div>
+            ) : null}
+
             {
                 pending && canEdit && (
                     <SpecPanel
@@ -1744,6 +1847,7 @@ function PlanningPageContent(){
             <PlanningActivityMenu
                 menu={activityMenu}
                 allowMutate={canEdit}
+                clipboardLabel={woClipboard?.label}
                 onClose={() => setActivityMenu(null)}
                 onAction={handleActivityAction}
             />

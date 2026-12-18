@@ -48,7 +48,11 @@ interface CalendarProps {
     view?: "week" | "month";
     onViewChange?: (view: "week" | "month") => void;
     showStatusIcons?: boolean;
-    onCreateAgenda?: (args: { dateIso: string }) => void;
+    onCreateAgenda?: (args: {
+        dateIso: string;
+        x?: number;
+        y?: number;
+    }) => void;
     onActivityMenu?: (args: {
         target:
             | { kind: "agenda"; event: any }
@@ -378,6 +382,8 @@ export default function Calendar({
                                                                   isoDateOf(
                                                                       day
                                                                   ),
+                                                              x: e.clientX,
+                                                              y: e.clientY,
                                                           });
                                                       }
                                                     : undefined
@@ -619,6 +625,8 @@ export default function Calendar({
                                                                 e.stopPropagation();
                                                                 onCreateAgenda({
                                                                     dateIso: isoDateOf(day),
+                                                                    x: e.clientX,
+                                                                    y: e.clientY,
                                                                 });
                                                             }}
                                                             className="

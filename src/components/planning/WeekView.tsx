@@ -191,6 +191,8 @@ interface WeekViewProps {
         dateIso: string;
         hour?: number;
         engineerId?: string | null;
+        x?: number;
+        y?: number;
     }) => void;
     /** Enkele klik op opdracht/agenda → actiemenu (open/wijzig/verwijder) */
     onActivityMenu?: (args: {
@@ -1117,7 +1119,11 @@ export default function WeekView({
                                                 }
                                                 if(onCreateAgenda){
                                                     e.preventDefault();
-                                                    onCreateAgenda({ dateIso: iso });
+                                                    onCreateAgenda({
+                                                        dateIso: iso,
+                                                        x: e.clientX,
+                                                        y: e.clientY,
+                                                    });
                                                 }
                                             }}
                                             title={
@@ -1420,6 +1426,8 @@ export default function WeekView({
                                                                           dateIso: iso,
                                                                           hour,
                                                                           engineerId: user.id,
+                                                                          x: e.clientX,
+                                                                          y: e.clientY,
                                                                       });
                                                                   }
                                                                 : undefined
@@ -2589,10 +2597,12 @@ export default function WeekView({
                                                         <button
                                                             type="button"
                                                             title="Agenda-item of opdracht plannen"
-                                                            onClick={() =>
+                                                            onClick={(e) =>
                                                                 onCreateAgenda({
                                                                     dateIso: iso,
                                                                     engineerId: user.id,
+                                                                    x: e.clientX,
+                                                                    y: e.clientY,
                                                                 })
                                                             }
                                                             className="

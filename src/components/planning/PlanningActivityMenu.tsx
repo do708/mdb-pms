@@ -2,7 +2,15 @@
 
 import { useEffect, useRef } from "react";
 
-export type PlanningMenuAction = "open" | "edit" | "delete" | "recover";
+export type PlanningMenuAction =
+    | "open"
+    | "edit"
+    | "delete"
+    | "recover"
+    | "duplicate"
+    | "paste"
+    | "agenda"
+    | "cancelCopy";
 
 export type PlanningMenuTarget =
     | {
@@ -21,6 +29,12 @@ export type PlanningMenuTarget =
               type?: string | null;
           };
           dateIso?: string;
+      }
+    | {
+          kind: "day";
+          dateIso: string;
+          hour?: number;
+          engineerId?: string | null;
       };
 
 export interface PlanningMenuState {
@@ -34,6 +48,7 @@ export default function PlanningActivityMenu({
     onAction,
     onClose,
     allowMutate = true,
+    clipboardLabel,
 }: {
     menu: PlanningMenuState | null;
     onAction: (
@@ -42,6 +57,7 @@ export default function PlanningActivityMenu({
     ) => void;
     onClose: () => void;
     allowMutate?: boolean;
+    clipboardLabel?: string | null;
 }) {
     const ref = useRef<HTMLDivElement>(null);
 
@@ -73,11 +89,15 @@ export default function PlanningActivityMenu({
             ? menu.target.event.title
             : menu.target.kind === "sick"
               ? `Ziek · ${menu.target.leave.userName || "Medewerker"}`
-              : `${menu.target.workorder.number ?? ""} ${menu.target.workorder.title}`.trim();
+              : menu.target.kind === "day"
+                ? clipboardLabel
+                    ? `Plakken op ${menu.target.dateIso}`
+                    : "Dag"
+                : `${menu.target.workorder.number ?? ""} ${menu.target.workorder.title}`.trim();
 
     // Houd het menu binnen het viewport.
-    const left = Math.min(menu.x, window.innerWidth - 180);
-    const top = Math.min(menu.y, window.innerHeight - 160);
+    const left = Math.min(menu.x, window.innerWidth - 220);
+    const top = Math.min(menu.y, window.innerHeight - 220);
 
     const items: {
         action: PlanningMenuAction;
@@ -100,11 +120,41 @@ export default function PlanningActivityMenu({
                       },
                   ]
                 : []
+            : menu.target.kind === "day"
+              ? allowMutate
+                  ? [
+                        ...(clipboardLabel
+                            ? [
+                                  {
+                                      action: "paste" as const,
+                                      label: `Plakken${
+                                          clipboardLabel
+                                              ? ` · ${clipboardLabel}`
+                                              : ""
+                                      }`,
+                                  },
+                              ]
+                            : []),
+                        { action: "agenda" as const, label: "Agenda-item" },
+                        ...(clipboardLabel
+                            ? [
+                                  {
+                                      action: "cancelCopy" as const,
+                                      label: "Kopiëren stoppen",
+                                  },
+                              ]
+                            : []),
+                    ]
+                  : []
             : [
                   { action: "open", label: "Openen" },
                   ...(allowMutate
                       ? [
                             { action: "edit" as const, label: "Wijzigen" },
+                            {
+                                action: "duplicate" as const,
+                                label: "Dupliceren",
+                            },
                             {
                                 action: "delete" as const,
                                 label: "Verwijderen",
