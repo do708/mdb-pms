@@ -626,7 +626,7 @@ export default function DashboardPage() {
             {(data?.materiaalWaarschuwing?.length ?? 0) > 0 && (
                 <SpecPanel
                     title={`Materiaal klaarzetten (${data?.materiaalWaarschuwing?.length})`}
-                    hint="Opdrachten voor de volgende werkdag waarvan het materiaal nog klaargezet moet worden. Zelfde meldingen als in de alarmbel."
+                    hint="Opdrachten van vandaag of de volgende werkdag waarvan het materiaal nog klaargezet moet worden. Zelfde meldingen als in de alarmbel."
                     tone="amber"
                 >
                     <div className="space-y-2">

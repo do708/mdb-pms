@@ -1,11 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { volgendeWerkdag } from "@/lib/holidays";
-import {
-    leesKlaarzetMateriaal,
-    heeftMateriaal,
-    materiaalCompleet,
-    leesSchermAansturing,
-} from "@/lib/klaarzetMateriaal";
+import { moetOpMateriaalControle } from "@/lib/klaarzetMateriaal";
+import { formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
 import { loadUpcomingPlanningConflicts } from "@/lib/planning/loadUpcomingConflicts";
 import { loadForgottenProjectHours } from "@/lib/projects/forgottenHours";
 import type { OfficeNotification } from "@/lib/officeNotificationTypes";
@@ -30,7 +26,7 @@ export interface NietGereedMelding {
     createdAt: Date;
 }
 
-/** Zelfde filter als de alarmbel: volgende werkdag, nog in te vullen, materiaal open. */
+/** Zelfde filter als de alarmbel: vandaag of volgende werkdag, nog in te vullen, materiaal open. */
 export interface MateriaalKlaarzettenItem {
     id: string;
     number: string;
@@ -76,7 +72,7 @@ function startOfToday(): Date {
 
 function volgendeWerkdagVenster(vanaf: Date): { start: Date; eind: Date } {
     const start = new Date(vanaf);
-    start.setDate(start.getDate() + 1);
+    start.setHours(0, 0, 0, 0);
     const volgWerkdag = volgendeWerkdag(vanaf);
     const eind = new Date(volgWerkdag);
     eind.setDate(eind.getDate() + 1);
@@ -88,12 +84,7 @@ function isMateriaalKlaarzettenOpen(
     aanvraagSpecificaties: unknown
 ): boolean {
     try {
-        const km = leesKlaarzetMateriaal(formData);
-        const aansturing = leesSchermAansturing(aanvraagSpecificaties);
-        return Boolean(
-            heeftMateriaal(km)
-            && !materiaalCompleet(km, { heeftNativeOs: aansturing.heeftNativeOs })
-        );
+        return moetOpMateriaalControle(formData, aanvraagSpecificaties);
     } catch (error) {
         console.error("OFFICE NOTIFICATIONS (materiaal-check)", error);
         return false;
@@ -155,6 +146,16 @@ function nlDate(value: Date | string | null | undefined): string {
     const d = value instanceof Date ? value : new Date(value);
     if (isNaN(d.getTime())) return "—";
     return d.toLocaleDateString("nl-NL");
+}
+
+function geplandLabel(value: Date | string | null | undefined): string {
+    if (!value) return "geen datum";
+    const d = value instanceof Date ? value : new Date(value);
+    if (isNaN(d.getTime())) return "geen datum";
+    if (formatAmsterdamDateIso(d) === formatAmsterdamDateIso(new Date())) {
+        return "gepland vandaag";
+    }
+    return `gepland ${nlDate(d)}`;
 }
 
 async function safe<T>(label: string, fn: () => Promise<T>, fallback: T): Promise<T> {
@@ -241,7 +242,7 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
         id: `materiaal-${w.id}`,
         soort: "materiaal",
         title: `${w.number} — ${w.title}`,
-        subtitle: `Materiaal controleren · ${w.customer ?? "—"} · gepland ${nlDate(w.plannedDate)}`,
+        subtitle: `Materiaal controleren · ${w.customer ?? "—"} · ${geplandLabel(w.plannedDate)}`,
         href: `/workorders/${w.id}/edit`,
     }));
 
