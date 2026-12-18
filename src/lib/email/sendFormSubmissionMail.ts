@@ -1,5 +1,7 @@
 import { getFormDefinition } from "@/constants/formDefinitions";
 
+import { contentTypeForFilename } from "@/lib/attachments/contentType";
+import { downloadAttachmentBytes } from "@/lib/attachments/storage";
 import {
     escapeHtml,
     summarizeFormData,
@@ -128,30 +130,36 @@ Team MDB Networks
     };
 }
 
-function buildDeclaratieMail(data: FormSubmissionMailData, formsUrl: string) {
-    const wie = data.submitterName;
-    const tekst = `Er is een bon gedeclareerd via PMS.
+function moneyLabel(raw: string): string {
+    if (!raw) return "";
+    const n = Number(String(raw).replace(",", "."));
+    if (!Number.isFinite(n)) return raw;
+    return `€ ${n.toLocaleString("nl-NL", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    })}`;
+}
 
-Ingediend door: ${wie}
+function buildDeclaratieMail(data: FormSubmissionMailData) {
+    const wie =
+        strField(data.data, "monteur") || data.submitterName;
+    const datum = nlFormDate(data.data.datumTijd) || strField(data.data, "datumTijd");
+    const reden = strField(data.data, "reden");
+    const bedrag = moneyLabel(strField(data.data, "totaal"));
 
-Bekijk de declaratie in PMS:
-${formsUrl}
+    const lines = [
+        "Er is een bon gedeclareerd.",
+        "",
+        `Door: ${wie}`,
+    ];
+    if (datum) lines.push(`Datum: ${datum}`);
+    if (reden) lines.push(`Reden: ${reden}`);
+    if (bedrag) lines.push(`Bedrag: ${bedrag}`);
+    lines.push("", "De foto van de bon staat in de bijlage.");
 
-Team MDB Networks
-`;
-    const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#0f172a;line-height:1.6">
-  <p style="font-size:16px;font-weight:800;color:#0066ff;margin-bottom:4px">
-    Bon gedeclareerd
-  </p>
-  <p>Er is een bon gedeclareerd via PMS.</p>
-  <p><strong>Ingediend door:</strong> ${escapeHtml(wie)}</p>
-  <p>
-    <a href="${formsUrl}"
-       style="display:inline-block;background:#0066ff;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:700">
-       Formulieren in PMS
-    </a>
-  </p>
-  <p>Team MDB Networks</p>
+    const tekst = lines.join("\n");
+    const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">
+${lines.map((line) => (line ? escapeHtml(line) : "<br>")).join("<br>\n")}
 </div>`;
 
     return {
@@ -159,6 +167,55 @@ Team MDB Networks
         text: tekst,
         html,
     };
+}
+
+async function declaratieFotoBijlage(
+    data: Record<string, unknown>
+): Promise<
+    { filename: string; content: string; contentType?: string }[] | undefined
+> {
+    const url = strField(data, "bonFoto");
+    if (!url) return undefined;
+
+    const fromUrl = url.split("?")[0].split("#")[0];
+    const base =
+        fromUrl.split("/").filter(Boolean).pop() || "bon.jpg";
+    const filename = base.includes(".") ? base : `${base}.jpg`;
+
+    let buffer: Buffer | null = null;
+
+    if (url.startsWith("data:")) {
+        const match = /^data:([^;]+);base64,(.+)$/.exec(url);
+        if (match) {
+            buffer = Buffer.from(match[2], "base64");
+        }
+    } else {
+        try {
+            buffer = await downloadAttachmentBytes({
+                filename: null,
+                url,
+            });
+        } catch {
+            try {
+                const response = await fetch(url);
+                if (response.ok) {
+                    buffer = Buffer.from(await response.arrayBuffer());
+                }
+            } catch {
+                buffer = null;
+            }
+        }
+    }
+
+    if (!buffer?.length) return undefined;
+
+    return [
+        {
+            filename,
+            content: buffer.toString("base64"),
+            contentType: contentTypeForFilename(filename),
+        },
+    ];
 }
 
 export async function sendFormSubmissionMail(data: FormSubmissionMailData) {
@@ -170,7 +227,7 @@ export async function sendFormSubmissionMail(data: FormSubmissionMailData) {
         data.formType === "verlof" ? buildVerlofMail(data, formsUrl) : null;
     const declaratieMail =
         data.formType === "declaratie"
-            ? buildDeclaratieMail(data, formsUrl)
+            ? buildDeclaratieMail(data)
             : null;
     const specialMail = verlofMail ?? declaratieMail;
 
@@ -216,6 +273,9 @@ Team MDB Networks
 </div>`;
 
     const isDeclaratie = data.formType === "declaratie";
+    const attachments = isDeclaratie
+        ? await declaratieFotoBijlage(data.data)
+        : undefined;
     await sendResendEmail({
         from: "MDB Networks <noreply@mdb-networks.nl>",
         to: isDeclaratie ? [infoMailbox()] : [projectMailbox()],
@@ -225,5 +285,6 @@ Team MDB Networks
             `Nieuw formulier: ${label} — ${data.submitterName}`,
         text: tekst,
         html,
+        ...(attachments?.length ? { attachments } : {}),
     });
 }
