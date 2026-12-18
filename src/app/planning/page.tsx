@@ -191,6 +191,11 @@ function PlanningPageContent(){
 
     const [hulpOpen, setHulpOpen] = useState(false);
     const [ziekOpen, setZiekOpen] = useState(false);
+    const [ziekPrefill, setZiekPrefill] = useState<{
+        userId?: string;
+        firstDay?: string;
+        startTime?: string;
+    } | null>(null);
 
 
     const [agendaPrefill,setAgendaPrefill] =
@@ -1349,7 +1354,10 @@ function PlanningPageContent(){
                 <div className="flex flex-wrap justify-end gap-2">
                     <button
                         type="button"
-                        onClick={() => setZiekOpen(true)}
+                        onClick={() => {
+                            setZiekPrefill(null);
+                            setZiekOpen(true);
+                        }}
                         className="inline-flex min-h-10 items-center rounded-xl border border-red-300 bg-white px-3 text-sm font-semibold text-red-600 hover:bg-red-50"
                     >
                         Ziekmelding
@@ -1726,6 +1734,17 @@ function PlanningPageContent(){
                 onSaved={() => {
                     void loadPlanning();
                 }}
+                onZiekmelden={(args) => {
+                    setAgendaOpen(false);
+                    setAgendaEdit(null);
+                    setAgendaPrefill(null);
+                    setZiekPrefill({
+                        userId: args.engineerId || undefined,
+                        firstDay: args.date || undefined,
+                        startTime: args.startTime || undefined,
+                    });
+                    setZiekOpen(true);
+                }}
             />
 
             <PlanningHulpDialog
@@ -1738,11 +1757,17 @@ function PlanningPageContent(){
 
             <ZiekmeldingDialog
                 open={ziekOpen}
-                onClose={() => setZiekOpen(false)}
+                onClose={() => {
+                    setZiekOpen(false);
+                    setZiekPrefill(null);
+                }}
                 onSaved={() => {
                     void loadPlanning();
                 }}
                 engineers={engineers}
+                defaultUserId={ziekPrefill?.userId}
+                defaultFirstDay={ziekPrefill?.firstDay}
+                defaultStartTime={ziekPrefill?.startTime}
             />
 
             {

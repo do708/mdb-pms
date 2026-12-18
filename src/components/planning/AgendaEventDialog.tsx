@@ -66,6 +66,12 @@ interface AgendaEventDialogProps {
     prefill?: AgendaEventPrefill | null;
     event?: PlanningAgendaEvent | null;
     onSaved: () => void;
+    /** Office/admin: ziekmelden vanaf dezelfde dagklik. */
+    onZiekmelden?: (args: {
+        date: string;
+        engineerId?: string | null;
+        startTime?: string | null;
+    }) => void;
 }
 
 function toTimeInput(iso: string | null | undefined): string {
@@ -162,6 +168,7 @@ export default function AgendaEventDialog({
     prefill = null,
     event = null,
     onSaved,
+    onZiekmelden,
 }: AgendaEventDialogProps) {
     const isEdit = Boolean(event?.id);
 
@@ -519,7 +526,7 @@ export default function AgendaEventDialog({
                         </button>
                     </div>
                     {!isEdit && (
-                        <div className="px-5 pb-4">
+                        <div className="flex flex-wrap gap-2 px-5 pb-4">
                             <Link
                                 href={newWorkorderHref}
                                 onClick={onClose}
@@ -532,6 +539,39 @@ export default function AgendaEventDialog({
                             >
                                 Nieuwe opdracht
                             </Link>
+                            {onZiekmelden ? (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        onZiekmelden({
+                                            date:
+                                                dates[0] ||
+                                                date ||
+                                                prefill?.date ||
+                                                "",
+                                            engineerId:
+                                                assignedUserIds[0] ||
+                                                assignedUserId ||
+                                                prefill?.engineerId ||
+                                                null,
+                                            startTime:
+                                                startTime ||
+                                                prefill?.startTime ||
+                                                null,
+                                        });
+                                        onClose();
+                                    }}
+                                    className="
+                                        inline-flex items-center justify-center
+                                        border border-red-300 bg-white
+                                        px-4 py-2 rounded-xl
+                                        text-sm font-bold text-red-600
+                                        hover:bg-red-50
+                                    "
+                                >
+                                    Ziekmelden
+                                </button>
+                            ) : null}
                         </div>
                     )}
                 </div>

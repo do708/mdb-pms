@@ -20,12 +20,16 @@ export default function ZiekmeldingDialog({
     onSaved,
     engineers,
     defaultUserId,
+    defaultFirstDay,
+    defaultStartTime,
 }: {
     open: boolean;
     onClose: () => void;
     onSaved: () => void;
     engineers: Engineer[];
     defaultUserId?: string;
+    defaultFirstDay?: string;
+    defaultStartTime?: string;
 }) {
     const [userId, setUserId] = useState(defaultUserId || "");
     const [firstDay, setFirstDay] = useState(formatAmsterdamDateIso(new Date()));
@@ -51,13 +55,16 @@ export default function ZiekmeldingDialog({
                     ? defaultUserId
                     : eligible[0]?.id || "";
             setUserId(preferred);
-            setFirstDay(formatAmsterdamDateIso(new Date()));
+            setFirstDay(
+                defaultFirstDay || formatAmsterdamDateIso(new Date())
+            );
+            setStartTime(defaultStartTime || "08:00");
             setError("");
             setConflicts([]);
             setVacationOverlap(false);
             setSickId(null);
         }
-    }, [open, defaultUserId, engineers]);
+    }, [open, defaultUserId, defaultFirstDay, defaultStartTime, engineers]);
 
     const eligibleEngineers = engineers.filter((e) =>
         countsTowardVerzuim(e.staffKind)
