@@ -1,5 +1,4 @@
 import { prisma } from "@/lib/prisma";
-import { volgendeWerkdag } from "@/lib/holidays";
 import { moetOpMateriaalControle } from "@/lib/klaarzetMateriaal";
 import { formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
 import { loadUpcomingPlanningConflicts } from "@/lib/planning/loadUpcomingConflicts";
@@ -26,7 +25,7 @@ export interface NietGereedMelding {
     createdAt: Date;
 }
 
-/** Zelfde filter als de alarmbel: vandaag of volgende werkdag, nog in te vullen, materiaal open. */
+/** Zelfde filter als de alarmbel: 3 dagen van tevoren t/m de plandag, materiaal open. */
 export interface MateriaalKlaarzettenItem {
     id: string;
     number: string;
@@ -70,12 +69,12 @@ function startOfToday(): Date {
     return d;
 }
 
-function volgendeWerkdagVenster(vanaf: Date): { start: Date; eind: Date } {
+/** Vandaag t/m over 3 dagen (dus 3 dagen van tevoren tot de dag zelf). */
+function materiaalKlaarzettenVenster(vanaf: Date): { start: Date; eind: Date } {
     const start = new Date(vanaf);
     start.setHours(0, 0, 0, 0);
-    const volgWerkdag = volgendeWerkdag(vanaf);
-    const eind = new Date(volgWerkdag);
-    eind.setDate(eind.getDate() + 1);
+    const eind = new Date(start);
+    eind.setDate(eind.getDate() + 4);
     return { start, eind };
 }
 
@@ -94,7 +93,7 @@ function isMateriaalKlaarzettenOpen(
 export async function loadMateriaalKlaarzettenUrgent(): Promise<
     MateriaalKlaarzettenItem[]
 > {
-    const { start, eind } = volgendeWerkdagVenster(startOfToday());
+    const { start, eind } = materiaalKlaarzettenVenster(startOfToday());
 
     const kandidaten = await safe(
         "materiaal-kandidaten",

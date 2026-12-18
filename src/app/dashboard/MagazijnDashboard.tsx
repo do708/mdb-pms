@@ -77,7 +77,7 @@ export default function MagazijnDashboard() {
             {materiaal.length > 0 && (
                 <SpecPanel
                     title={`Materiaal klaarzetten (${materiaal.length})`}
-                    hint="Opdrachten voor de volgende werkdag waarvan het materiaal nog klaargezet moet worden."
+                    hint="Opdrachten waarvan het materiaal nog klaargezet moet worden, van 3 dagen van tevoren tot de plandag zelf."
                     tone="amber"
                 >
                     <div className="space-y-2">
