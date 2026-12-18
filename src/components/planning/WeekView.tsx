@@ -197,7 +197,7 @@ interface WeekViewProps {
         target:
             | { kind: "agenda"; event: any }
             | { kind: "workorder"; workorder: any }
-            | { kind: "sick"; leave: any };
+            | { kind: "sick"; leave: any; dateIso?: string };
         x: number;
         y: number;
     }) => void;
@@ -1611,6 +1611,7 @@ export default function WeekView({
                                                                                   target: {
                                                                                       kind: "sick",
                                                                                       leave: verlof,
+                                                                                      dateIso: iso,
                                                                                   },
                                                                                   x: e.clientX,
                                                                                   y: e.clientY,

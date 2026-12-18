@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
 
 export default function BeterMeldenDialog({
     open,
     sickLeaveId,
+    defaultDate,
     onClose,
     onSaved,
 }: {
     open: boolean;
     sickLeaveId: string | null;
+    defaultDate?: string | null;
     onClose: () => void;
     onSaved: () => void;
 }) {
@@ -23,6 +25,15 @@ export default function BeterMeldenDialog({
     const [hours, setHours] = useState("4");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+
+    useEffect(() => {
+        if (!open) return;
+        setDate(defaultDate || formatAmsterdamDateIso(new Date()));
+        setTime("08:00");
+        setStatus("hersteld");
+        setHours("4");
+        setError("");
+    }, [open, defaultDate, sickLeaveId]);
 
     if (!open || !sickLeaveId) return null;
 

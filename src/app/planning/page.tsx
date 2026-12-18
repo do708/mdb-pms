@@ -16,6 +16,7 @@ import AgendaEventDialog, {
 } from "@/components/planning/AgendaEventDialog";
 import PlanningHulpDialog from "@/components/planning/PlanningHulpDialog";
 import ZiekmeldingDialog from "@/components/ziekte/ZiekmeldingDialog";
+import BeterMeldenDialog from "@/components/ziekte/BeterMeldenDialog";
 import PlanningActivityMenu, {
     type PlanningMenuAction,
     type PlanningMenuState,
@@ -199,6 +200,11 @@ function PlanningPageContent(){
         userId?: string;
         firstDay?: string;
         startTime?: string;
+    } | null>(null);
+    const [beterOpen, setBeterOpen] = useState(false);
+    const [beterPrefill, setBeterPrefill] = useState<{
+        id: string;
+        dateIso?: string;
     } | null>(null);
 
 
@@ -606,6 +612,17 @@ function PlanningPageContent(){
         setActivityMenu(null);
 
         if (target.kind === "sick") {
+            if (action === "recover" && canEdit) {
+                const id =
+                    sickLeaveIdFromPlanningId(target.leave.id) ||
+                    target.leave.id;
+                setBeterPrefill({
+                    id,
+                    dateIso: target.dateIso,
+                });
+                setBeterOpen(true);
+                return;
+            }
             if (action === "delete" && canEdit) {
                 void deleteSickLeave(target.leave);
             }
@@ -1778,6 +1795,19 @@ function PlanningPageContent(){
                 defaultUserId={ziekPrefill?.userId}
                 defaultFirstDay={ziekPrefill?.firstDay}
                 defaultStartTime={ziekPrefill?.startTime}
+            />
+
+            <BeterMeldenDialog
+                open={beterOpen}
+                sickLeaveId={beterPrefill?.id ?? null}
+                defaultDate={beterPrefill?.dateIso}
+                onClose={() => {
+                    setBeterOpen(false);
+                    setBeterPrefill(null);
+                }}
+                onSaved={() => {
+                    void loadPlanning();
+                }}
             />
 
             {

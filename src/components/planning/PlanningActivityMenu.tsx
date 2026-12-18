@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-export type PlanningMenuAction = "open" | "edit" | "delete";
+export type PlanningMenuAction = "open" | "edit" | "delete" | "recover";
 
 export type PlanningMenuTarget =
     | {
@@ -20,6 +20,7 @@ export type PlanningMenuTarget =
               userName?: string | null;
               type?: string | null;
           };
+          dateIso?: string;
       };
 
 export interface PlanningMenuState {
@@ -86,6 +87,12 @@ export default function PlanningActivityMenu({
         menu.target.kind === "sick"
             ? allowMutate
                 ? [
+                      {
+                          action: "recover" as const,
+                          label: menu.target.dateIso
+                              ? "Beter melden vanaf deze dag"
+                              : "Beter melden",
+                      },
                       {
                           action: "delete" as const,
                           label: "Ziekmelding verwijderen",

@@ -53,7 +53,7 @@ interface CalendarProps {
         target:
             | { kind: "agenda"; event: any }
             | { kind: "workorder"; workorder: any }
-            | { kind: "sick"; leave: any };
+            | { kind: "sick"; leave: any; dateIso?: string };
         x: number;
         y: number;
     }) => void;
@@ -484,6 +484,7 @@ export default function Calendar({
                                                                                   target: {
                                                                                       kind: "sick",
                                                                                       leave: l,
+                                                                                      dateIso: dayIso || undefined,
                                                                                   },
                                                                                   x: e.clientX,
                                                                                   y: e.clientY,

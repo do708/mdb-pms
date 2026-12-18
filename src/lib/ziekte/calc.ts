@@ -1,4 +1,8 @@
-import { amsterdamLocalToDate, formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
+import {
+    addAmsterdamCalendarDays,
+    amsterdamLocalToDate,
+    formatAmsterdamDateIso,
+} from "@/lib/datetime/amsterdam";
 import { isAmsterdamWorkdayIso, listWorkdayIsos } from "@/lib/planning/findAvailability";
 
 export const FULLTIME_WEEK_HOURS = 40;
@@ -75,7 +79,10 @@ export function hoursOnDay(
         : rec.status === "hersteld"
           ? toIso(rec.recoveredAt || rec.expectedEnd || first)
           : "9999-12-31";
-    if (dayIso < first || dayIso > last) return 0;
+    // recoveredAt = eerste dag weer beter (die dag telt niet mee als ziek).
+    if (dayIso < first || (rec.recoveredAt ? dayIso >= last : dayIso > last)) {
+        return 0;
+    }
     if (!isAmsterdamWorkdayIso(dayIso)) return 0;
 
     const daily = dailyContractHours(weekUren);
@@ -120,7 +127,12 @@ export function planningEndIso(
     rec: SickLeaveRecord,
     rangeEndIso: string
 ): string {
-    if (rec.recoveredAt) return toIso(rec.recoveredAt);
+    if (rec.recoveredAt) {
+        const recIso = toIso(rec.recoveredAt);
+        return formatAmsterdamDateIso(
+            addAmsterdamCalendarDays(amsterdamLocalToDate(recIso, "12:00"), -1)
+        );
+    }
     if (rec.status === "hersteld") {
         return rec.expectedEnd ? toIso(rec.expectedEnd) : toIso(rec.firstDay);
     }
