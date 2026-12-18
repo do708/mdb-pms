@@ -11,6 +11,7 @@ import {
     vacationToneClass,
 } from "@/lib/calendarMarks";
 import { verlofPlanningLabel } from "@/lib/forms/formDisplay";
+import { projectEventCardFields } from "@/lib/planning/projectEventCard";
 
 // ISO 8601 weeknummer (weken beginnen op maandag)
 function isoWeek(date: Date) {
@@ -543,12 +544,31 @@ export default function Calendar({
                                                         )}
 
                                                         {dayEvents.map((ev) => {
+                                                            const projectCard =
+                                                                projectEventCardFields(
+                                                                    ev
+                                                                );
                                                             const who =
                                                                 ev.assignedUser
                                                                     ?.name ||
                                                                 "Algemeen";
-                                                            const label = `${who}, ${ev.title}`;
+                                                            const label =
+                                                                projectCard
+                                                                    ? [
+                                                                          projectCard.customer,
+                                                                          projectCard.locatie,
+                                                                          projectCard.plaats,
+                                                                          who,
+                                                                      ]
+                                                                          .filter(
+                                                                              Boolean
+                                                                          )
+                                                                          .join(
+                                                                              " · "
+                                                                          )
+                                                                    : `${who}, ${ev.title}`;
                                                             const recur =
+                                                                !projectCard &&
                                                                 ev.recurrenceFreq &&
                                                                 ev.recurrenceFreq !==
                                                                     "none"

@@ -22,6 +22,10 @@ import {
     getAmsterdamParts,
 } from "@/lib/datetime/amsterdam";
 import { jobCrewLine } from "@/lib/planning/jobCrew";
+import {
+    projectEventCardFields,
+    projectEventCrewLine,
+} from "@/lib/planning/projectEventCard";
 import { verlofPlanningLabel } from "@/lib/forms/formDisplay";
 import {
     isFullDayLeave,
@@ -2119,13 +2123,19 @@ export default function WeekView({
                                                                       ),
                                                                   }
                                                                 : basePos;
+                                                            const projectCard =
+                                                                projectEventCardFields(
+                                                                    ev
+                                                                );
                                                             const timeLabel =
                                                                 !override &&
-                                                                ev.allDay
+                                                                ev.allDay &&
+                                                                !projectCard
                                                                     ? "Hele dag"
                                                                     : `${formatUurLabel(pos.beginUur)}${
                                                                           ev.endAt ||
-                                                                          override
+                                                                          override ||
+                                                                          projectCard
                                                                               ? `–${formatUurLabel(pos.eindUur)}`
                                                                               : ""
                                                                       }`;
@@ -2136,6 +2146,28 @@ export default function WeekView({
                                                                 conflictEvSet.has(
                                                                     ev.id
                                                                 );
+                                                            const projectCrew =
+                                                                projectCard &&
+                                                                ev.projectId
+                                                                    ? projectEventCrewLine(
+                                                                          events.filter(
+                                                                              (
+                                                                                  other: {
+                                                                                      projectId?: string | null;
+                                                                                  }
+                                                                              ) =>
+                                                                                  other.projectId ===
+                                                                                      ev.projectId &&
+                                                                                  eventOnDay(
+                                                                                      other,
+                                                                                      day
+                                                                                  )
+                                                                          ),
+                                                                          ev.projectId,
+                                                                          user.id,
+                                                                          true
+                                                                      )
+                                                                    : null;
 
                                                             return (
                                                                 <div
@@ -2180,13 +2212,17 @@ export default function WeekView({
                                                                                           kind: "agenda",
                                                                                           id: ev.id,
                                                                                           durationHours,
-                                                                                          color: ev.projectId
-                                                                                              ? "#d6007e"
+                                                                                          color: projectCard
+                                                                                              ? projectCard.color
                                                                                               : "#FFCC00",
-                                                                                          title: ev.title,
+                                                                                          title: projectCard
+                                                                                              ? projectCard.customer
+                                                                                              : ev.title,
                                                                                           subtitle:
-                                                                                              ev.notes ||
-                                                                                              null,
+                                                                                              projectCard
+                                                                                                  ? projectCard.locatie
+                                                                                                  : ev.notes ||
+                                                                                                    null,
                                                                                       }
                                                                                   );
                                                                                   e.dataTransfer.setData(
@@ -2224,27 +2260,32 @@ export default function WeekView({
                                                                     }}
                                                                     title={
                                                                         hasConflict
-                                                                            ? `Planningsconflict · ${ev.title}`
-                                                                            : ev.title
+                                                                            ? `Planningsconflict · ${projectCard?.customer ?? ev.title}`
+                                                                            : projectCard
+                                                                              ? `${projectCard.customer} · ${projectCard.locatie}`
+                                                                              : ev.title
                                                                     }
                                                                     className={`
                                                                         absolute text-left
                                                                         rounded-lg px-2 py-1
                                                                         leading-tight
                                                                         ${
-                                                                            ev.projectId
-                                                                                ? "bg-[#fce7f3] text-[#9d1760]"
+                                                                            projectCard
+                                                                                ? "text-white"
                                                                                 : "bg-[#FFCC00] text-slate-900"
                                                                         }
-                                                                        border-2
-                                                                        shadow-sm
-                                                                        hover:brightness-95 hover:shadow-md
-                                                                        transition z-[5] cursor-pointer
+                                                                        ${
+                                                                            projectCard
+                                                                                ? "shadow-sm"
+                                                                                : "border-2 shadow-sm"
+                                                                        }
+                                                                        hover:brightness-110 hover:shadow-md
+                                                                        transition z-[5] cursor-pointer overflow-hidden
                                                                         ${
                                                                             hasConflict
-                                                                                ? "border-[#d6007e] ring-2 ring-[#d6007e] z-[6]"
-                                                                                : ev.projectId
-                                                                                  ? "border-[#d6007e] ring-1 ring-[#d6007e]/30"
+                                                                                ? "ring-2 ring-[#d6007e] ring-offset-1 ring-offset-white z-[6]"
+                                                                                : projectCard
+                                                                                  ? "ring-1 ring-black/10"
                                                                                   : "border-[#e6b800] ring-1 ring-black/10"
                                                                         }
                                                                         ${
@@ -2266,6 +2307,12 @@ export default function WeekView({
                                                                         height: `${pos.height}px`,
                                                                         left: "4px",
                                                                         right: "4px",
+                                                                        ...(projectCard
+                                                                            ? {
+                                                                                  backgroundColor:
+                                                                                      projectCard.color,
+                                                                              }
+                                                                            : {}),
                                                                     }}
                                                                 >
                                                                     {canResize ? (
@@ -2377,28 +2424,69 @@ export default function WeekView({
                                                                         </>
                                                                     ) : null}
                                                                     <div className="h-full overflow-hidden">
-                                                                        <span className="text-[11px] font-bold tabular-nums leading-none block truncate">
+                                                                        <span className="text-[11px] font-bold tabular-nums leading-none block truncate pt-0.5">
                                                                             {
                                                                                 timeLabel
                                                                             }
-                                                                            {ev.recurrenceFreq &&
+                                                                            {!projectCard &&
+                                                                            ev.recurrenceFreq &&
                                                                             ev.recurrenceFreq !==
                                                                                 "none"
                                                                                 ? " ↻"
                                                                                 : ""}
                                                                         </span>
-                                                                        <strong className="text-[12px] block truncate font-semibold mt-0.5">
-                                                                            {
-                                                                                ev.title
-                                                                            }
-                                                                        </strong>
-                                                                        {ev.notes ? (
-                                                                            <span className="text-[10px] block truncate opacity-90">
-                                                                                {
-                                                                                    ev.notes
-                                                                                }
-                                                                            </span>
-                                                                        ) : null}
+                                                                        {projectCard ? (
+                                                                            <>
+                                                                                <span className="text-[12px] block truncate font-semibold">
+                                                                                    {
+                                                                                        projectCard.customer
+                                                                                    }
+                                                                                </span>
+                                                                                <strong className="text-[11px] block truncate font-medium opacity-90">
+                                                                                    {
+                                                                                        projectCard.locatie
+                                                                                    }
+                                                                                </strong>
+                                                                                {projectCard.plaats ? (
+                                                                                    <span className="text-[10px] block break-words line-clamp-2 leading-snug opacity-90 mt-0.5">
+                                                                                        {
+                                                                                            projectCard.plaats
+                                                                                        }
+                                                                                    </span>
+                                                                                ) : null}
+                                                                                {projectCrew ? (
+                                                                                    <span
+                                                                                        className={`text-[10px] block truncate mt-0.5 ${
+                                                                                            projectCrew.solo
+                                                                                                ? "opacity-80"
+                                                                                                : "font-semibold opacity-95"
+                                                                                        }`}
+                                                                                        title={
+                                                                                            projectCrew.text
+                                                                                        }
+                                                                                    >
+                                                                                        {
+                                                                                            projectCrew.text
+                                                                                        }
+                                                                                    </span>
+                                                                                ) : null}
+                                                                            </>
+                                                                        ) : (
+                                                                            <>
+                                                                                <strong className="text-[12px] block truncate font-semibold mt-0.5">
+                                                                                    {
+                                                                                        ev.title
+                                                                                    }
+                                                                                </strong>
+                                                                                {ev.notes ? (
+                                                                                    <span className="text-[10px] block truncate opacity-90">
+                                                                                        {
+                                                                                            ev.notes
+                                                                                        }
+                                                                                    </span>
+                                                                                ) : null}
+                                                                            </>
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                             );

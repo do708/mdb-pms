@@ -34,13 +34,11 @@ function voornaam(name: string): string {
 }
 
 /** Regel voor op de planningkaart: Alleen, of Samen met … */
-export function jobCrewLine(
-    item: Parameters<typeof jobCrewMembers>[0],
+export function crewLineFromPeople(
+    people: JobCrewPerson[],
     viewerId?: string | null,
     compact = false
 ): { solo: boolean; text: string } {
-    const people = jobCrewMembers(item);
-
     if (people.length <= 1) {
         return { solo: true, text: "Alleen" };
     }
@@ -54,4 +52,12 @@ export function jobCrewLine(
         solo: false,
         text: `Samen met ${names.join(", ")}`,
     };
+}
+
+export function jobCrewLine(
+    item: Parameters<typeof jobCrewMembers>[0],
+    viewerId?: string | null,
+    compact = false
+): { solo: boolean; text: string } {
+    return crewLineFromPeople(jobCrewMembers(item), viewerId, compact);
 }

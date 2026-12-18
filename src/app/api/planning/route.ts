@@ -226,6 +226,8 @@ export async function GET(){
                             id: true,
                             number: true,
                             name: true,
+                            location: true,
+                            plaats: true,
                             customer: {
                                 select: { name: true, color: true },
                             },

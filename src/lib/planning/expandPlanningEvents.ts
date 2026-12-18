@@ -56,6 +56,8 @@ export type PlanningEventMaster = {
         id: string;
         number: string;
         name: string;
+        location?: string | null;
+        plaats?: string | null;
         status?: string;
         customer?: { name: string; color?: string | null } | null;
     } | null;

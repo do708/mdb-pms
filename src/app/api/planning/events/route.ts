@@ -150,9 +150,7 @@ export async function POST(req: Request) {
         const notes =
             typeof body.notes === "string" && body.notes.trim()
                 ? body.notes.trim()
-                : isProject
-                  ? "Project"
-                  : null;
+                : null;
 
         const userIdSet = new Set<string>();
         if (Array.isArray(body.userIds)) {

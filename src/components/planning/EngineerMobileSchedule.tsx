@@ -11,6 +11,10 @@ import {
     yearsAround,
 } from "@/lib/calendarMarks";
 import { jobCrewLine } from "@/lib/planning/jobCrew";
+import {
+    projectEventCardFields,
+    projectEventCrewLine,
+} from "@/lib/planning/projectEventCard";
 import { verlofPlanningLabel } from "@/lib/forms/formDisplay";
 
 interface PlanningItem {
@@ -44,7 +48,15 @@ interface AgendaEvent {
     endAt?: string | null;
     allDay?: boolean;
     assignedUserId?: string | null;
+    assignedUser?: { id?: string | null; name?: string | null } | null;
     recurrenceFreq?: string | null;
+    projectId?: string | null;
+    project?: {
+        name?: string | null;
+        location?: string | null;
+        plaats?: string | null;
+        customer?: { name?: string | null; color?: string | null } | null;
+    } | null;
 }
 
 interface LeaveItem {
@@ -399,6 +411,55 @@ export default function EngineerMobileSchedule({
     }
 
     function EventCard({ event }: { event: AgendaEvent }) {
+        const projectCard = projectEventCardFields(event);
+        const crew = projectCard && event.projectId
+            ? projectEventCrewLine(
+                  events.filter(
+                      (other) =>
+                          other.projectId === event.projectId &&
+                          eventOnDay(other, toIsoDate(new Date(event.startAt)))
+                  ),
+                  event.projectId,
+                  engineerId,
+                  true
+              )
+            : null;
+
+        if (projectCard) {
+            const kleur = projectCard.color;
+            return (
+                <div
+                    className="rounded-xl overflow-hidden border-l-4 text-white"
+                    style={{
+                        backgroundColor: kleur,
+                        borderLeftColor: kleur,
+                    }}
+                >
+                    <div className="px-3 py-2.5 space-y-0.5">
+                        <p className="text-xs font-semibold opacity-95">
+                            {eventTimeLabel(event) === "Hele dag"
+                                ? "08:00–16:00"
+                                : eventTimeLabel(event)}
+                        </p>
+                        <p className="text-sm font-bold leading-snug">
+                            {projectCard.customer}
+                        </p>
+                        <p className="text-xs font-medium opacity-90">
+                            {projectCard.locatie}
+                        </p>
+                        {projectCard.plaats ? (
+                            <p className="text-xs opacity-90">
+                                {projectCard.plaats}
+                            </p>
+                        ) : null}
+                        {crew ? (
+                            <p className="text-xs opacity-90">{crew.text}</p>
+                        ) : null}
+                    </div>
+                </div>
+            );
+        }
+
         return (
             <div
                 className="
