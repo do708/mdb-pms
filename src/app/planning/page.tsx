@@ -1354,16 +1354,6 @@ function PlanningPageContent(){
                 <div className="flex flex-wrap justify-end gap-2">
                     <button
                         type="button"
-                        onClick={() => {
-                            setZiekPrefill(null);
-                            setZiekOpen(true);
-                        }}
-                        className="inline-flex min-h-10 items-center rounded-xl border border-red-300 bg-white px-3 text-sm font-semibold text-red-600 hover:bg-red-50"
-                    >
-                        Ziekmelding
-                    </button>
-                    <button
-                        type="button"
                         onClick={() => setHulpOpen(true)}
                         className="inline-flex min-h-10 items-center rounded-xl border border-[#0066FF] bg-white px-3 text-sm font-semibold text-[#0066FF] hover:bg-sky-50"
                     >
