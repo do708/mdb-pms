@@ -21,6 +21,7 @@ export type StaffMember = {
     name: string | null;
     staffKind?: string | null;
     stagiaireUntil?: string | Date | null;
+    stagiaireDays?: unknown;
 };
 
 export type BusyInterval = {
@@ -201,7 +202,12 @@ function eligibleStaff(staff: StaffMember[], dateIso: string): StaffMember[] {
         if (parseStaffKind(s.staffKind) === "inlener") {
             return false;
         }
-        return isSchedulableOnDay(s.staffKind, s.stagiaireUntil, dateIso);
+        return isSchedulableOnDay(
+            s.staffKind,
+            s.stagiaireUntil,
+            dateIso,
+            s.stagiaireDays
+        );
     });
 }
 
@@ -329,7 +335,12 @@ export function findAvailability(args: {
             let pool = eligibleStaff(args.staff, windowDays[0]);
             for (const d of windowDays) {
                 pool = pool.filter((s) =>
-                    isSchedulableOnDay(s.staffKind, s.stagiaireUntil, d)
+                    isSchedulableOnDay(
+                        s.staffKind,
+                        s.stagiaireUntil,
+                        d,
+                        s.stagiaireDays
+                    )
                 );
             }
             const freeAll = pool.filter((s) => {

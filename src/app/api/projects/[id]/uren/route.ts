@@ -192,6 +192,7 @@ export async function POST(
                 id: true,
                 staffKind: true,
                 stagiaireUntil: true,
+                stagiaireDays: true,
             },
         });
 
@@ -214,7 +215,8 @@ export async function POST(
                     !isSchedulableOnDay(
                         eng.staffKind,
                         eng.stagiaireUntil,
-                        dayIso
+                        dayIso,
+                        eng.stagiaireDays
                     )
             )
         ) {

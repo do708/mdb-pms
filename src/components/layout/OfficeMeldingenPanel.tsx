@@ -60,7 +60,7 @@ export default function OfficeMeldingenPanel() {
     return (
         <SpecPanel
             title={`Meldingen (${items.length})`}
-            hint="Zelfde lijst als de bel rechtsboven: open aanvragen, formulieren, te laat, materiaal, niet gereed, planningsconflicten en vergeten projecturen."
+            hint="Zelfde lijst als de bel rechtsboven: open aanvragen, formulieren, te laat, materiaal, niet gereed, planningsconflicten, vergeten projecturen en stagiairs."
             tone="amber"
         >
             <div className="space-y-2">

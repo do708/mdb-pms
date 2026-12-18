@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 import { requireApiUser } from "@/lib/auth/guard";
+import { ensureStagiaireDaysColumn } from "@/lib/prismaEnsure";
 
 
 
@@ -28,6 +29,8 @@ export async function GET(request: Request){
 
         }
 
+
+        await ensureStagiaireDaysColumn();
 
         const includeInactive =
             new URL(request.url).searchParams.get("includeInactive") ===
@@ -56,6 +59,8 @@ export async function GET(request: Request){
                     staffKind:true,
 
                     stagiaireUntil:true,
+
+                    stagiaireDays:true,
 
                     active:true,
 

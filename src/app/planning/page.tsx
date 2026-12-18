@@ -34,7 +34,11 @@ import {
 } from "@/lib/planning/pendingSchedule";
 import { parseMasterId } from "@/lib/planning/expandPlanningEvents";
 import { amsterdamLocalToDate, formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
-import { isSchedulableInWeek, isSchedulableOnDay } from "@/constants/staffKind";
+import {
+    compareStaffForPlanning,
+    isSchedulableInWeek,
+    isSchedulableOnDay,
+} from "@/constants/staffKind";
 import { sickLeaveIdFromPlanningId } from "@/lib/ziekte/serialize";
 
 
@@ -292,18 +296,22 @@ function PlanningPageContent(){
             ];
         }
 
-        return allEngineers.filter(
-            (e: {
-                id: string;
-                staffKind?: string;
-                stagiaireUntil?: string | null;
-            }) =>
-                isSchedulableInWeek(
-                    e.staffKind,
-                    e.stagiaireUntil,
-                    weekIso
-                )
-        );
+        return allEngineers
+            .filter(
+                (e: {
+                    id: string;
+                    staffKind?: string;
+                    stagiaireUntil?: string | null;
+                    stagiaireDays?: unknown;
+                }) =>
+                    isSchedulableInWeek(
+                        e.staffKind,
+                        e.stagiaireUntil,
+                        weekIso,
+                        e.stagiaireDays
+                    )
+            )
+            .sort(compareStaffForPlanning);
     }, [allEngineers, weekIso, isEngineer, session?.user?.id, session?.user?.name]);
 
 
@@ -956,11 +964,12 @@ function PlanningPageContent(){
             && !isSchedulableOnDay(
                 targetEngineer.staffKind,
                 targetEngineer.stagiaireUntil,
-                args.dateIso
+                args.dateIso,
+                targetEngineer.stagiaireDays
             )
         ) {
             alert(
-                "Deze stagiair is na de stage-einddatum niet meer inplanbaar."
+                "Deze stagiair is op deze dag niet inplanbaar (stagedag of einddatum)."
             );
             return;
         }
@@ -1252,11 +1261,12 @@ function PlanningPageContent(){
                 && !isSchedulableOnDay(
                     targetEngineer.staffKind,
                     targetEngineer.stagiaireUntil,
-                    args.dateIso
+                    args.dateIso,
+                    targetEngineer.stagiaireDays
                 )
             ) {
                 alert(
-                    "Deze stagiair is na de stage-einddatum niet meer inplanbaar."
+                    "Deze stagiair is op deze dag niet inplanbaar (stagedag of einddatum)."
                 );
                 return;
             }

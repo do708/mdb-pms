@@ -18,6 +18,8 @@ model User {
   staffKind   String           @default("monteur")
   /// Laatste dag dat stagiair inplanbaar is (alleen bij staffKind=stagiaire)
   stagiaireUntil DateTime?
+  /// Stagedagen als JSON [1,2,5] (ISO: 1=ma … 5=vr)
+  stagiaireDays  String?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   /// Mag inloggen. Geen filter voor planning-zichtbaarheid.

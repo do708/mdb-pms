@@ -5,7 +5,8 @@ export type OfficeNotificationSoort =
     | "materiaal"
     | "planningsconflict"
     | "niet_gereed"
-    | "projecturen";
+    | "projecturen"
+    | "stagiaire";
 
 export interface OfficeNotification {
     id: string;
@@ -26,6 +27,7 @@ export const OFFICE_NOTIFICATION_LABEL: Record<
     planningsconflict: "Planningsconflict",
     niet_gereed: "Niet gereed",
     projecturen: "Projecturen vergeten",
+    stagiaire: "Stagiair niet ingepland",
 };
 
 export const OFFICE_NOTIFICATION_STYLE: Record<OfficeNotificationSoort, string> = {
@@ -36,4 +38,5 @@ export const OFFICE_NOTIFICATION_STYLE: Record<OfficeNotificationSoort, string> 
     planningsconflict: "bg-pink-100 text-[#d6007e]",
     niet_gereed: "bg-red-100 text-red-800",
     projecturen: "bg-violet-100 text-violet-800",
+    stagiaire: "bg-teal-100 text-teal-800",
 };

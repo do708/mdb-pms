@@ -13,6 +13,7 @@ import {
 } from "@/lib/calendarMarks";
 import {
     STAFF_KIND_LABELS,
+    compareStaffForPlanning,
     parseStaffKind,
     type StaffKind,
 } from "@/constants/staffKind";
@@ -800,24 +801,7 @@ export default function WeekView({
             }
         }
 
-        const list = Array.from(byId.values());
-
-        const byName = (
-            a: { name: string | null },
-            b: { name: string | null }
-        ) =>
-            (a.name || "").localeCompare(b.name || "", "nl", {
-                sensitivity: "base",
-            });
-
-        const eigen = list
-            .filter((u) => parseStaffKind(u.staffKind) === "monteur")
-            .sort(byName);
-        const extern = list
-            .filter((u) => parseStaffKind(u.staffKind) !== "monteur")
-            .sort(byName);
-
-        return [...eigen, ...extern];
+        return Array.from(byId.values()).sort(compareStaffForPlanning);
     })();
 
     function eventOnDay(ev: any, day: Date): boolean {

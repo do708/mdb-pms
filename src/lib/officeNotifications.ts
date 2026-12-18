@@ -3,6 +3,7 @@ import { moetOpMateriaalControle } from "@/lib/klaarzetMateriaal";
 import { formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
 import { loadUpcomingPlanningConflicts } from "@/lib/planning/loadUpcomingConflicts";
 import { loadForgottenProjectHours } from "@/lib/projects/forgottenHours";
+import { loadStagiaireNietIngepland } from "@/lib/planning/stagiaireReminders";
 import type { OfficeNotification } from "@/lib/officeNotificationTypes";
 
 const NOG_IN_TE_VULLEN = ["ontvangen", "afspraak", "ingepland"] as const;
@@ -15,6 +16,7 @@ export interface OfficeNotificationCounters {
     planningsconflicten: number;
     nietGereed: number;
     projectUrenVergeten: number;
+    stagiaireNietIngepland: number;
 }
 
 export interface NietGereedMelding {
@@ -178,6 +180,7 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
         conflicten,
         nietGereed,
         vergetenProjectUren,
+        stagiaireNietIngepland,
     ] =
         await Promise.all([
             safe(
@@ -235,6 +238,8 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
             loadNietGereedMeldingen(),
 
             safe("projecturen-vergeten", () => loadForgottenProjectHours(), []),
+
+            safe("stagiaire-planning", () => loadStagiaireNietIngepland(), []),
         ]);
 
     const materiaalItems: OfficeNotification[] = materiaalUrgent.map((w) => ({
@@ -304,6 +309,14 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
             subtitle: `${row.projectNumber} · ${row.projectName} · ${nlDate(row.dateIso)}`,
             href: `/projects/${row.projectId}`,
         })),
+
+        ...stagiaireNietIngepland.map((row): OfficeNotification => ({
+            id: `stagiaire-${row.userId}-${row.dateIso}`,
+            soort: "stagiaire",
+            title: `${row.userName} — nog niet ingepland`,
+            subtitle: `${row.weekdayLabel} ${nlDate(row.dateIso)} · stagedag zonder inzet`,
+            href: `/planning?date=${row.dateIso}`,
+        })),
     ];
 
     const counters: OfficeNotificationCounters = {
@@ -314,6 +327,7 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
         planningsconflicten: conflicten.length,
         nietGereed: nietGereed.length,
         projectUrenVergeten: vergetenProjectUren.length,
+        stagiaireNietIngepland: stagiaireNietIngepland.length,
     };
 
     const count =
@@ -323,7 +337,8 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
         + counters.materiaal
         + counters.planningsconflicten
         + counters.nietGereed
-        + counters.projectUrenVergeten;
+        + counters.projectUrenVergeten
+        + counters.stagiaireNietIngepland;
 
     return { items, counters, count };
 }

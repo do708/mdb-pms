@@ -9,8 +9,10 @@ import {
     STAFF_KIND_LABELS,
     STAFF_KINDS,
     parseStaffKind,
+    parseStagiaireDays,
     type StaffKind,
 } from "@/constants/staffKind";
+import StagiaireDagenVelden from "@/components/users/StagiaireDagenVelden";
 import { canAccessAdmin } from "@/lib/auth/checkRole";
 import UserDocumentsPanel from "@/components/users/UserDocumentsPanel";
 import AfwezigheidPanel from "@/components/ziekte/AfwezigheidPanel";
@@ -57,6 +59,9 @@ export default function EditUserPage(){
 
     const [stagiaireUntil,setStagiaireUntil] =
         useState("");
+
+    const [stagiaireDays, setStagiaireDays] =
+        useState<number[]>([1, 2, 3, 4, 5]);
 
 
     const [active,setActive] =
@@ -121,6 +126,8 @@ export default function EditUserPage(){
                         ? String(user.stagiaireUntil).slice(0, 10)
                         : ""
                 );
+
+                setStagiaireDays(parseStagiaireDays(user.stagiaireDays));
 
                 setActive(user.active ?? true);
 
@@ -199,6 +206,12 @@ export default function EditUserPage(){
                                 role === "engineer"
                                 && staffKind === "stagiaire"
                                     ? stagiaireUntil
+                                    : null,
+
+                            stagiaireDays:
+                                role === "engineer"
+                                && staffKind === "stagiaire"
+                                    ? stagiaireDays
                                     : null,
 
                             active,
@@ -602,6 +615,10 @@ export default function EditUserPage(){
                                 planning; daarna niet meer.
                             </span>
                         </label>
+                        <StagiaireDagenVelden
+                            days={stagiaireDays}
+                            onChange={setStagiaireDays}
+                        />
                     ) : null}
                     </>
                 ) : null}

@@ -8,6 +8,7 @@ import {
     STAFF_KINDS,
     type StaffKind,
 } from "@/constants/staffKind";
+import StagiaireDagenVelden from "@/components/users/StagiaireDagenVelden";
 
 export default function NewUserPage() {
     const router = useRouter();
@@ -18,6 +19,9 @@ export default function NewUserPage() {
     const [role, setRole] = useState("engineer");
     const [staffKind, setStaffKind] = useState<StaffKind>("monteur");
     const [stagiaireUntil, setStagiaireUntil] = useState("");
+    const [stagiaireDays, setStagiaireDays] = useState<number[]>([
+        1, 2, 3, 4, 5,
+    ]);
     const [gereedschapBeheer, setGereedschapBeheer] = useState(false);
     const [keurmeester, setKeurmeester] = useState(false);
     const [overzichtAlleAssets, setOverzichtAlleAssets] = useState(false);
@@ -43,6 +47,10 @@ export default function NewUserPage() {
                     stagiaireUntil:
                         role === "engineer" && staffKind === "stagiaire"
                             ? stagiaireUntil
+                            : null,
+                    stagiaireDays:
+                        role === "engineer" && staffKind === "stagiaire"
+                            ? stagiaireDays
                             : null,
                     gereedschapBeheer,
                     keurmeester,
@@ -157,6 +165,10 @@ export default function NewUserPage() {
                                     de planning; daarna niet meer.
                                 </p>
                             </label>
+                            <StagiaireDagenVelden
+                                days={stagiaireDays}
+                                onChange={setStagiaireDays}
+                            />
                         ) : null}
                     </div>
                 ) : null}

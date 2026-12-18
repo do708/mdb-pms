@@ -2,9 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
-import { parseStaffKind } from "@/constants/staffKind";
+import {
+    parseStaffKind,
+    parseStagiaireDaysInput,
+    serializeStagiaireDays,
+} from "@/constants/staffKind";
 import { normalizeKenteken } from "@/constants/voertuigen";
-import { ensureGereedschapSchema } from "@/lib/prismaEnsure";
+import {
+    ensureGereedschapSchema,
+    ensureStagiaireDaysColumn,
+} from "@/lib/prismaEnsure";
 
 import bcrypt from "bcryptjs";
 
@@ -17,6 +24,7 @@ const USER_DETAIL_SELECT = {
     role: true,
     staffKind: true,
     stagiaireUntil: true,
+    stagiaireDays: true,
     active: true,
     gereedschapBeheer: true,
     keurmeester: true,
@@ -42,6 +50,7 @@ export async function GET(request: NextRequest, context: Ctx) {
 
     try {
         await ensureGereedschapSchema();
+        await ensureStagiaireDaysColumn();
 
         const { id } = await context.params;
 
@@ -96,6 +105,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
 
     try {
         await ensureGereedschapSchema();
+        await ensureStagiaireDaysColumn();
 
         const { id } = await context.params;
         const body = await request.json();
@@ -151,6 +161,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
             role?: string;
             staffKind?: string;
             stagiaireUntil?: Date | null;
+            stagiaireDays?: string | null;
             active?: boolean;
             password?: string;
             gereedschapBeheer?: boolean;
@@ -250,12 +261,24 @@ export async function PUT(request: NextRequest, context: Ctx) {
                     );
                 }
                 data.stagiaireUntil = new Date(`${raw}T12:00:00`);
+                const days = parseStagiaireDaysInput(body.stagiaireDays);
+                if (days.length === 0) {
+                    return NextResponse.json(
+                        {
+                            error: "Kies minstens één stagedag (ma–vr)",
+                        },
+                        { status: 400 }
+                    );
+                }
+                data.stagiaireDays = serializeStagiaireDays(days);
             } else {
                 data.stagiaireUntil = null;
+                data.stagiaireDays = null;
             }
         } else {
             data.staffKind = "monteur";
             data.stagiaireUntil = null;
+            data.stagiaireDays = null;
         }
 
         const user = await prisma.user.update({
@@ -268,6 +291,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
                 role: true,
                 staffKind: true,
                 stagiaireUntil: true,
+                stagiaireDays: true,
                 active: true,
                 gereedschapBeheer: true,
                 keurmeester: true,

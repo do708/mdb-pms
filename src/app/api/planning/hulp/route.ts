@@ -41,6 +41,7 @@ export async function POST(request: Request) {
                     name: true,
                     staffKind: true,
                     stagiaireUntil: true,
+                    stagiaireDays: true,
                 },
                 orderBy: { name: "asc" },
             }),

@@ -158,7 +158,7 @@ export default function NotificationBell() {
                         </p>
                         <p className="text-xs text-gray-500 mt-0.5">
                             Open aanvragen, formulieren, te laat, materiaal,
-                            niet gereed en planningsconflicten
+                            niet gereed, planningsconflicten en stagiairs
                         </p>
                     </div>
 

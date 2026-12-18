@@ -2,9 +2,16 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
-import { parseStaffKind } from "@/constants/staffKind";
+import {
+    parseStaffKind,
+    parseStagiaireDaysInput,
+    serializeStagiaireDays,
+} from "@/constants/staffKind";
 import { normalizeKenteken } from "@/constants/voertuigen";
-import { ensureGereedschapSchema } from "@/lib/prismaEnsure";
+import {
+    ensureGereedschapSchema,
+    ensureStagiaireDaysColumn,
+} from "@/lib/prismaEnsure";
 
 import bcrypt from "bcryptjs";
 
@@ -81,6 +88,7 @@ export async function POST(request: Request) {
 
     try {
         await ensureGereedschapSchema();
+        await ensureStagiaireDaysColumn();
 
         const body = await request.json();
 
@@ -93,6 +101,7 @@ export async function POST(request: Request) {
                 : "monteur";
 
         let stagiaireUntil: Date | null = null;
+        let stagiaireDays: string | null = null;
         if (role === "engineer" && staffKind === "stagiaire") {
             const raw =
                 typeof body.stagiaireUntil === "string"
@@ -105,6 +114,14 @@ export async function POST(request: Request) {
                 );
             }
             stagiaireUntil = new Date(`${raw}T12:00:00`);
+            const days = parseStagiaireDaysInput(body.stagiaireDays);
+            if (days.length === 0) {
+                return NextResponse.json(
+                    { error: "Kies minstens één stagedag (ma–vr)" },
+                    { status: 400 }
+                );
+            }
+            stagiaireDays = serializeStagiaireDays(days);
         }
 
         if (!email || !password) {
@@ -147,6 +164,7 @@ export async function POST(request: Request) {
                 role,
                 staffKind,
                 stagiaireUntil,
+                stagiaireDays,
                 active: true,
                 gereedschapBeheer: Boolean(body.gereedschapBeheer),
                 keurmeester: Boolean(body.keurmeester),
@@ -160,6 +178,7 @@ export async function POST(request: Request) {
                 role: true,
                 staffKind: true,
                 stagiaireUntil: true,
+                stagiaireDays: true,
                 active: true,
                 gereedschapBeheer: true,
                 keurmeester: true,

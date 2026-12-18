@@ -6,7 +6,22 @@ let projectTravelKlaar = false;
 let kolomKlaar = false;
 let pakbonTabellenKlaar = false;
 let gereedschapUserColsKlaar = false;
+let stagiaireDaysKolomKlaar = false;
 let gereedschapSchemaKlaar = false;
+
+export async function ensureStagiaireDaysColumn(): Promise<void> {
+    if (stagiaireDaysKolomKlaar) {
+        return;
+    }
+    try {
+        await prisma.$executeRawUnsafe(
+            `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "stagiaireDays" TEXT`
+        );
+        stagiaireDaysKolomKlaar = true;
+    } catch (error) {
+        console.error("ENSURE STAGIAIRE DAYS KOLOM", error);
+    }
+}
 
 /** User-capability kolommen die Prisma bij `assignedUser: true` altijd SELECT't. */
 export async function ensureGereedschapUserColumns(): Promise<boolean> {
