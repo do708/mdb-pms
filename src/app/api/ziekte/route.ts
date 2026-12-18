@@ -6,7 +6,6 @@ import { amsterdamLocalToDate, formatAmsterdamDateIso } from "@/lib/datetime/ams
 import { ensureSickLeaveTables } from "@/lib/ziekte/ensure";
 import { rangesOverlap } from "@/lib/ziekte/calc";
 import { serializeSickLeave } from "@/lib/ziekte/serialize";
-import { releasePlanningOnSick } from "@/lib/ziekte/releasePlanningOnSick";
 import { countsTowardVerzuim } from "@/constants/staffKind";
 
 function parseDay(value: unknown): Date | null {
@@ -166,18 +165,25 @@ export async function POST(request: Request) {
             ? formatAmsterdamDateIso(expectedEnd)
             : firstIso;
 
-        const released =
-            status === "ziek"
-                ? await releasePlanningOnSick({
-                      userId,
-                      userName: created.user?.name || "Monteur",
-                      firstIso,
-                      endIso,
-                  })
-                : [];
-        const workorders = released.filter(
-            (row) => row.action === "unassigned"
-        );
+        const rangeStart = amsterdamLocalToDate(firstIso, "00:00");
+        const rangeEnd = amsterdamLocalToDate(endIso, "23:59");
+        const workorders = await prisma.workorder.findMany({
+            where: {
+                status: { notIn: ["uitgevoerd", "gefactureerd"] },
+                plannedDate: { gte: rangeStart, lte: rangeEnd },
+                OR: [
+                    { assignedUserId: userId },
+                    { extraEngineers: { some: { userId } } },
+                ],
+            },
+            select: {
+                id: true,
+                number: true,
+                title: true,
+                plannedDate: true,
+                project: { select: { number: true, name: true } },
+            },
+        });
 
         const leaveForms = await prisma.formSubmission.findMany({
             where: { userId, type: "verlof", status: "geaccepteerd" },
@@ -201,7 +207,6 @@ export async function POST(request: Request) {
                     plannedDate: w.plannedDate,
                     project: w.project,
                 })),
-                released,
                 vacationOverlap: vacationOverlap.length > 0,
             },
             { status: 201 }

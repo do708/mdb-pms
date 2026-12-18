@@ -228,16 +228,15 @@ export default function ZiekmeldingDialog({
                 ) : (
                     <div className="space-y-3">
                         <p className="text-sm text-slate-700">
-                            Ziekmelding is vastgelegd. De zieke monteur is van
-                            overlappinge klussen gehaald; de agenda is
-                            geblokkeerd tot betermelden.
+                            Ziekmelding is vastgelegd. Klussen blijven
+                            staan; het rode vak laat zien dat de monteur
+                            ziek is tot betermelden.
                         </p>
                         {conflicts.length > 0 ? (
                             <div>
                                 <p className="mb-2 text-sm font-semibold text-red-700">
-                                    Deze klussen staan op het dashboard onder
-                                    Opnieuw inplannen. Direct een vervanger
-                                    kiezen kan hier:
+                                    Deze klussen blijven op de zieke monteur.
+                                    Optioneel een vervanger kiezen:
                                 </p>
                                 <ul className="space-y-2">
                                     {conflicts.map((c) => (
