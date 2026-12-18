@@ -147,6 +147,7 @@ export default function NewUserPage() {
                             </p>
                         </div>
                         {staffKind === "stagiaire" ? (
+                            <div className="space-y-3">
                             <label className="block space-y-1">
                                 <span className="text-sm text-gray-600">
                                     Stage tot en met *
@@ -169,6 +170,7 @@ export default function NewUserPage() {
                                 days={stagiaireDays}
                                 onChange={setStagiaireDays}
                             />
+                            </div>
                         ) : null}
                     </div>
                 ) : null}

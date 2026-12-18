@@ -590,6 +590,7 @@ export default function EditUserPage(){
                         </span>
                     </label>
                     {staffKind === "stagiaire" ? (
+                        <div className="space-y-3">
                         <label className="block">
                             <span className="text-sm text-gray-600">
                                 Stage tot en met *
@@ -619,6 +620,7 @@ export default function EditUserPage(){
                             days={stagiaireDays}
                             onChange={setStagiaireDays}
                         />
+                        </div>
                     ) : null}
                     </>
                 ) : null}
