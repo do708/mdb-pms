@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 import { requireApiRole } from "@/lib/auth/guard";
+import { generateZiekteverzuimPdf } from "@/lib/pdf/ziekteverzuimPdf";
 import { loadZiekteRapportage } from "@/lib/ziekte/rapportage";
 
 const BLUE = "FF0066FF";
@@ -61,36 +61,14 @@ export async function GET(request: Request) {
         });
     }
 
-    const pdf = await PDFDocument.create();
-    const page = pdf.addPage([595, 842]);
-    const font = await pdf.embedFont(StandardFonts.Helvetica);
-    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-    let y = 800;
-    page.drawText(`Ziekteverzuim ${data.year}`, {
-        x: 40,
-        y,
-        size: 16,
-        font: bold,
-        color: rgb(0, 0.4, 1),
+    const bytes = await generateZiekteverzuimPdf({
+        year: data.year,
+        fromIso: data.fromIso,
+        toIso: data.toIso,
+        rijen: data.rijen ?? [],
+        totaal: data.totaal,
+        perMaand: data.perMaand,
     });
-    y -= 28;
-    const lines = [
-        `Totaal meldingen: ${data.totaal?.meldingen ?? 0}`,
-        `Ziektedagen: ${data.totaal?.dagen ?? 0}`,
-        `Ziekte-uren: ${data.totaal?.uren ?? 0}`,
-        `Verzuim: ${data.totaal?.percentage ?? 0}%`,
-        "",
-        ...((data.rijen ?? []) as { name: string; meldingen: number; dagen: number; uren: number; percentage: number; status: string }[]).map(
-            (r) =>
-                `${r.name}: ${r.meldingen} meldingen, ${r.dagen} dagen, ${r.uren} u, ${r.percentage}% (${r.status})`
-        ),
-    ];
-    for (const line of lines) {
-        if (y < 50) break;
-        page.drawText(line.slice(0, 110), { x: 40, y, size: 9, font });
-        y -= 14;
-    }
-    const bytes = await pdf.save();
     return new NextResponse(Buffer.from(bytes), {
         headers: {
             "Content-Type": "application/pdf",
