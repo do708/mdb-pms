@@ -46,7 +46,7 @@ export async function PATCH(request: NextRequest) {
         await prisma.notification.updateMany({
             where: {
                 id,
-                type: "niet_gereed",
+                type: { in: ["niet_gereed", "opnieuw_inplannen"] },
             },
             data: { read: true },
         });

@@ -228,13 +228,16 @@ export default function ZiekmeldingDialog({
                 ) : (
                     <div className="space-y-3">
                         <p className="text-sm text-slate-700">
-                            Ziekmelding is vastgelegd. De agenda is geblokkeerd
-                            tot betermelden.
+                            Ziekmelding is vastgelegd. De zieke monteur is van
+                            overlappinge klussen gehaald; de agenda is
+                            geblokkeerd tot betermelden.
                         </p>
                         {conflicts.length > 0 ? (
                             <div>
                                 <p className="mb-2 text-sm font-semibold text-red-700">
-                                    Ingeplande werkzaamheden opnieuw inplannen:
+                                    Deze klussen staan op het dashboard onder
+                                    Opnieuw inplannen. Direct een vervanger
+                                    kiezen kan hier:
                                 </p>
                                 <ul className="space-y-2">
                                     {conflicts.map((c) => (

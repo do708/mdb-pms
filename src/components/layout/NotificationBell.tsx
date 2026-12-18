@@ -174,7 +174,10 @@ export default function NotificationBell() {
                                     href={item.href}
                                     onClick={() => {
                                         setOpen(false);
-                                        if (item.soort === "niet_gereed") {
+                                        if (
+                                            item.soort === "niet_gereed" ||
+                                            item.soort === "opnieuw_inplannen"
+                                        ) {
                                             void fetch("/api/notifications", {
                                                 method: "PATCH",
                                                 headers: {

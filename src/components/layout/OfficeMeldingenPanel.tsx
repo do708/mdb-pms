@@ -34,7 +34,10 @@ export default function OfficeMeldingenPanel() {
     }, [load]);
 
     async function onItemClick(item: OfficeNotification) {
-        if (item.soort !== "niet_gereed") {
+        if (
+            item.soort !== "niet_gereed" &&
+            item.soort !== "opnieuw_inplannen"
+        ) {
             return;
         }
         try {

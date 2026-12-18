@@ -17,6 +17,7 @@ export interface OfficeNotificationCounters {
     nietGereed: number;
     projectUrenVergeten: number;
     stagiaireNietIngepland: number;
+    opnieuwInplannen: number;
 }
 
 export interface NietGereedMelding {
@@ -181,6 +182,7 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
         nietGereed,
         vergetenProjectUren,
         stagiaireNietIngepland,
+        opnieuwInplannen,
     ] =
         await Promise.all([
             safe(
@@ -240,6 +242,25 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
             safe("projecturen-vergeten", () => loadForgottenProjectHours(), []),
 
             safe("stagiaire-planning", () => loadStagiaireNietIngepland(), []),
+
+            safe(
+                "opnieuw-inplannen",
+                () =>
+                    prisma.notification.findMany({
+                        where: {
+                            type: "opnieuw_inplannen",
+                            read: false,
+                        },
+                        orderBy: { createdAt: "desc" },
+                        select: {
+                            id: true,
+                            title: true,
+                            message: true,
+                            workorderId: true,
+                        },
+                    }),
+                []
+            ),
         ]);
 
     const materiaalItems: OfficeNotification[] = materiaalUrgent.map((w) => ({
@@ -317,6 +338,14 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
             subtitle: `${row.weekdayLabel} ${nlDate(row.dateIso)} · stagedag zonder inzet`,
             href: `/planning?date=${row.dateIso}`,
         })),
+
+        ...opnieuwInplannen.map((n): OfficeNotification => ({
+            id: n.id,
+            soort: "opnieuw_inplannen",
+            title: n.title,
+            subtitle: n.message || "Monteur ziek — kies een vervanger",
+            href: n.workorderId ? `/workorders/${n.workorderId}/edit` : "/planning",
+        })),
     ];
 
     const counters: OfficeNotificationCounters = {
@@ -328,6 +357,7 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
         nietGereed: nietGereed.length,
         projectUrenVergeten: vergetenProjectUren.length,
         stagiaireNietIngepland: stagiaireNietIngepland.length,
+        opnieuwInplannen: opnieuwInplannen.length,
     };
 
     const count =
@@ -338,7 +368,8 @@ export async function loadOfficeNotifications(): Promise<OfficeNotificationsPayl
         + counters.planningsconflicten
         + counters.nietGereed
         + counters.projectUrenVergeten
-        + counters.stagiaireNietIngepland;
+        + counters.stagiaireNietIngepland
+        + counters.opnieuwInplannen;
 
     return { items, counters, count };
 }

@@ -1015,6 +1015,20 @@ export async function PUT(
 
 
 
+        if (
+            workorder.assignedUserId
+            && workorder.assignedUserId !== existingWorkorder.assignedUserId
+        ) {
+            await prisma.notification.updateMany({
+                where: {
+                    workorderId: id,
+                    type: "opnieuw_inplannen",
+                    read: false,
+                },
+                data: { read: true },
+            });
+        }
+
         return NextResponse.json(
 
             workorder
