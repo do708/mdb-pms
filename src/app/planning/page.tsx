@@ -317,11 +317,21 @@ function PlanningPageContent(){
 
 
     function thisWeek(){
-        const d = new Date();
-        d.setDate(d.getDate() - d.getDay() + 1);
-        d.setHours(0,0,0,0);
-        setWeekStart(d);
-        router.replace("/planning");
+        const todayIso = formatAmsterdamDateIso(new Date());
+        const [y, m, d] = todayIso.split("-").map(Number);
+        const date = new Date(y, m - 1, d);
+        date.setHours(0, 0, 0, 0);
+        const monday = new Date(date);
+        const dow = monday.getDay();
+        monday.setDate(monday.getDate() - (dow === 0 ? 6 : dow - 1));
+        setWeekStart(monday);
+        setView("week");
+        router.replace(`/planning?date=${todayIso}`);
+        if (typeof window !== "undefined") {
+            window.dispatchEvent(
+                new CustomEvent("planning-focus-day", { detail: todayIso })
+            );
+        }
     }
 
 
