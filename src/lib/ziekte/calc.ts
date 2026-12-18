@@ -53,7 +53,10 @@ export function effectiveEndIso(
     todayIso: string
 ): string {
     if (rec.recoveredAt) {
-        return toIso(rec.recoveredAt);
+        const recIso = toIso(rec.recoveredAt);
+        return formatAmsterdamDateIso(
+            addAmsterdamCalendarDays(amsterdamLocalToDate(recIso, "12:00"), -1)
+        );
     }
     if (rec.status === "hersteld" && rec.expectedEnd) {
         return toIso(rec.expectedEnd);

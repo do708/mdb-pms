@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { PageShell, SpecPanel } from "@/components/ui/SpecLayout";
+import { formatAmsterdamDateNl } from "@/lib/datetime/amsterdam";
 import ZiekmeldingDialog from "@/components/ziekte/ZiekmeldingDialog";
 import BeterMeldenDialog from "@/components/ziekte/BeterMeldenDialog";
 
@@ -203,7 +204,8 @@ export default function ZiekteverzuimPage() {
                         {actief.map((z) => (
                             <li key={z.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                                 <span>
-                                    <strong>{z.userName}</strong> vanaf {z.firstDay} ({z.status === "gedeeltelijk_hersteld" ? "gedeeltelijk" : "ziek"})
+                                    <strong>{z.userName}</strong> vanaf{" "}
+                                    {formatAmsterdamDateNl(z.firstDay)} ({z.status === "gedeeltelijk_hersteld" ? "gedeeltelijk" : "ziek"})
                                 </span>
                                 <div className="flex flex-wrap gap-2">
                                 <button
@@ -243,9 +245,9 @@ export default function ZiekteverzuimPage() {
                                 <span>
                                     <strong>{z.userName || "Medewerker"}</strong>
                                     {" · "}
-                                    {z.firstDay}
+                                    {formatAmsterdamDateNl(z.firstDay)}
                                     {z.recoveredAt
-                                        ? ` t/m ${z.recoveredAt}`
+                                        ? ` t/m ${formatAmsterdamDateNl(z.recoveredAt)}`
                                         : " (open)"}
                                     {" · "}
                                     {z.status === "hersteld"

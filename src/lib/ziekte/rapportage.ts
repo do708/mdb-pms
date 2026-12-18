@@ -5,8 +5,20 @@ import {
     tallyLeave,
     yearRosterHours,
     FULLTIME_YEAR_HOURS,
+    type SickLeaveRecord,
 } from "@/lib/ziekte/calc";
 import { statusLabel } from "@/lib/ziekte/serialize";
+
+/** Afgesloten melding: hele periode. Open melding: niet verder dan vandaag. */
+function tallyPeriodTo(
+    rec: SickLeaveRecord,
+    rangeToIso: string,
+    todayIso: string
+): string {
+    const closed = Boolean(rec.recoveredAt) || rec.status === "hersteld";
+    if (closed) return rangeToIso;
+    return rangeToIso < todayIso ? rangeToIso : todayIso;
+}
 
 export async function loadZiekteRapportage(params: URLSearchParams) {
     await ensureSickLeaveTables();
@@ -61,7 +73,8 @@ export async function loadZiekteRapportage(params: URLSearchParams) {
         let hours = 0;
         let count = 0;
         for (const rec of mine) {
-            const t = tallyLeave(rec, fromIso, clipTo, u.weekUren);
+            const periodTo = tallyPeriodTo(rec, toIso, clipTo);
+            const t = tallyLeave(rec, fromIso, periodTo, u.weekUren);
             if (t.hours <= 0 && t.days <= 0) continue;
             count += 1;
             days += t.days;
@@ -101,7 +114,7 @@ export async function loadZiekteRapportage(params: URLSearchParams) {
                 hours += tallyLeave(
                     rec,
                     start,
-                    end < clipTo ? end : clipTo,
+                    tallyPeriodTo(rec, end, clipTo),
                     u.weekUren
                 ).hours;
             }

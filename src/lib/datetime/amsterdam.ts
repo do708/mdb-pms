@@ -93,6 +93,19 @@ export function formatAmsterdamDateIso(date: Date): string {
     return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
 }
 
+/** Kalenderdag als dag-maand-jaar, bijv. 19-12-2026. */
+export function formatAmsterdamDateNl(value: Date | string): string {
+    const iso =
+        typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)
+            ? value.slice(0, 10)
+            : formatAmsterdamDateIso(
+                  value instanceof Date ? value : new Date(value)
+              );
+    const [year, month, day] = iso.split("-");
+    if (!year || !month || !day) return iso;
+    return `${day}-${month}-${year}`;
+}
+
 /** ISO-weekdag in Europe/Amsterdam: 1=ma … 7=zo */
 export function amsterdamIsoWeekday(date: Date): number {
     const wd = new Intl.DateTimeFormat("en-US", {
