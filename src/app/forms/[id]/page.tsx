@@ -14,6 +14,7 @@ import {
     isOptionalHoursOrTimeField,
 } from "@/constants/formDefinitions";
 
+import { fileViewSrc } from "@/lib/attachments/fileViewSrc";
 import {
     buildVerlofTitle,
     nlFormDate,
@@ -264,7 +265,7 @@ export default function FormDetailPage(){
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
 
-                    src={value}
+                    src={fileViewSrc(String(value))}
 
                     alt={field.label}
 

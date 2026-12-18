@@ -175,12 +175,15 @@ export async function POST(
 
 
 
+        const publicUrl = urlData.publicUrl;
+        const viewUrl = `/api/files?path=${encodeURIComponent(data.path)}`;
+
         return NextResponse.json({
 
             success:true,
 
-            url:urlData.publicUrl,
-
+            url: viewUrl,
+            publicUrl,
             filename:data.path
 
         });

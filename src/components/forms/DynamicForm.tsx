@@ -15,6 +15,7 @@ import {
     specInputClassName,
 } from "@/components/ui/SpecLayout";
 import VacationBalanceBar from "@/components/forms/VacationBalanceBar";
+import { fileViewSrc } from "@/lib/attachments/fileViewSrc";
 import { verlofSubtitle } from "@/lib/forms/formDisplay";
 import {
     isVakantiedagen,
@@ -382,7 +383,7 @@ function PhotoField({
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
 
-                        src={value}
+                        src={fileViewSrc(value)}
 
                         alt="Foto"
 

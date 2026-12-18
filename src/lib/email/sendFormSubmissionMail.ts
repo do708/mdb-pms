@@ -1,7 +1,7 @@
 import { getFormDefinition } from "@/constants/formDefinitions";
 
 import { contentTypeForFilename } from "@/lib/attachments/contentType";
-import { downloadAttachmentBytes } from "@/lib/attachments/storage";
+import { downloadStoredFileFromUrl } from "@/lib/attachments/storage";
 import {
     escapeHtml,
     summarizeFormData,
@@ -140,7 +140,10 @@ function moneyLabel(raw: string): string {
     })}`;
 }
 
-function buildDeclaratieMail(data: FormSubmissionMailData) {
+function buildDeclaratieMail(
+    data: FormSubmissionMailData,
+    hasPhoto: boolean
+) {
     const wie =
         strField(data.data, "monteur") || data.submitterName;
     const datum = nlFormDate(data.data.datumTijd) || strField(data.data, "datumTijd");
@@ -155,7 +158,12 @@ function buildDeclaratieMail(data: FormSubmissionMailData) {
     if (datum) lines.push(`Datum: ${datum}`);
     if (reden) lines.push(`Reden: ${reden}`);
     if (bedrag) lines.push(`Bedrag: ${bedrag}`);
-    lines.push("", "De foto van de bon staat in de bijlage.");
+    lines.push(
+        "",
+        hasPhoto
+            ? "De foto van de bon staat in de bijlage."
+            : "Er kon geen foto van de bon worden bijgevoegd. Open de declaratie in PMS."
+    );
 
     const tekst = lines.join("\n");
     const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111;line-height:1.5">
@@ -190,21 +198,7 @@ async function declaratieFotoBijlage(
             buffer = Buffer.from(match[2], "base64");
         }
     } else {
-        try {
-            buffer = await downloadAttachmentBytes({
-                filename: null,
-                url,
-            });
-        } catch {
-            try {
-                const response = await fetch(url);
-                if (response.ok) {
-                    buffer = Buffer.from(await response.arrayBuffer());
-                }
-            } catch {
-                buffer = null;
-            }
-        }
+        buffer = await downloadStoredFileFromUrl(url);
     }
 
     if (!buffer?.length) return undefined;
@@ -223,12 +217,15 @@ export async function sendFormSubmissionMail(data: FormSubmissionMailData) {
     const label = definition?.label ?? data.formType;
     const formsUrl = "https://pms.mdb-networks.nl/forms";
 
+    const isDeclaratie = data.formType === "declaratie";
+    const attachments = isDeclaratie
+        ? await declaratieFotoBijlage(data.data)
+        : undefined;
     const verlofMail =
         data.formType === "verlof" ? buildVerlofMail(data, formsUrl) : null;
-    const declaratieMail =
-        data.formType === "declaratie"
-            ? buildDeclaratieMail(data)
-            : null;
+    const declaratieMail = isDeclaratie
+        ? buildDeclaratieMail(data, Boolean(attachments?.length))
+        : null;
     const specialMail = verlofMail ?? declaratieMail;
 
     const summary = definition
@@ -272,10 +269,6 @@ Team MDB Networks
   <p>Team MDB Networks</p>
 </div>`;
 
-    const isDeclaratie = data.formType === "declaratie";
-    const attachments = isDeclaratie
-        ? await declaratieFotoBijlage(data.data)
-        : undefined;
     await sendResendEmail({
         from: "MDB Networks <noreply@mdb-networks.nl>",
         to: isDeclaratie ? [infoMailbox()] : [projectMailbox()],

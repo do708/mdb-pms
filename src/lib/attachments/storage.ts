@@ -203,7 +203,11 @@ async function downloadFromPath(path: string): Promise<Buffer | null> {
         .download(path);
 
     if (data && !error) {
-        return Buffer.from(await data.arrayBuffer());
+        const buffer = Buffer.from(await data.arrayBuffer());
+        if (looksLikeJsonError(buffer)) {
+            return null;
+        }
+        return buffer;
     }
 
     if (error && !isMissingObject(error)) {
@@ -252,9 +256,17 @@ async function downloadFromListedFolder(
 }
 
 function looksLikeJsonError(buffer: Buffer): boolean {
-    const start = buffer.subarray(0, 40).toString("utf8").trimStart();
-
-    return start.startsWith("{") && /"success"\s*:/.test(start);
+    const start = buffer.subarray(0, 220).toString("utf8").trimStart();
+    if (!start.startsWith("{")) {
+        return false;
+    }
+    return (
+        /"success"\s*:/.test(start)
+        || /"NoSuchKey"/.test(start)
+        || /"not_found"/.test(start)
+        || /"statusCode"\s*:\s*"404"/.test(start)
+        || /Object not found/.test(start)
+    );
 }
 
 async function downloadFromNasPath(nasPath: string): Promise<Buffer | null> {
@@ -337,6 +349,87 @@ export function attachmentStoragePath(
     attachment: AttachmentStorageRef
 ): string | null {
     return candidateStoragePaths(attachment)[0] ?? null;
+}
+
+function pathFromAppFileUrl(url: string): string | null {
+    try {
+        const parsed = new URL(url, "https://pms.mdb-networks.nl");
+        if (parsed.pathname === "/api/files" || parsed.pathname.startsWith("/api/files/")) {
+            const q = parsed.searchParams.get("path") || parsed.searchParams.get("u");
+            if (q) {
+                return normalizeStoragePath(q) || decodePath(q);
+            }
+            const rest = parsed.pathname.replace(/^\/api\/files\/?/, "");
+            if (rest) {
+                return decodePath(rest);
+            }
+        }
+    } catch {
+        /* ignore */
+    }
+    return null;
+}
+
+/** Foto/bestand uit een opgeslagen URL (publiek, /api/files of storage-pad). */
+export async function downloadStoredFileFromUrl(
+    url: string
+): Promise<Buffer | null> {
+    const trimmed = url.trim();
+    if (!trimmed) {
+        return null;
+    }
+
+    const paths = new Set<string>();
+    const appPath = pathFromAppFileUrl(trimmed);
+    const fromUrl = normalizeStoragePath(trimmed);
+    if (appPath) paths.add(appPath);
+    if (fromUrl) paths.add(fromUrl);
+    const base = basename(fromUrl || appPath || stripQueryAndHash(trimmed));
+    if (base && !base.startsWith("http")) {
+        paths.add(decodePath(base));
+    }
+
+    for (const path of paths) {
+        try {
+            const buffer = await downloadFromPath(path);
+            if (buffer) {
+                return buffer;
+            }
+        } catch {
+            /* volgende pad */
+        }
+    }
+
+    try {
+        const buffer = await downloadAttachmentBytes({
+            filename: fromUrl,
+            url: trimmed,
+        });
+        if (buffer && !looksLikeJsonError(buffer)) {
+            return buffer;
+        }
+    } catch {
+        /* fallback fetch alleen voor echte images */
+    }
+
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+        try {
+            const response = await fetch(trimmed);
+            const type = response.headers.get("content-type") || "";
+            if (!response.ok || type.includes("json") || type.includes("text/")) {
+                return null;
+            }
+            const buffer = Buffer.from(await response.arrayBuffer());
+            if (!buffer.length || looksLikeJsonError(buffer)) {
+                return null;
+            }
+            return buffer;
+        } catch {
+            return null;
+        }
+    }
+
+    return null;
 }
 
 export async function downloadAttachmentBytes(
