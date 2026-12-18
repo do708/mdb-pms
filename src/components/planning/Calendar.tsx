@@ -494,7 +494,7 @@ export default function Calendar({
                                                                 }
                                                                 className={
                                                                     sick
-                                                                        ? `w-full bg-red-600 border border-red-700 text-white text-[10px] rounded-md px-1.5 py-1 truncate leading-tight font-semibold ${onActivityMenu ? "cursor-pointer hover:bg-red-700" : ""}`
+                                                                        ? `w-1/2 bg-red-600 border border-red-700 text-white text-[10px] rounded-md px-1.5 py-1 truncate leading-tight font-semibold ${onActivityMenu ? "cursor-pointer hover:bg-red-700" : ""}`
                                                                         : "bg-orange-50 border border-orange-100 text-orange-800 text-[10px] rounded-md px-1.5 py-1 truncate leading-tight font-medium"
                                                                 }
                                                                 title={`${sick ? "Ziek" : "Verlof"}: ${[l.userName, verlofPlanningLabel(l.type, l.reden, l.omvang, l.dagdeel)].filter(Boolean).join(" · ")}`}

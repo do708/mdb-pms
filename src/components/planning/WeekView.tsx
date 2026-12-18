@@ -1298,6 +1298,11 @@ export default function WeekView({
                                                     user.id,
                                                     day
                                                 );
+                                            const isSickVerlof =
+                                                !!verlof &&
+                                                /ziek/i.test(
+                                                    String(verlof.type || "")
+                                                );
 
                                             return (
                                                 <div
@@ -1627,10 +1632,10 @@ export default function WeekView({
                                                                         )
                                                                     )
                                                                         ? `
-                                                                    absolute left-1 right-1
+                                                                    absolute left-1 w-[calc(50%-6px)]
                                                                     bg-gradient-to-b from-red-500 to-red-600
                                                                     text-white text-xs
-                                                                    rounded-lg px-2
+                                                                    rounded-lg px-1
                                                                     text-center font-semibold
                                                                     flex flex-col items-center justify-center gap-0.5
                                                                     z-10
@@ -1844,7 +1849,9 @@ export default function WeekView({
                                                                                 color,
                                                                             top: `${pos.top}px`,
                                                                             height: `${pos.height}px`,
-                                                                            left: "4px",
+                                                                            left: isSickVerlof
+                                                                                ? "50%"
+                                                                                : "4px",
                                                                             right: "4px",
                                                                         }}
                                                                     >
@@ -2290,7 +2297,9 @@ export default function WeekView({
                                                                     style={{
                                                                         top: `${pos.top}px`,
                                                                         height: `${pos.height}px`,
-                                                                        left: "4px",
+                                                                        left: isSickVerlof
+                                                                            ? "50%"
+                                                                            : "4px",
                                                                         right: "4px",
                                                                         ...(projectCard
                                                                             ? {
