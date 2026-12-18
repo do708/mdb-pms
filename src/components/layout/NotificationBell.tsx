@@ -7,19 +7,9 @@ import { Bell } from "lucide-react";
 import { canAccessOffice } from "@/lib/auth/checkRole";
 import {
     OFFICE_NOTIFICATION_LABEL,
+    OFFICE_NOTIFICATION_STYLE,
     type OfficeNotification,
-    type OfficeNotificationSoort,
 } from "@/lib/officeNotificationTypes";
-
-const SOORT_STYLE: Record<OfficeNotificationSoort, string> = {
-    aanvraag: "bg-amber-100 text-amber-800",
-    formulier: "bg-sky-100 text-sky-800",
-    telaat: "bg-red-100 text-red-700",
-    materiaal: "bg-orange-100 text-orange-800",
-    planningsconflict: "bg-pink-100 text-[#d6007e]",
-    niet_gereed: "bg-red-100 text-red-800",
-    projecturen: "bg-violet-100 text-violet-800",
-};
 
 export default function NotificationBell() {
     const { data: session, status } = useSession();
@@ -206,7 +196,7 @@ export default function NotificationBell() {
                                         className={`
                                             inline-block text-[10px] font-semibold
                                             rounded-full px-2 py-0.5 mb-1
-                                            ${SOORT_STYLE[item.soort]}
+                                            ${OFFICE_NOTIFICATION_STYLE[item.soort]}
                                         `}
                                     >
                                         {

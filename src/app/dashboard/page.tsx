@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { canAccessOffice } from "@/lib/auth/checkRole";
 import MagazijnDashboard from "./MagazijnDashboard";
+import OfficeMeldingenPanel from "@/components/layout/OfficeMeldingenPanel";
 import { getStatus } from "@/constants/workorderStatus";
 import { FORM_DEFINITIONS } from "@/constants/formDefinitions";
 import {
@@ -491,6 +492,8 @@ export default function DashboardPage() {
     return (
         <PageShell>
             <AanvragenSectie />
+
+            <OfficeMeldingenPanel />
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-3 items-stretch">
                 <DashboardStatLink
