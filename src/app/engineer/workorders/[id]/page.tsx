@@ -1131,7 +1131,7 @@ async function completeWorkorder(){
     }
 
 
-    const opnieuw = heeftUitgevoerdeWerkbon(status || workorder.status);
+    const opnieuw = heeftUitgevoerdeWerkbon(status || workorder?.status);
     const confirmComplete =
         confirm(
             opnieuw
