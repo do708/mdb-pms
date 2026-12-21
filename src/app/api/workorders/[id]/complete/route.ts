@@ -18,6 +18,7 @@ import { combineStreetAddress } from "@/lib/workorders/address";
 import { jobCrewMembers } from "@/lib/planning/jobCrew";
 import { archiveWorkorderToNas } from "@/lib/archive/archiveWorkorderToNas";
 import { isArchiveStorageReady } from "@/lib/nas/synologyConfig";
+import { migrateStatus } from "@/constants/workorderStatus";
 
 export const maxDuration = 60;
 
@@ -133,6 +134,15 @@ export async function POST(
 
 
         }
+
+        const huidigeStatus = migrateStatus(workorder.status);
+        if (huidigeStatus === "gefactureerd") {
+            return NextResponse.json(
+                { error: "Deze opdracht is al gefactureerd" },
+                { status: 400 }
+            );
+        }
+        const herzien = huidigeStatus === "uitgevoerd";
 
 
 
@@ -278,7 +288,8 @@ export async function POST(
                 workorderUrl:
                     `${appUrl}/workorders/${workorder.id}`,
                 pdfBuffer,
-                zipBuffer
+                zipBuffer,
+                herzien,
             });
         } catch(mailOnlyError){
             console.error("WERKBON MAIL MISLUKT (afronden gaat door)", mailOnlyError);
@@ -350,8 +361,12 @@ export async function POST(
                     }
                     : {
                         type: "workorder_sent",
-                        title: `Opdracht ${workorder.number} verstuurd`,
-                        message: `${customerName(workorder)} — opdracht is uitgevoerd en verstuurd door de monteur.`,
+                        title: herzien
+                            ? `Opdracht ${workorder.number} opnieuw verstuurd`
+                            : `Opdracht ${workorder.number} verstuurd`,
+                        message: herzien
+                            ? `${customerName(workorder)} — de monteur heeft de werkbon gecorrigeerd en opnieuw verstuurd.`
+                            : `${customerName(workorder)} — opdracht is uitgevoerd en verstuurd door de monteur.`,
                         workorderId: workorder.id
                     }
             });

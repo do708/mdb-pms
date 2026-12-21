@@ -37,6 +37,7 @@ import {
 import { leesSchermAansturing } from "@/lib/klaarzetMateriaal";
 import {
     heeftUitgevoerdeWerkbon,
+    kanEngineerWerkbonVersturen,
     migrateStatus,
 } from "@/constants/workorderStatus";
 import {
@@ -1130,9 +1131,12 @@ async function completeWorkorder(){
     }
 
 
+    const opnieuw = heeftUitgevoerdeWerkbon(status || workorder.status);
     const confirmComplete =
         confirm(
-            "Werkbon versturen naar kantoor? Er wordt een PDF gemaakt en een ZIP met de foto's (elk bestand met de naam die je gaf)."
+            opnieuw
+                ? "Werkbon opnieuw versturen naar kantoor? Kantoor krijgt de gecorrigeerde PDF en foto's."
+                : "Werkbon versturen naar kantoor? Er wordt een PDF gemaakt en een ZIP met de foto's (elk bestand met de naam die je gaf)."
         );
 
 
@@ -2341,9 +2345,10 @@ async function completeWorkorder(){
             beforeHandtekening={
                 <PhotosForm
                     workorderId={id}
-                    readOnly={heeftUitgevoerdeWerkbon(
-                        status || workorder.status
-                    )}
+                    readOnly={
+                        migrateStatus(status || workorder.status)
+                        === "gefactureerd"
+                    }
                 />
             }
 
@@ -2368,7 +2373,7 @@ async function completeWorkorder(){
             }
 
             afterHandtekening={
-                !heeftUitgevoerdeWerkbon(status || workorder.status)
+                kanEngineerWerkbonVersturen(status || workorder.status)
                 ? (
                     <button
                         type="button"
@@ -2382,7 +2387,13 @@ async function completeWorkorder(){
                             disabled:opacity-50
                         "
                     >
-                        {saving ? "Bezig..." : "Verstuur werkbon"}
+                        {saving
+                            ? "Bezig..."
+                            : heeftUitgevoerdeWerkbon(
+                                  status || workorder.status
+                              )
+                              ? "Verstuur werkbon opnieuw"
+                              : "Verstuur werkbon"}
                     </button>
                 )
                 : null

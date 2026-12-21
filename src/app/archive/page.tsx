@@ -267,8 +267,9 @@ export default function ArchivePage() {
                         </p>
                     ) : (
                         <p className="text-xs text-gray-500 -mt-1">
-                            Alleen werkbonnen die jij hebt verstuurd, om
-                            terug te lezen.
+                            Werkbonnen die jij hebt verstuurd. Open een
+                            werkbon om een fout te verbeteren en opnieuw te
+                            versturen.
                         </p>
                     )}
 

@@ -20,6 +20,7 @@ export interface WorkorderMailData {
     pdfBuffer?: Buffer | null;
     pdfFilename?: string | null;
     zipBuffer?: Buffer | null;
+    herzien?: boolean;
 }
 
 export function nederlandseNamenlijst(names: string[]): string {
@@ -87,9 +88,14 @@ export async function sendWorkorderMail(data: WorkorderMailData) {
         ? "De foto's staan in een aparte ZIP-bijlage."
         : "";
 
+    const herzien = Boolean(data.herzien);
+    const actie = herzien
+        ? "heeft een werkbon opnieuw verstuurd (correctie)."
+        : `${werkwoord} een opdracht afgerond en verstuurd.`;
+
     const tekst = `Beste Projects,
 
-${monteursTekst} ${werkwoord} een opdracht afgerond en verstuurd.
+${monteursTekst} ${actie}
 
 Opdrachtnummer: ${data.workorderNumber}
 Opdrachtgever: ${data.customer}
@@ -107,7 +113,7 @@ Team MDB Networks
 
   <p>Beste Projects,</p>
 
-  <p><strong>${monteursTekst}</strong> ${werkwoord} een opdracht afgerond en verstuurd.</p>
+  <p><strong>${monteursTekst}</strong> ${actie}</p>
 
   <p>
     <strong>Opdrachtnummer:</strong> ${data.workorderNumber}<br>
@@ -159,7 +165,9 @@ Team MDB Networks
     await sendResendEmail({
         from: "MDB Networks <noreply@mdb-networks.nl>",
         to: internalNotificationRecipients(),
-        subject: `Opdracht afgerond — ${data.project} (${data.workorderNumber})`,
+        subject: herzien
+            ? `Werkbon opnieuw verstuurd — ${data.project} (${data.workorderNumber})`
+            : `Opdracht afgerond — ${data.project} (${data.workorderNumber})`,
         text: tekst,
         html,
         attachments: attachments.length > 0 ? attachments : undefined,

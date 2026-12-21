@@ -107,6 +107,13 @@ export function heeftUitgevoerdeWerkbon(
     return status === "uitgevoerd" || status === "gefactureerd";
 }
 
+/** Monteur mag de werkbon nog wijzigen en (opnieuw) versturen. */
+export function kanEngineerWerkbonVersturen(
+    key: string | null | undefined
+): boolean {
+    return migrateStatus(key) !== "gefactureerd";
+}
+
 
 
 export function getStatus(
