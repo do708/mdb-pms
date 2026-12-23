@@ -111,15 +111,23 @@ export default function CustomersPage() {
                 title="Opdrachtgevers"
                 subtitle="Beheer opdrachtgevers binnen MDB"
                 actions={
-                    <Link
-                        href="/customers/new"
-                        className="
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                            href="/customers/links"
+                            className="rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-700 hover:bg-gray-50"
+                        >
+                            Links-overzicht
+                        </Link>
+                        <Link
+                            href="/customers/new"
+                            className="
                             bg-[#d6007e] text-white
                             px-5 py-3 rounded-xl font-semibold
                         "
-                    >
-                        + Nieuwe opdrachtgever
-                    </Link>
+                        >
+                            + Nieuwe opdrachtgever
+                        </Link>
+                    </div>
                 }
             />
 

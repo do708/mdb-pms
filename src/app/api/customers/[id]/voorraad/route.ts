@@ -6,14 +6,12 @@ import { requireApiRole } from "@/lib/auth/guard";
 import { ensureCustomerStockTables } from "@/lib/voorraad/ensure";
 import { serializeStockItem } from "@/lib/voorraad/serialize";
 
-function voorraadUrl(token: string) {
-    const appUrl = (
-        process.env.NEXT_PUBLIC_APP_URL || "https://pms.mdb-networks.nl"
-    ).replace(/\/$/, "");
-    return `${appUrl}/voorraad?client_id=${token}`;
-}
+import { customerVoorraadUrl } from "@/lib/customers/publicLinks";
 
-async function customerVoorraadUrl(customerId: string, existing: string | null) {
+async function ensureCustomerVoorraadUrl(
+    customerId: string,
+    existing: string | null
+) {
     let token = existing;
     if (!token) {
         token = randomBytes(24).toString("hex");
@@ -22,7 +20,7 @@ async function customerVoorraadUrl(customerId: string, existing: string | null) 
             data: { publicToken: token },
         });
     }
-    return voorraadUrl(token);
+    return customerVoorraadUrl(token);
 }
 
 export async function GET(
@@ -65,7 +63,7 @@ export async function GET(
             },
         });
 
-        const link = await customerVoorraadUrl(id, customer.publicToken);
+        const link = await ensureCustomerVoorraadUrl(id, customer.publicToken);
 
         return NextResponse.json({
             customer: { id: customer.id, name: customer.name },
