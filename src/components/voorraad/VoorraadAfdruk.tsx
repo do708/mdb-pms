@@ -5,14 +5,18 @@ import {
     type VoorraadItemDto,
 } from "@/lib/voorraad/serialize";
 
-function nlDay(iso: string | null | undefined) {
+function nlCounted(iso: string | null | undefined) {
     if (!iso) return "Nog niet geteld";
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "Nog niet geteld";
-    return d.toLocaleDateString("nl-NL", {
+    return d.toLocaleString("nl-NL", {
+        timeZone: "Europe/Amsterdam",
+        weekday: "long",
         day: "numeric",
         month: "long",
         year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
     });
 }
 
@@ -78,7 +82,7 @@ export default function VoorraadAfdruk({
                     </div>
                     <div>
                         <dt className="text-gray-500">Laatst geteld</dt>
-                        <dd className="font-medium">{nlDay(countedAt)}</dd>
+                        <dd className="font-medium">{nlCounted(countedAt)}</dd>
                     </div>
                     <div>
                         <dt className="text-gray-500">Afgedrukt</dt>

@@ -19,13 +19,17 @@ function nlDate(iso: string) {
     });
 }
 
-function nlDay(iso: string) {
+function nlCounted(iso: string) {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("nl-NL", {
+    return d.toLocaleString("nl-NL", {
+        timeZone: "Europe/Amsterdam",
+        weekday: "short",
         day: "numeric",
         month: "short",
         year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
     });
 }
 
@@ -169,39 +173,33 @@ export default function VoorraadLijst({
                 <p className="text-xs text-slate-500">
                     {items.length} artikel{items.length === 1 ? "" : "en"}
                 </p>
-                <p className="text-xs text-slate-600">
+                <p className="min-w-[12rem] text-xs text-slate-600">
                     Laatst geteld:{" "}
                     <span className="font-semibold">
-                        {countedAt ? nlDay(countedAt) : "nog niet"}
+                        {countedAt ? nlCounted(countedAt) : "nog niet"}
                     </span>
                 </p>
-                {canEdit && onCountList ? (
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => {
-                            if (
-                                window.confirm(
-                                    "Hele voorraadlijst nu als geteld markeren?"
-                                )
-                            ) {
-                                void onCountList();
-                            }
-                        }}
-                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700"
-                    >
-                        Geteld
-                    </button>
-                ) : null}
-                {onPrint ? (
-                    <button
-                        type="button"
-                        onClick={onPrint}
-                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700"
-                    >
-                        Afdrukken
-                    </button>
-                ) : null}
+                <div className="flex flex-wrap gap-2">
+                    {onPrint ? (
+                        <button
+                            type="button"
+                            onClick={onPrint}
+                            className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700"
+                        >
+                            Afdrukken
+                        </button>
+                    ) : null}
+                    {canEdit && onCountList ? (
+                        <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void onCountList()}
+                            className="rounded-xl bg-[#0066FF] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                        >
+                            Geteld
+                        </button>
+                    ) : null}
+                </div>
             </div>
 
             {canEdit ? (
