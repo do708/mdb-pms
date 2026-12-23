@@ -34,6 +34,7 @@ export default function AppShell({
         pathname === "/login" ||
         pathname === "/aanvraag" ||
         pathname === "/voorraad" ||
+        pathname.startsWith("/rooster") ||
         pathname.startsWith("/asset/");
     const isPlanning = pathname.startsWith("/planning");
 

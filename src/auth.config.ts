@@ -56,6 +56,8 @@ export const authConfig = {
                 pathname.startsWith("/api/aanvraag/") ||
                 pathname === "/voorraad" ||
                 pathname.startsWith("/api/voorraad/") ||
+                pathname.startsWith("/rooster") ||
+                pathname.startsWith("/api/rooster/") ||
                 // Publieke QR-statuspagina + read-only API
                 pathname.startsWith("/asset/") ||
                 pathname.startsWith("/api/asset/") ||

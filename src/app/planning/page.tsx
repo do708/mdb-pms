@@ -195,6 +195,7 @@ function PlanningPageContent(){
         useState(false);
 
     const [hulpOpen, setHulpOpen] = useState(false);
+    const [publicLinkCopied, setPublicLinkCopied] = useState(false);
     const [ziekOpen, setZiekOpen] = useState(false);
     const [ziekPrefill, setZiekPrefill] = useState<{
         userId?: string;
@@ -1476,6 +1477,45 @@ function PlanningPageContent(){
 
             {canEdit ? (
                 <div className="flex flex-wrap justify-end gap-2">
+                    <button
+                        type="button"
+                        onClick={async () => {
+                            try {
+                                const res = await fetch(
+                                    "/api/planning/public-link"
+                                );
+                                const data = await res.json();
+                                if (!res.ok || !data.url) {
+                                    alert(
+                                        data.error || "Link ophalen mislukt"
+                                    );
+                                    return;
+                                }
+                                try {
+                                    await navigator.clipboard.writeText(
+                                        data.url
+                                    );
+                                } catch {
+                                    window.prompt(
+                                        "Kopieer de openbare planninglink:",
+                                        data.url
+                                    );
+                                }
+                                setPublicLinkCopied(true);
+                                setTimeout(
+                                    () => setPublicLinkCopied(false),
+                                    2000
+                                );
+                            } catch {
+                                alert("Link ophalen mislukt");
+                            }
+                        }}
+                        className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                        {publicLinkCopied
+                            ? "✓ Link gekopieerd"
+                            : "Openbare planninglink"}
+                    </button>
                     <button
                         type="button"
                         onClick={() => setHulpOpen(true)}

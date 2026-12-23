@@ -209,6 +209,8 @@ interface WeekViewProps {
     conflictWorkorderIds?: string[];
     /** IDs van agenda-items in een planningsconflict */
     conflictEventIds?: string[];
+    /** Alleen kijken: geen sleep, geen nieuwe opdracht-links. */
+    readOnly?: boolean;
 }
 
 const DAG_START_UUR = 7;
@@ -258,6 +260,7 @@ export default function WeekView({
     onBusyChange,
     conflictWorkorderIds = [],
     conflictEventIds = [],
+    readOnly = false,
 }: WeekViewProps) {
     const conflictWoSet = new Set(conflictWorkorderIds);
     const conflictEvSet = new Set(conflictEventIds);
@@ -1108,11 +1111,15 @@ export default function WeekView({
                                         >
                                         <Link
                                             href={
-                                                pendingSchedule
+                                                readOnly || pendingSchedule
                                                 ? "#"
                                                 : `/workorders/new?date=${iso}`
                                             }
                                             onClick={(e)=>{
+                                                if(readOnly){
+                                                    e.preventDefault();
+                                                    return;
+                                                }
                                                 if(pendingSchedule){
                                                     e.preventDefault();
                                                     return;
