@@ -698,7 +698,7 @@ function FragmentRow({
                                 onClick={onUse}
                                 className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-800 disabled:opacity-40"
                             >
-                                Gebruiken
+                                Af
                             </button>
                             <button
                                 type="button"
