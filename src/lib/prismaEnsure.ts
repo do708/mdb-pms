@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { ensureUserDocumentsTable } from "@/lib/users/ensureUserDocuments";
 import { ensureSickLeaveTables } from "@/lib/ziekte/ensure";
+import { ensureCustomerStockTables } from "@/lib/voorraad/ensure";
 
 let projectTravelKlaar = false;
 let kolomKlaar = false;
@@ -351,5 +352,6 @@ export async function ensureProductionSchema(): Promise<void> {
         ensureUserDocumentsTable(),
         ensureProjectUrenTravelColumns(),
         ensureSickLeaveTables(),
+        ensureCustomerStockTables(),
     ]);
 }

@@ -186,6 +186,18 @@ export default function CustomersPage() {
                                             Wijzigen
                                         </Link>
 
+                                        <Link
+                                            href={`/customers/${customer.id}/voorraad`}
+                                            className="
+                                                border border-gray-200
+                                                rounded-lg px-3 py-1.5
+                                                text-sm text-gray-700
+                                                hover:bg-gray-50
+                                            "
+                                        >
+                                            Voorraadlijst
+                                        </Link>
+
                                         <AanvraagLinkKnop
                                             customerId={customer.id}
                                         />

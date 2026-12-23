@@ -49,6 +49,7 @@ model User {
   sickLeaves             SickLeave[]         @relation("SickLeaveUser")
   sickLeavesRegistered   SickLeave[]         @relation("SickLeaveCreatedBy")
   sickLeaveHistoryEdits  SickLeaveHistory[]  @relation("SickLeaveHistoryChangedBy")
+  stockMovements         CustomerStockMovement[]
 }
 
 /// Persoonsdocumenten (ID, rijbewijs, certificaat, VOG, …) bij een gebruiker.
@@ -93,6 +94,38 @@ model Customer {
   workorders  Workorder[]
   aanvragen   Aanvraag[]
   archiveFolders ArchiveFolder[]
+  stockItems  CustomerStockItem[]
+}
+
+/// Voorraad per opdrachtgever (beeldschermen, players, …).
+model CustomerStockItem {
+  id         String                   @id @default(cuid())
+  customerId String
+  customer   Customer                 @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name       String
+  quantity   Int                      @default(0)
+  sortOrder  Int                      @default(0)
+  createdAt  DateTime                 @default(now())
+  updatedAt  DateTime                 @updatedAt
+  movements  CustomerStockMovement[]
+
+  @@index([customerId])
+}
+
+/// Mutatie: inkomend of gebruikt, met bestemming bij afboeking.
+model CustomerStockMovement {
+  id            String            @id @default(cuid())
+  itemId        String
+  item          CustomerStockItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  delta         Int
+  quantityAfter Int
+  destination   String?
+  createdById   String?
+  createdBy     User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime          @default(now())
+
+  @@index([itemId])
+  @@index([createdAt])
 }
 
 model ArchiveFile {

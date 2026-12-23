@@ -1,0 +1,164 @@
+import { NextResponse } from "next/server";
+import { randomBytes } from "node:crypto";
+
+import { prisma } from "@/lib/prisma";
+import { requireApiRole } from "@/lib/auth/guard";
+import { ensureCustomerStockTables } from "@/lib/voorraad/ensure";
+import { serializeStockItem } from "@/lib/voorraad/serialize";
+
+function voorraadUrl(token: string) {
+    const appUrl = (
+        process.env.NEXT_PUBLIC_APP_URL || "https://pms.mdb-networks.nl"
+    ).replace(/\/$/, "");
+    return `${appUrl}/voorraad?client_id=${token}`;
+}
+
+async function customerVoorraadUrl(customerId: string, existing: string | null) {
+    let token = existing;
+    if (!token) {
+        token = randomBytes(24).toString("hex");
+        await prisma.customer.update({
+            where: { id: customerId },
+            data: { publicToken: token },
+        });
+    }
+    return voorraadUrl(token);
+}
+
+export async function GET(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const guard = await requireApiRole(["admin", "office"]);
+    if (!guard.ok) return guard.response;
+
+    try {
+        await ensureCustomerStockTables();
+        const { id } = await params;
+        const customer = await prisma.customer.findUnique({
+            where: { id },
+            select: { id: true, name: true, publicToken: true },
+        });
+        if (!customer) {
+            return NextResponse.json(
+                { error: "Opdrachtgever niet gevonden" },
+                { status: 404 }
+            );
+        }
+
+        const items = await prisma.customerStockItem.findMany({
+            where: { customerId: id },
+            orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+            include: {
+                movements: {
+                    orderBy: { createdAt: "desc" },
+                    take: 25,
+                    include: {
+                        createdBy: { select: { name: true } },
+                    },
+                },
+            },
+        });
+
+        const link = await customerVoorraadUrl(id, customer.publicToken);
+
+        return NextResponse.json({
+            customer: { id: customer.id, name: customer.name },
+            voorraadUrl: link,
+            items: items.map(serializeStockItem),
+        });
+    } catch (error) {
+        console.error("VOORRAAD GET", error);
+        return NextResponse.json(
+            { error: "Voorraad ophalen mislukt" },
+            { status: 500 }
+        );
+    }
+}
+
+export async function POST(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const guard = await requireApiRole(["admin", "office"]);
+    if (!guard.ok) return guard.response;
+
+    try {
+        await ensureCustomerStockTables();
+        const { id } = await params;
+        const customer = await prisma.customer.findUnique({
+            where: { id },
+            select: { id: true },
+        });
+        if (!customer) {
+            return NextResponse.json(
+                { error: "Opdrachtgever niet gevonden" },
+                { status: 404 }
+            );
+        }
+
+        const body = (await request.json().catch(() => ({}))) as {
+            name?: unknown;
+            quantity?: unknown;
+        };
+        const name = typeof body.name === "string" ? body.name.trim() : "";
+        if (!name) {
+            return NextResponse.json(
+                { error: "Vul een artikelnaam in, bijv. Samsung QM55C" },
+                { status: 400 }
+            );
+        }
+
+        const quantityRaw = Number(body.quantity);
+        const quantity =
+            Number.isFinite(quantityRaw) && quantityRaw >= 0
+                ? Math.round(quantityRaw)
+                : 0;
+
+        const last = await prisma.customerStockItem.findFirst({
+            where: { customerId: id },
+            orderBy: { sortOrder: "desc" },
+            select: { sortOrder: true },
+        });
+
+        const created = await prisma.customerStockItem.create({
+            data: {
+                customerId: id,
+                name,
+                quantity,
+                sortOrder: (last?.sortOrder ?? 0) + 1,
+            },
+        });
+
+        if (quantity > 0) {
+            await prisma.customerStockMovement.create({
+                data: {
+                    itemId: created.id,
+                    delta: quantity,
+                    quantityAfter: quantity,
+                    destination: "Beginstock",
+                    createdById: guard.user.id,
+                },
+            });
+        }
+
+        const item = await prisma.customerStockItem.findUnique({
+            where: { id: created.id },
+            include: {
+                movements: {
+                    orderBy: { createdAt: "desc" },
+                    take: 25,
+                    include: { createdBy: { select: { name: true } } },
+                },
+            },
+        });
+
+        return NextResponse.json(serializeStockItem(item!), { status: 201 });
+    } catch (error) {
+        console.error("VOORRAAD POST", error);
+        return NextResponse.json(
+            { error: "Artikel toevoegen mislukt" },
+            { status: 500 }
+        );
+    }
+}

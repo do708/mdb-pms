@@ -54,6 +54,8 @@ export const authConfig = {
                 // token- en upload-endpoints, niet /api/aanvragen (dashboard).
                 pathname === "/aanvraag" ||
                 pathname.startsWith("/api/aanvraag/") ||
+                pathname === "/voorraad" ||
+                pathname.startsWith("/api/voorraad/") ||
                 // Publieke QR-statuspagina + read-only API
                 pathname.startsWith("/asset/") ||
                 pathname.startsWith("/api/asset/") ||

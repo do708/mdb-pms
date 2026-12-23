@@ -1,0 +1,152 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { PageHeader, PageShell } from "@/components/ui/SpecLayout";
+import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
+import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
+
+export default function CustomerVoorraadPage() {
+    const params = useParams();
+    const id = params.id as string;
+    const [name, setName] = useState("");
+    const [items, setItems] = useState<VoorraadItemDto[]>([]);
+    const [link, setLink] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState(false);
+    const [copied, setCopied] = useState(false);
+    const [error, setError] = useState("");
+
+    const load = useCallback(async () => {
+        const res = await fetch(`/api/customers/${id}/voorraad`);
+        const data = await res.json();
+        if (!res.ok) {
+            setError(data.error || "Laden mislukt");
+            setLoading(false);
+            return;
+        }
+        setName(data.customer?.name || "");
+        setItems(data.items || []);
+        setLink(data.voorraadUrl || "");
+        setError("");
+        setLoading(false);
+    }, [id]);
+
+    useEffect(() => {
+        void load();
+    }, [load]);
+
+    async function copyLink() {
+        if (!link) return;
+        try {
+            await navigator.clipboard.writeText(link);
+        } catch {
+            window.prompt("Kopieer de voorraadlink:", link);
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    }
+
+    async function add(name: string, quantity: number) {
+        setBusy(true);
+        try {
+            const res = await fetch(`/api/customers/${id}/voorraad`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, quantity }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || "Toevoegen mislukt");
+                return;
+            }
+            await load();
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function patch(itemId: string, body: Record<string, unknown>) {
+        setBusy(true);
+        try {
+            const res = await fetch(
+                `/api/customers/${id}/voorraad/${itemId}`,
+                {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body),
+                }
+            );
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || "Bijwerken mislukt");
+                return;
+            }
+            await load();
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function remove(itemId: string) {
+        setBusy(true);
+        try {
+            const res = await fetch(
+                `/api/customers/${id}/voorraad/${itemId}`,
+                { method: "DELETE" }
+            );
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                alert(data.error || "Verwijderen mislukt");
+                return;
+            }
+            await load();
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <PageShell>
+            <PageHeader
+                title={`Voorraad · ${name || "Opdrachtgever"}`}
+                subtitle="Houd bij hoeveel materiaal er op voorraad ligt. Bij afboeken geef je aan waar het naartoe is gegaan."
+                actions={
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                            href="/customers"
+                            className="rounded-xl border px-4 py-2 text-sm font-semibold"
+                        >
+                            Terug
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => void copyLink()}
+                            className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                        >
+                            {copied ? "✓ Link gekopieerd" : "Voorraadlink klant"}
+                        </button>
+                    </div>
+                }
+            />
+
+            {error ? <p className="text-sm text-red-600">{error}</p> : null}
+            {loading ? (
+                <p className="text-sm text-slate-500">Voorraad laden…</p>
+            ) : (
+                <VoorraadLijst
+                    items={items}
+                    canEdit
+                    busy={busy}
+                    onAdd={add}
+                    onRename={(itemId, n) => patch(itemId, { name: n })}
+                    onAdjust={(itemId, delta, destination) =>
+                        patch(itemId, { delta, destination })
+                    }
+                    onDelete={remove}
+                />
+            )}
+        </PageShell>
+    );
+}
