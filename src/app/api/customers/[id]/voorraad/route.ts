@@ -37,7 +37,12 @@ export async function GET(
         const { id } = await params;
         const customer = await prisma.customer.findUnique({
             where: { id },
-            select: { id: true, name: true, publicToken: true },
+            select: {
+                id: true,
+                name: true,
+                publicToken: true,
+                stockCountedAt: true,
+            },
         });
         if (!customer) {
             return NextResponse.json(
@@ -65,6 +70,7 @@ export async function GET(
         return NextResponse.json({
             customer: { id: customer.id, name: customer.name },
             voorraadUrl: link,
+            stockCountedAt: customer.stockCountedAt?.toISOString() ?? null,
             items: items.map(serializeStockItem),
         });
     } catch (error) {
@@ -184,6 +190,55 @@ export async function POST(
         console.error("VOORRAAD POST", error);
         return NextResponse.json(
             { error: "Artikel toevoegen mislukt" },
+            { status: 500 }
+        );
+    }
+}
+
+export async function PATCH(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const guard = await requireApiRole(["admin", "office"]);
+    if (!guard.ok) return guard.response;
+
+    try {
+        await ensureCustomerStockTables();
+        const { id } = await params;
+        const body = (await request.json().catch(() => ({}))) as {
+            counted?: unknown;
+        };
+        if (body.counted !== true) {
+            return NextResponse.json(
+                { error: "Geen wijziging" },
+                { status: 400 }
+            );
+        }
+
+        const customer = await prisma.customer.findUnique({
+            where: { id },
+            select: { id: true },
+        });
+        if (!customer) {
+            return NextResponse.json(
+                { error: "Opdrachtgever niet gevonden" },
+                { status: 404 }
+            );
+        }
+
+        const updated = await prisma.customer.update({
+            where: { id },
+            data: { stockCountedAt: new Date() },
+            select: { stockCountedAt: true },
+        });
+
+        return NextResponse.json({
+            stockCountedAt: updated.stockCountedAt?.toISOString() ?? null,
+        });
+    } catch (error) {
+        console.error("VOORRAAD COUNT PATCH", error);
+        return NextResponse.json(
+            { error: "Telling opslaan mislukt" },
             { status: 500 }
         );
     }

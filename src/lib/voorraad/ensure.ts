@@ -53,6 +53,9 @@ export async function ensureCustomerStockTables(): Promise<void> {
         await prisma.$executeRawUnsafe(
             `ALTER TABLE "CustomerStockItem" ADD COLUMN IF NOT EXISTS "countedAt" TIMESTAMP(3)`
         );
+        await prisma.$executeRawUnsafe(
+            `ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "stockCountedAt" TIMESTAMP(3)`
+        );
         klaar = true;
     } catch (error) {
         console.error("ENSURE CUSTOMER STOCK", error);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PageHeader, PageShell } from "@/components/ui/SpecLayout";
 import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
+import VoorraadAfdruk from "@/components/voorraad/VoorraadAfdruk";
 import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
 
 export default function CustomerVoorraadPage() {
@@ -17,6 +18,7 @@ export default function CustomerVoorraadPage() {
     const [busy, setBusy] = useState(false);
     const [copied, setCopied] = useState(false);
     const [error, setError] = useState("");
+    const [countedAt, setCountedAt] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         const res = await fetch(`/api/customers/${id}/voorraad`);
@@ -29,6 +31,7 @@ export default function CustomerVoorraadPage() {
         setName(data.customer?.name || "");
         setItems(data.items || []);
         setLink(data.voorraadUrl || "");
+        setCountedAt(data.stockCountedAt || null);
         setError("");
         setLoading(false);
     }, [id]);
@@ -98,6 +101,25 @@ export default function CustomerVoorraadPage() {
         }
     }
 
+    async function markCounted() {
+        setBusy(true);
+        try {
+            const res = await fetch(`/api/customers/${id}/voorraad`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ counted: true }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.error || "Telling opslaan mislukt");
+                return;
+            }
+            setCountedAt(data.stockCountedAt || new Date().toISOString());
+        } finally {
+            setBusy(false);
+        }
+    }
+
     async function remove(itemId: string) {
         setBusy(true);
         try {
@@ -117,7 +139,8 @@ export default function CustomerVoorraadPage() {
     }
 
     return (
-        <PageShell>
+        <PageShell className="print:p-0 print:space-y-0">
+            <div className="print:hidden space-y-6">
             <PageHeader
                 title={`Voorraad · ${name || "Opdrachtgever"}`}
                 subtitle="Houd bij hoeveel materiaal er op voorraad ligt. Bij afboeken geef je aan waar het naartoe is gegaan."
@@ -157,10 +180,18 @@ export default function CustomerVoorraadPage() {
                             ...(silent ? { silent: true } : {}),
                         })
                     }
-                    onCount={(itemId) => patch(itemId, { counted: true })}
+                    countedAt={countedAt}
+                    onCountList={markCounted}
+                    onPrint={() => window.print()}
                     onDelete={remove}
                 />
             )}
+            </div>
+            <VoorraadAfdruk
+                customerName={name}
+                countedAt={countedAt}
+                items={items}
+            />
         </PageShell>
     );
 }

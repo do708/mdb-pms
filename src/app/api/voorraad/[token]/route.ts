@@ -20,7 +20,7 @@ export async function GET(
 
         const customer = await prisma.customer.findUnique({
             where: { publicToken: token },
-            select: { id: true, name: true },
+            select: { id: true, name: true, stockCountedAt: true },
         });
         if (!customer) {
             return NextResponse.json(
@@ -32,13 +32,18 @@ export async function GET(
         const items = await prisma.customerStockItem.findMany({
             where: { customerId: customer.id },
             orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+            include: {
+                movements: {
+                    orderBy: { createdAt: "desc" },
+                    take: 40,
+                },
+            },
         });
 
         return NextResponse.json({
             customer: { name: customer.name },
-            items: items.map((row) =>
-                serializeStockItem({ ...row, movements: [] })
-            ),
+            stockCountedAt: customer.stockCountedAt?.toISOString() ?? null,
+            items: items.map(serializeStockItem),
         });
     } catch (error) {
         console.error("VOORRAAD PUBLIC GET", error);

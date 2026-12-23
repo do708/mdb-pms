@@ -36,10 +36,8 @@ export async function PATCH(
             delta?: unknown;
             destination?: unknown;
             silent?: unknown;
-            counted?: unknown;
         };
         const silent = body.silent === true;
-        const markCounted = body.counted === true;
 
         const destination =
             typeof body.destination === "string"
@@ -125,19 +123,6 @@ export async function PATCH(
                 );
             }
             nextQty = q;
-        } else if (markCounted) {
-            const updated = await prisma.customerStockItem.update({
-                where: { id: itemId },
-                data: { countedAt: new Date() },
-                include: {
-                    movements: {
-                        orderBy: { createdAt: "desc" },
-                        take: 25,
-                        include: { createdBy: { select: { name: true } } },
-                    },
-                },
-            });
-            return NextResponse.json(serializeStockItem(updated));
         } else {
             return NextResponse.json(
                 { error: "Geen wijziging" },
@@ -154,20 +139,6 @@ export async function PATCH(
 
         const delta = nextQty - item.quantity;
         if (delta === 0) {
-            if (silent || markCounted) {
-                const updated = await prisma.customerStockItem.update({
-                    where: { id: itemId },
-                    data: { countedAt: new Date() },
-                    include: {
-                        movements: {
-                            orderBy: { createdAt: "desc" },
-                            take: 25,
-                            include: { createdBy: { select: { name: true } } },
-                        },
-                    },
-                });
-                return NextResponse.json(serializeStockItem(updated));
-            }
             return NextResponse.json(serializeStockItem({ ...item, movements: [] }));
         }
 
@@ -191,7 +162,7 @@ export async function PATCH(
         if (silent) {
             const updated = await prisma.customerStockItem.update({
                 where: { id: itemId },
-                data: { quantity: nextQty, countedAt: new Date() },
+                data: { quantity: nextQty },
                 include: includeMovements,
             });
             return NextResponse.json(serializeStockItem(updated));

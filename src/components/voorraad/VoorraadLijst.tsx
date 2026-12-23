@@ -44,7 +44,9 @@ export default function VoorraadLijst({
     onUpdate,
     onAdjust,
     onDelete,
-    onCount,
+    countedAt,
+    onCountList,
+    onPrint,
     busy,
 }: {
     items: VoorraadItemDto[];
@@ -58,7 +60,9 @@ export default function VoorraadLijst({
         silent?: boolean
     ) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
-    onCount?: (id: string) => Promise<void>;
+    countedAt?: string | null;
+    onCountList?: () => Promise<void>;
+    onPrint?: () => void;
     busy?: boolean;
 }) {
     const [search, setSearch] = useState("");
@@ -152,7 +156,7 @@ export default function VoorraadLijst({
     const colSpan = canEdit ? 8 : 7;
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 print:hidden">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input
                     value={search}
@@ -163,6 +167,39 @@ export default function VoorraadLijst({
                 <p className="text-xs text-slate-500">
                     {items.length} artikel{items.length === 1 ? "" : "en"}
                 </p>
+                <p className="text-xs text-slate-600">
+                    Laatst geteld:{" "}
+                    <span className="font-semibold">
+                        {countedAt ? nlDay(countedAt) : "nog niet"}
+                    </span>
+                </p>
+                {canEdit && onCountList ? (
+                    <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                            if (
+                                window.confirm(
+                                    "Hele voorraadlijst nu als geteld markeren?"
+                                )
+                            ) {
+                                void onCountList();
+                            }
+                        }}
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700"
+                    >
+                        Geteld
+                    </button>
+                ) : null}
+                {onPrint ? (
+                    <button
+                        type="button"
+                        onClick={onPrint}
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700"
+                    >
+                        Afdrukken
+                    </button>
+                ) : null}
             </div>
 
             {canEdit ? (
@@ -266,9 +303,7 @@ export default function VoorraadLijst({
                             <th className="w-20 px-3 py-2 text-right font-semibold">
                                 Aantal
                             </th>
-                            <th className="whitespace-nowrap px-3 py-2 font-semibold">
-                                Laatst geteld
-                            </th>
+                            <th className="px-3 py-2 font-semibold">Log</th>
                             {canEdit ? (
                                 <th className="px-3 py-2 font-semibold">
                                     Actie
@@ -306,7 +341,6 @@ export default function VoorraadLijst({
                                     onUpdate={onUpdate}
                                     onAdjust={onAdjust}
                                     onDelete={onDelete}
-                                    onCount={onCount}
                                     onUse={() => openUse(item, "out")}
                                     onAddStock={() => openUse(item, "in")}
                                     busy={busy}
@@ -515,7 +549,6 @@ function FragmentRow({
     onUpdate,
     onAdjust,
     onDelete,
-    onCount,
     onUse,
     onAddStock,
     busy,
@@ -534,7 +567,6 @@ function FragmentRow({
         silent?: boolean
     ) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
-    onCount?: (id: string) => Promise<void>;
     onUse: () => void;
     onAddStock: () => void;
     busy?: boolean;
@@ -637,31 +669,14 @@ function FragmentRow({
                         onSave={saveQty}
                     />
                 </td>
-                <td className="whitespace-nowrap px-3 py-2 align-top text-xs text-slate-600">
-                    {canEdit && onCount ? (
-                        <button
-                            type="button"
-                            className="text-left hover:underline"
-                            title="Markeren als vandaag geteld"
-                            onClick={() => {
-                                if (
-                                    window.confirm(
-                                        "Voorraad nu als geteld markeren?"
-                                    )
-                                ) {
-                                    void onCount(item.id);
-                                }
-                            }}
-                        >
-                            {item.countedAt
-                                ? nlDay(item.countedAt)
-                                : "Nog niet geteld"}
-                        </button>
-                    ) : item.countedAt ? (
-                        nlDay(item.countedAt)
-                    ) : (
-                        <span className="text-slate-400">—</span>
-                    )}
+                <td className="px-3 py-2 align-top">
+                    <button
+                        type="button"
+                        onClick={onToggleHistory}
+                        className="rounded-lg border px-2 py-1 text-xs text-slate-600"
+                    >
+                        Log
+                    </button>
                 </td>
                 {canEdit ? (
                     <td className="px-3 py-2 align-top">
@@ -681,13 +696,6 @@ function FragmentRow({
                                 className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-800 disabled:opacity-40"
                             >
                                 Gebruiken
-                            </button>
-                            <button
-                                type="button"
-                                onClick={onToggleHistory}
-                                className="rounded-lg border px-2 py-1 text-xs text-slate-600"
-                            >
-                                Log
                             </button>
                             <button
                                 type="button"
@@ -732,7 +740,7 @@ function FragmentRow({
                                     {m.destination
                                         ? ` · ${m.destination}`
                                         : ""}
-                                    {m.createdByName
+                                    {canEdit && m.createdByName
                                         ? ` · ${m.createdByName}`
                                         : ""}
                                 </li>

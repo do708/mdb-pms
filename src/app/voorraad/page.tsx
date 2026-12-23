@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
+import VoorraadAfdruk from "@/components/voorraad/VoorraadAfdruk";
 import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
 
 function VoorraadPublicInner() {
@@ -12,6 +13,7 @@ function VoorraadPublicInner() {
     const [items, setItems] = useState<VoorraadItemDto[]>([]);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
+    const [countedAt, setCountedAt] = useState<string | null>(null);
 
     useEffect(() => {
         if (!token) {
@@ -28,6 +30,7 @@ function VoorraadPublicInner() {
                 }
                 setName(data.customer?.name || "");
                 setItems(data.items || []);
+                setCountedAt(data.stockCountedAt || null);
             })
             .catch(() => setError("Laden mislukt"))
             .finally(() => setLoading(false));
@@ -52,9 +55,9 @@ function VoorraadPublicInner() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 px-3 py-6 sm:px-6">
-            <div className="mx-auto w-full max-w-4xl">
-                <div className="mb-6 text-center">
+        <div className="min-h-screen bg-slate-50 px-3 py-6 sm:px-6 print:min-h-0 print:bg-white print:p-0">
+            <div className="mx-auto w-full max-w-4xl print:max-w-none">
+                <div className="mb-6 text-center print:hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src="/images/MDB-Logo.png"
@@ -66,7 +69,17 @@ function VoorraadPublicInner() {
                     </h1>
                     <p className="mt-1 text-sm text-slate-600">{name}</p>
                 </div>
-                <VoorraadLijst items={items} canEdit={false} />
+                <VoorraadLijst
+                    items={items}
+                    canEdit={false}
+                    countedAt={countedAt}
+                    onPrint={() => window.print()}
+                />
+                <VoorraadAfdruk
+                    customerName={name}
+                    countedAt={countedAt}
+                    items={items}
+                />
             </div>
         </div>
     );

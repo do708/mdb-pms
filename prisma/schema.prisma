@@ -89,6 +89,7 @@ model Customer {
   color       String       @default("#2563eb")
   formSchema  Json?
   publicToken String?      @unique
+  stockCountedAt DateTime?
   assignments Assignment[]
   projects    Project[]
   workorders  Workorder[]
