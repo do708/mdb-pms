@@ -65,9 +65,6 @@ function VoorraadPublicInner() {
                         Voorraadlijst
                     </h1>
                     <p className="mt-1 text-sm text-slate-600">{name}</p>
-                    <p className="mt-2 text-xs text-slate-500">
-                        Overzicht van materiaal dat voor u op voorraad ligt.
-                    </p>
                 </div>
                 <VoorraadLijst items={items} canEdit={false} />
             </div>
