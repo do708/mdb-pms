@@ -34,7 +34,9 @@ export async function PATCH(
             quantity?: unknown;
             delta?: unknown;
             destination?: unknown;
+            silent?: unknown;
         };
+        const silent = body.silent === true;
 
         const destination =
             typeof body.destination === "string"
@@ -132,7 +134,7 @@ export async function PATCH(
             return NextResponse.json(serializeStockItem({ ...item, movements: [] }));
         }
 
-        if (delta < 0 && destination.length < 3) {
+        if (!silent && delta < 0 && destination.length < 3) {
             return NextResponse.json(
                 {
                     error: "Geef aan waar dit naartoe is gegaan, bijv. Elmer meegenomen of PLUS Almere.",
@@ -141,8 +143,25 @@ export async function PATCH(
             );
         }
 
+        const includeMovements = {
+            movements: {
+                orderBy: { createdAt: "desc" as const },
+                take: 25,
+                include: { createdBy: { select: { name: true } } },
+            },
+        };
+
+        if (silent) {
+            const updated = await prisma.customerStockItem.update({
+                where: { id: itemId },
+                data: { quantity: nextQty },
+                include: includeMovements,
+            });
+            return NextResponse.json(serializeStockItem(updated));
+        }
+
         const updated = await prisma.$transaction(async (tx) => {
-            const row = await tx.customerStockItem.update({
+            await tx.customerStockItem.update({
                 where: { id: itemId },
                 data: { quantity: nextQty },
             });
@@ -158,13 +177,7 @@ export async function PATCH(
             });
             return tx.customerStockItem.findUnique({
                 where: { id: itemId },
-                include: {
-                    movements: {
-                        orderBy: { createdAt: "desc" },
-                        take: 25,
-                        include: { createdBy: { select: { name: true } } },
-                    },
-                },
+                include: includeMovements,
             });
         });
 

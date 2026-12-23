@@ -149,8 +149,12 @@ export default function CustomerVoorraadPage() {
                     busy={busy}
                     onAdd={add}
                     onUpdate={(itemId, fields) => patch(itemId, fields)}
-                    onAdjust={(itemId, delta, destination) =>
-                        patch(itemId, { delta, destination })
+                    onAdjust={(itemId, delta, destination, silent) =>
+                        patch(itemId, {
+                            delta,
+                            destination,
+                            ...(silent ? { silent: true } : {}),
+                        })
                     }
                     onDelete={remove}
                 />

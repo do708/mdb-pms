@@ -42,7 +42,8 @@ export default function VoorraadLijst({
     onAdjust?: (
         id: string,
         delta: number,
-        destination: string
+        destination: string,
+        silent?: boolean
     ) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
     busy?: boolean;
@@ -256,6 +257,7 @@ export default function VoorraadLijst({
                                         )
                                     }
                                     onUpdate={onUpdate}
+                                    onAdjust={onAdjust}
                                     onDelete={onDelete}
                                     onUse={() => openUse(item, "out")}
                                     onAddStock={() => openUse(item, "in")}
@@ -389,6 +391,72 @@ function CellField({
     );
 }
 
+function QtyField({
+    value,
+    canEdit,
+    onSave,
+}: {
+    value: number;
+    canEdit: boolean;
+    onSave: (next: number) => void;
+}) {
+    const [editing, setEditing] = useState(false);
+    const [text, setText] = useState(String(value));
+
+    const badge = (
+        className: string,
+        extra?: { onClick?: () => void; asButton?: boolean }
+    ) => {
+        const cls = `inline-block min-w-[2.5rem] rounded-lg px-2 py-1 text-base font-bold tabular-nums ${className}`;
+        if (extra?.asButton) {
+            return (
+                <button type="button" className={cls} onClick={extra.onClick}>
+                    {value}
+                </button>
+            );
+        }
+        return <span className={cls}>{value}</span>;
+    };
+
+    const tone =
+        value === 0
+            ? "bg-slate-100 text-slate-500"
+            : "bg-[#e8f0ff] text-[#0066FF]";
+
+    if (!canEdit) {
+        return badge(tone);
+    }
+
+    if (!editing) {
+        return badge(`${tone} hover:ring-2 hover:ring-[#0066FF]/40`, {
+            asButton: true,
+            onClick: () => {
+                setText(String(value));
+                setEditing(true);
+            },
+        });
+    }
+
+    return (
+        <input
+            type="number"
+            min={0}
+            className="w-16 rounded-lg border px-2 py-1 text-right text-sm font-bold"
+            value={text}
+            autoFocus
+            onChange={(e) => setText(e.target.value)}
+            onBlur={() => {
+                setEditing(false);
+                const n = Math.round(Number(text));
+                if (Number.isFinite(n) && n >= 0 && n !== value) onSave(n);
+            }}
+            onKeyDown={(e) => {
+                if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+            }}
+        />
+    );
+}
+
 function FragmentRow({
     item,
     zebra,
@@ -397,6 +465,7 @@ function FragmentRow({
     colSpan,
     onToggleHistory,
     onUpdate,
+    onAdjust,
     onDelete,
     onUse,
     onAddStock,
@@ -409,12 +478,27 @@ function FragmentRow({
     colSpan: number;
     onToggleHistory: () => void;
     onUpdate?: (id: string, fields: VoorraadItemFields) => Promise<void>;
+    onAdjust?: (
+        id: string,
+        delta: number,
+        destination: string,
+        silent?: boolean
+    ) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
     onUse: () => void;
     onAddStock: () => void;
     busy?: boolean;
 }) {
     function save(partial: Partial<VoorraadItemFields>) {
+        const label = Object.keys(partial)[0] || "veld";
+        const next = Object.values(partial)[0] ?? "";
+        if (
+            !window.confirm(
+                `${label === "serialNumber" ? "Serienummer" : label === "description" ? "Omschrijving" : label === "brand" ? "Merk" : "Type"} wijzigen naar “${next || "—"}”?`
+            )
+        ) {
+            return;
+        }
         void onUpdate?.(item.id, {
             brand: item.brand,
             type: item.type,
@@ -422,6 +506,20 @@ function FragmentRow({
             description: item.description,
             ...partial,
         });
+    }
+
+    function saveQty(next: number) {
+        if (next === item.quantity) return;
+        if (next < 0) return;
+        const delta = next - item.quantity;
+        if (
+            !window.confirm(
+                `Aantal van ${item.quantity} naar ${next} zetten? Dit komt niet in het mutatieoverzicht.`
+            )
+        ) {
+            return;
+        }
+        void onAdjust?.(item.id, delta, "", true);
     }
 
     return (
@@ -464,15 +562,11 @@ function FragmentRow({
                     />
                 </td>
                 <td className="px-3 py-2 text-right align-top">
-                    <span
-                        className={`inline-block min-w-[2.5rem] rounded-lg px-2 py-1 text-base font-bold tabular-nums ${
-                            item.quantity === 0
-                                ? "bg-slate-100 text-slate-500"
-                                : "bg-[#e8f0ff] text-[#0066FF]"
-                        }`}
-                    >
-                        {item.quantity}
-                    </span>
+                    <QtyField
+                        value={item.quantity}
+                        canEdit={canEdit}
+                        onSave={saveQty}
+                    />
                 </td>
                 {canEdit ? (
                     <td className="px-3 py-2 align-top">
