@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { PageHeader, PageShell } from "@/components/ui/SpecLayout";
 import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
 import VoorraadAfdruk from "@/components/voorraad/VoorraadAfdruk";
+import { printVoorraadlijst } from "@/lib/voorraad/print";
 import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
 
 export default function CustomerVoorraadPage() {
@@ -200,7 +201,7 @@ export default function CustomerVoorraadPage() {
                     }
                     countedAt={countedAt}
                     onCountList={markCounted}
-                    onPrint={() => window.print()}
+                    onPrint={printVoorraadlijst}
                     onDelete={remove}
                     onDeleteLog={removeLog}
                 />

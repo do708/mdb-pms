@@ -209,6 +209,15 @@ input[type="time"]::-webkit-date-and-time-value {
 
 /* Print: materiaalcontrole e.d. — chrome verbergen, pagina-breaks netjes */
 @media print {
+  @page {
+    @top-left { content: none; }
+    @top-center { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-center { content: none; }
+    @bottom-right { content: none; }
+  }
+
   body {
     background: white !important;
   }

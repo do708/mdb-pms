@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
 import VoorraadAfdruk from "@/components/voorraad/VoorraadAfdruk";
+import { printVoorraadlijst } from "@/lib/voorraad/print";
 import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
 
 function VoorraadPublicInner() {
@@ -73,7 +74,7 @@ function VoorraadPublicInner() {
                     items={items}
                     canEdit={false}
                     countedAt={countedAt}
-                    onPrint={() => window.print()}
+                    onPrint={printVoorraadlijst}
                 />
                 <VoorraadAfdruk
                     customerName={name}

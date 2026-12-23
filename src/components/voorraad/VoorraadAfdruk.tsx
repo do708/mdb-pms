@@ -64,6 +64,14 @@ export default function VoorraadAfdruk({
                         size: A4 portrait;
                         margin: 12mm;
                     }
+                    @page {
+                        @top-left { content: none; }
+                        @top-center { content: none; }
+                        @top-right { content: none; }
+                        @bottom-left { content: none; }
+                        @bottom-center { content: none; }
+                        @bottom-right { content: none; }
+                    }
                 }
             `}</style>
 
