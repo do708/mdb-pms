@@ -44,6 +44,7 @@ export default function VoorraadLijst({
     onUpdate,
     onAdjust,
     onDelete,
+    onDeleteLog,
     countedAt,
     onCountList,
     onPrint,
@@ -60,6 +61,7 @@ export default function VoorraadLijst({
         silent?: boolean
     ) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
+    onDeleteLog?: (itemId: string, movementId: string) => Promise<void>;
     countedAt?: string | null;
     onCountList?: () => Promise<void>;
     onPrint?: () => void;
@@ -341,6 +343,7 @@ export default function VoorraadLijst({
                                     onUpdate={onUpdate}
                                     onAdjust={onAdjust}
                                     onDelete={onDelete}
+                                    onDeleteLog={onDeleteLog}
                                     onUse={() => openUse(item, "out")}
                                     onAddStock={() => openUse(item, "in")}
                                     busy={busy}
@@ -549,6 +552,7 @@ function FragmentRow({
     onUpdate,
     onAdjust,
     onDelete,
+    onDeleteLog,
     onUse,
     onAddStock,
     busy,
@@ -567,6 +571,7 @@ function FragmentRow({
         silent?: boolean
     ) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
+    onDeleteLog?: (itemId: string, movementId: string) => Promise<void>;
     onUse: () => void;
     onAddStock: () => void;
     busy?: boolean;
@@ -703,7 +708,7 @@ function FragmentRow({
                                 onClick={() => {
                                     if (
                                         window.confirm(
-                                            `${stockItemLabel(item)} uit de lijst halen?`
+                                            `${stockItemLabel(item)} uit de lijst halen? Dit komt niet in het mutatieoverzicht.`
                                         )
                                     ) {
                                         void onDelete?.(item.id);
@@ -722,27 +727,53 @@ function FragmentRow({
                     <td colSpan={colSpan} className="px-3 py-2">
                         <ul className="space-y-1 text-xs text-slate-600">
                             {item.movements.map((m) => (
-                                <li key={m.id}>
-                                    {nlDate(m.createdAt)}
-                                    {" · "}
-                                    <span
-                                        className={
-                                            m.delta < 0
-                                                ? "font-semibold text-rose-700"
-                                                : "font-semibold text-emerald-700"
-                                        }
-                                    >
-                                        {m.delta > 0 ? "+" : ""}
-                                        {m.delta}
+                                <li
+                                    key={m.id}
+                                    className="flex flex-wrap items-center gap-2"
+                                >
+                                    <span>
+                                        {nlDate(m.createdAt)}
+                                        {" · "}
+                                        <span
+                                            className={
+                                                m.delta < 0
+                                                    ? "font-semibold text-rose-700"
+                                                    : "font-semibold text-emerald-700"
+                                            }
+                                        >
+                                            {m.delta > 0 ? "+" : ""}
+                                            {m.delta}
+                                        </span>
+                                        {" → "}
+                                        {m.quantityAfter} stuks
+                                        {m.destination
+                                            ? ` · ${m.destination}`
+                                            : ""}
+                                        {canEdit && m.createdByName
+                                            ? ` · ${m.createdByName}`
+                                            : ""}
                                     </span>
-                                    {" → "}
-                                    {m.quantityAfter} stuks
-                                    {m.destination
-                                        ? ` · ${m.destination}`
-                                        : ""}
-                                    {canEdit && m.createdByName
-                                        ? ` · ${m.createdByName}`
-                                        : ""}
+                                    {canEdit && onDeleteLog ? (
+                                        <button
+                                            type="button"
+                                            disabled={busy}
+                                            className="rounded border border-slate-200 px-1.5 py-0.5 text-[11px] text-red-600 disabled:opacity-50"
+                                            onClick={() => {
+                                                if (
+                                                    window.confirm(
+                                                        "Deze mutatie uit het overzicht halen? Het aantal op voorraad blijft gelijk."
+                                                    )
+                                                ) {
+                                                    void onDeleteLog(
+                                                        item.id,
+                                                        m.id
+                                                    );
+                                                }
+                                            }}
+                                        >
+                                            Verwijder
+                                        </button>
+                                    ) : null}
                                 </li>
                             ))}
                         </ul>

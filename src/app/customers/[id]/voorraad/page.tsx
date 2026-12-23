@@ -120,6 +120,24 @@ export default function CustomerVoorraadPage() {
         }
     }
 
+    async function removeLog(itemId: string, movementId: string) {
+        setBusy(true);
+        try {
+            const res = await fetch(
+                `/api/customers/${id}/voorraad/${itemId}/log/${movementId}`,
+                { method: "DELETE" }
+            );
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                alert(data.error || "Mutatie verwijderen mislukt");
+                return;
+            }
+            await load();
+        } finally {
+            setBusy(false);
+        }
+    }
+
     async function remove(itemId: string) {
         setBusy(true);
         try {
@@ -184,6 +202,7 @@ export default function CustomerVoorraadPage() {
                     onCountList={markCounted}
                     onPrint={() => window.print()}
                     onDelete={remove}
+                    onDeleteLog={removeLog}
                 />
             )}
             </div>
