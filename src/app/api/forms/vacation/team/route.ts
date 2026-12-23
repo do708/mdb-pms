@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
                     active: true,
                     OR: [
                         { role: "office" },
+                        { role: "admin", inPlanning: true },
                         { role: "engineer", staffKind: "monteur" },
                     ],
                 },

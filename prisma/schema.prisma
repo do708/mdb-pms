@@ -24,6 +24,8 @@ model User {
   updatedAt   DateTime         @updatedAt
   /// Mag inloggen. Geen filter voor planning-zichtbaarheid.
   active      Boolean          @default(true)
+  /// Ook in de planning (kolom + inplanbaar), bv. admin die mee de weg op gaat.
+  inPlanning  Boolean          @default(false)
   /// Gereedschap: register/QR/archiveren (Dominic + Linda initieel)
   gereedschapBeheer Boolean     @default(false)
   /// Gereedschap: keuringen uitvoeren (Dominic + Linda initieel)

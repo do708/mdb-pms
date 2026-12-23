@@ -35,7 +35,10 @@ export async function POST(request: Request) {
 
         const [users, workorders, eventMasters, leaveForms] = await Promise.all([
             prisma.user.findMany({
-                where: { role: "engineer", active: true },
+                where: {
+                    active: true,
+                    OR: [{ role: "engineer" }, { inPlanning: true }],
+                },
                 select: {
                     id: true,
                     name: true,

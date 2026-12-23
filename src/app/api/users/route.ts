@@ -10,6 +10,7 @@ import {
 import { normalizeKenteken } from "@/constants/voertuigen";
 import {
     ensureGereedschapSchema,
+    ensureGereedschapUserColumns,
     ensureStagiaireDaysColumn,
 } from "@/lib/prismaEnsure";
 
@@ -26,6 +27,7 @@ const USER_LIST_SELECT = {
     keurmeester: true,
     overzichtAlleAssets: true,
     kenteken: true,
+    inPlanning: true,
 } as const;
 
 const USER_LIST_SELECT_LEGACY = {
@@ -43,6 +45,7 @@ export async function GET() {
     if (!guard.ok) return guard.response;
 
     try {
+        await ensureGereedschapUserColumns();
         await ensureGereedschapSchema();
 
         try {
@@ -87,6 +90,7 @@ export async function POST(request: Request) {
     if (!guard.ok) return guard.response;
 
     try {
+        await ensureGereedschapUserColumns();
         await ensureGereedschapSchema();
         await ensureStagiaireDaysColumn();
 
@@ -170,6 +174,8 @@ export async function POST(request: Request) {
                 keurmeester: Boolean(body.keurmeester),
                 overzichtAlleAssets: Boolean(body.overzichtAlleAssets),
                 kenteken: normalizeKenteken(body.kenteken),
+                inPlanning:
+                    role === "engineer" ? true : Boolean(body.inPlanning),
             },
             select: {
                 id: true,
@@ -184,6 +190,7 @@ export async function POST(request: Request) {
                 keurmeester: true,
                 overzichtAlleAssets: true,
                 kenteken: true,
+                inPlanning: true,
             },
         });
 

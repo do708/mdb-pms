@@ -74,7 +74,10 @@ export async function POST(request: Request) {
         }
 
         const engineers = await prisma.user.findMany({
-            where: { id: { in: userIds }, role: "engineer" },
+            where: {
+                id: { in: userIds },
+                OR: [{ role: "engineer" }, { inPlanning: true }],
+            },
             select: { id: true },
         });
         if (engineers.length !== userIds.length) {

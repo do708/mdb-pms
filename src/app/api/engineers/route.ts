@@ -3,7 +3,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 import { requireApiUser } from "@/lib/auth/guard";
-import { ensureStagiaireDaysColumn } from "@/lib/prismaEnsure";
+import {
+    ensureGereedschapUserColumns,
+    ensureStagiaireDaysColumn,
+} from "@/lib/prismaEnsure";
+import { PLANNABLE_USER_WHERE } from "@/lib/users/plannable";
 
 
 
@@ -30,6 +34,7 @@ export async function GET(request: Request){
         }
 
 
+        await ensureGereedschapUserColumns();
         await ensureStagiaireDaysColumn();
 
         const includeInactive =
@@ -44,7 +49,7 @@ export async function GET(request: Request){
 
                 where:{
 
-                    role:"engineer",
+                    ...PLANNABLE_USER_WHERE,
 
                     ...(includeInactive ? {} : { active: true }),
 

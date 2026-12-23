@@ -26,6 +26,7 @@ export default function NewUserPage() {
     const [keurmeester, setKeurmeester] = useState(false);
     const [overzichtAlleAssets, setOverzichtAlleAssets] = useState(false);
     const [kenteken, setKenteken] = useState("");
+    const [inPlanning, setInPlanning] = useState(false);
     const [saving, setSaving] = useState(false);
 
     async function createUser() {
@@ -56,6 +57,8 @@ export default function NewUserPage() {
                     keurmeester,
                     overzichtAlleAssets,
                     kenteken,
+                    inPlanning:
+                        role === "engineer" ? true : inPlanning,
                 }),
             });
 
@@ -116,7 +119,11 @@ export default function NewUserPage() {
 
                 <select
                     value={role}
-                    onChange={(e) => setRole(e.target.value)}
+                    onChange={(e) => {
+                        const next = e.target.value;
+                        setRole(next);
+                        if (next === "engineer") setInPlanning(true);
+                    }}
                     className="w-full border rounded-xl p-3"
                 >
                     <option value="admin">👑 Admin</option>
@@ -124,6 +131,22 @@ export default function NewUserPage() {
                     <option value="engineer">👷 Monteur</option>
                     <option value="magazijn">📦 Magazijn</option>
                 </select>
+
+                {role === "admin" || role === "office" ? (
+                    <label className="flex items-start gap-2">
+                        <input
+                            type="checkbox"
+                            className="mt-1"
+                            checked={inPlanning}
+                            onChange={(e) =>
+                                setInPlanning(e.target.checked)
+                            }
+                        />
+                        <span className="text-sm text-gray-700">
+                            Zichtbaar en inplanbaar in de planning
+                        </span>
+                    </label>
+                ) : null}
 
                 {role === "engineer" ? (
                     <div className="space-y-3">

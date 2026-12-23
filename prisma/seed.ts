@@ -18,6 +18,7 @@ type SeedUser = {
     name: string;
     email: string;
     role: string;
+    inPlanning: boolean;
     gereedschapBeheer: boolean;
     keurmeester: boolean;
     overzichtAlleAssets: boolean;
@@ -28,6 +29,7 @@ const DEMO_USERS: SeedUser[] = [
         name: "Dominic de Beer",
         email: "dominic@mdb-networks.nl",
         role: "admin",
+        inPlanning: true,
         gereedschapBeheer: true,
         keurmeester: true,
         overzichtAlleAssets: true,
@@ -36,6 +38,7 @@ const DEMO_USERS: SeedUser[] = [
         name: "Linda",
         email: "linda@mdb-networks.nl",
         role: "office",
+        inPlanning: false,
         gereedschapBeheer: true,
         keurmeester: true,
         overzichtAlleAssets: true,
@@ -43,7 +46,8 @@ const DEMO_USERS: SeedUser[] = [
     {
         name: "Michel",
         email: "michel@mdb-networks.nl",
-        role: "office",
+        role: "admin",
+        inPlanning: true,
         gereedschapBeheer: false,
         keurmeester: false,
         overzichtAlleAssets: true,
@@ -75,6 +79,7 @@ async function main() {
             update: {
                 name: u.name,
                 role: u.role,
+                inPlanning: u.inPlanning,
                 gereedschapBeheer: u.gereedschapBeheer,
                 keurmeester: u.keurmeester,
                 overzichtAlleAssets: u.overzichtAlleAssets,
@@ -85,6 +90,7 @@ async function main() {
                 email: u.email,
                 password,
                 role: u.role,
+                inPlanning: u.inPlanning,
                 gereedschapBeheer: u.gereedschapBeheer,
                 keurmeester: u.keurmeester,
                 overzichtAlleAssets: u.overzichtAlleAssets,

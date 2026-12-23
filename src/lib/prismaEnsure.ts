@@ -43,6 +43,22 @@ export async function ensureGereedschapUserColumns(): Promise<boolean> {
         await prisma.$executeRawUnsafe(
             `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "kenteken" TEXT`
         );
+        await prisma.$executeRawUnsafe(
+            `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "inPlanning" BOOLEAN NOT NULL DEFAULT false`
+        );
+        await prisma.$executeRawUnsafe(`
+            UPDATE "User" SET "inPlanning" = true WHERE "role" = 'engineer'
+        `);
+        await prisma.$executeRawUnsafe(`
+            UPDATE "User"
+            SET "role" = 'admin',
+                "inPlanning" = true,
+                "staffKind" = 'monteur'
+            WHERE lower("email") IN (
+                'dominic@mdb-networks.nl',
+                'michel@mdb-networks.nl'
+            )
+        `);
         gereedschapUserColsKlaar = true;
         try {
             await prisma.$executeRawUnsafe(`

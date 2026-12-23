@@ -79,6 +79,9 @@ export default function EditUserPage(){
     const [kenteken, setKenteken] =
         useState("");
 
+    const [inPlanning, setInPlanning] =
+        useState(false);
+
 
     const [loading,setLoading] =
         useState(true);
@@ -138,6 +141,12 @@ export default function EditUserPage(){
                 setOverzichtAlleAssets(Boolean(user.overzichtAlleAssets));
 
                 setKenteken(user.kenteken ?? "");
+
+                setInPlanning(
+                    user.role === "engineer"
+                        ? true
+                        : Boolean(user.inPlanning)
+                );
 
 
             } else {
@@ -223,6 +232,9 @@ export default function EditUserPage(){
                             overzichtAlleAssets,
 
                             kenteken,
+
+                            inPlanning:
+                                role === "engineer" ? true : inPlanning,
 
                             // Alleen meesturen als er een nieuw wachtwoord is
                             ...(
@@ -515,9 +527,11 @@ export default function EditUserPage(){
 
                         value={role}
 
-                        onChange={(e)=>
-                            setRole(e.target.value)
-                        }
+                        onChange={(e)=> {
+                            const next = e.target.value;
+                            setRole(next);
+                            if (next === "engineer") setInPlanning(true);
+                        }}
 
                         className="
                             w-full
@@ -557,6 +571,28 @@ export default function EditUserPage(){
                     </select>
 
                 </label>
+
+                {role === "admin" || role === "office" ? (
+                    <label className="flex items-start gap-2">
+                        <input
+                            type="checkbox"
+                            className="mt-1"
+                            checked={inPlanning}
+                            onChange={(e) =>
+                                setInPlanning(e.target.checked)
+                            }
+                        />
+                        <span>
+                            <span className="text-sm text-gray-700">
+                                Zichtbaar en inplanbaar in de planning
+                            </span>
+                            <span className="block text-xs text-gray-400">
+                                Voor o.a. Dominic en Michel: admin-rechten
+                                én een eigen kolom in de weekplanning.
+                            </span>
+                        </span>
+                    </label>
+                ) : null}
 
                 {role === "engineer" ? (
                     <>

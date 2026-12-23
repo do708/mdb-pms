@@ -54,9 +54,9 @@ export async function loadZiekteRapportage(params: URLSearchParams) {
 
     const users = await prisma.user.findMany({
         where: {
-            role: "engineer",
             active: true,
             NOT: { staffKind: "inlener" },
+            OR: [{ role: "engineer" }, { inPlanning: true }],
             ...(userId ? { id: userId } : {}),
         },
         select: { id: true, name: true, weekUren: true },

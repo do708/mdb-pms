@@ -131,7 +131,7 @@ export async function PATCH(
                 const engineer = await prisma.user.findFirst({
                     where: {
                         id: assignedUserId,
-                        role: "engineer",
+                        OR: [{ role: "engineer" }, { inPlanning: true }],
                     },
                     select: { id: true },
                 });

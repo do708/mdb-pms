@@ -10,6 +10,7 @@ import {
 import { normalizeKenteken } from "@/constants/voertuigen";
 import {
     ensureGereedschapSchema,
+    ensureGereedschapUserColumns,
     ensureStagiaireDaysColumn,
 } from "@/lib/prismaEnsure";
 
@@ -30,6 +31,7 @@ const USER_DETAIL_SELECT = {
     keurmeester: true,
     overzichtAlleAssets: true,
     kenteken: true,
+    inPlanning: true,
 } as const;
 
 const USER_DETAIL_SELECT_LEGACY = {
@@ -49,6 +51,7 @@ export async function GET(request: NextRequest, context: Ctx) {
     if (!guard.ok) return guard.response;
 
     try {
+        await ensureGereedschapUserColumns();
         await ensureGereedschapSchema();
         await ensureStagiaireDaysColumn();
 
@@ -104,6 +107,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
     if (!guard.ok) return guard.response;
 
     try {
+        await ensureGereedschapUserColumns();
         await ensureGereedschapSchema();
         await ensureStagiaireDaysColumn();
 
@@ -168,6 +172,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
             keurmeester?: boolean;
             overzichtAlleAssets?: boolean;
             kenteken?: string | null;
+            inPlanning?: boolean;
         } = {};
 
         if (body.name !== undefined) data.name = body.name;
@@ -199,6 +204,9 @@ export async function PUT(request: NextRequest, context: Ctx) {
         }
         if (body.kenteken !== undefined) {
             data.kenteken = normalizeKenteken(body.kenteken);
+        }
+        if (body.inPlanning !== undefined) {
+            data.inPlanning = Boolean(body.inPlanning);
         }
 
         // Wachtwoord reset: alleen als er een nieuw wachtwoord is meegestuurd
@@ -238,6 +246,9 @@ export async function PUT(request: NextRequest, context: Ctx) {
         }
 
         const nextRole = data.role ?? existing.role;
+        if (nextRole === "engineer" && data.inPlanning === undefined) {
+            data.inPlanning = true;
+        }
         if (nextRole === "engineer") {
             if (body.staffKind !== undefined || data.role !== undefined) {
                 data.staffKind = parseStaffKind(body.staffKind);
@@ -297,6 +308,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
                 keurmeester: true,
                 overzichtAlleAssets: true,
                 kenteken: true,
+                inPlanning: true,
             },
         });
 
