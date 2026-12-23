@@ -19,6 +19,16 @@ function nlDate(iso: string) {
     });
 }
 
+function nlDay(iso: string) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("nl-NL", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
+}
+
 const emptyFields: VoorraadItemFields = {
     articleCode: "",
     brand: "",
@@ -34,6 +44,7 @@ export default function VoorraadLijst({
     onUpdate,
     onAdjust,
     onDelete,
+    onCount,
     busy,
 }: {
     items: VoorraadItemDto[];
@@ -47,6 +58,7 @@ export default function VoorraadLijst({
         silent?: boolean
     ) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
+    onCount?: (id: string) => Promise<void>;
     busy?: boolean;
 }) {
     const [search, setSearch] = useState("");
@@ -137,7 +149,7 @@ export default function VoorraadLijst({
         setModal(null);
     }
 
-    const colSpan = canEdit ? 7 : 6;
+    const colSpan = canEdit ? 8 : 7;
 
     return (
         <div className="space-y-4">
@@ -254,6 +266,9 @@ export default function VoorraadLijst({
                             <th className="w-20 px-3 py-2 text-right font-semibold">
                                 Aantal
                             </th>
+                            <th className="whitespace-nowrap px-3 py-2 font-semibold">
+                                Laatst geteld
+                            </th>
                             {canEdit ? (
                                 <th className="px-3 py-2 font-semibold">
                                     Actie
@@ -291,6 +306,7 @@ export default function VoorraadLijst({
                                     onUpdate={onUpdate}
                                     onAdjust={onAdjust}
                                     onDelete={onDelete}
+                                    onCount={onCount}
                                     onUse={() => openUse(item, "out")}
                                     onAddStock={() => openUse(item, "in")}
                                     busy={busy}
@@ -499,6 +515,7 @@ function FragmentRow({
     onUpdate,
     onAdjust,
     onDelete,
+    onCount,
     onUse,
     onAddStock,
     busy,
@@ -517,6 +534,7 @@ function FragmentRow({
         silent?: boolean
     ) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
+    onCount?: (id: string) => Promise<void>;
     onUse: () => void;
     onAddStock: () => void;
     busy?: boolean;
@@ -618,6 +636,32 @@ function FragmentRow({
                         canEdit={canEdit}
                         onSave={saveQty}
                     />
+                </td>
+                <td className="whitespace-nowrap px-3 py-2 align-top text-xs text-slate-600">
+                    {canEdit && onCount ? (
+                        <button
+                            type="button"
+                            className="text-left hover:underline"
+                            title="Markeren als vandaag geteld"
+                            onClick={() => {
+                                if (
+                                    window.confirm(
+                                        "Voorraad nu als geteld markeren?"
+                                    )
+                                ) {
+                                    void onCount(item.id);
+                                }
+                            }}
+                        >
+                            {item.countedAt
+                                ? nlDay(item.countedAt)
+                                : "Nog niet geteld"}
+                        </button>
+                    ) : item.countedAt ? (
+                        nlDay(item.countedAt)
+                    ) : (
+                        <span className="text-slate-400">—</span>
+                    )}
                 </td>
                 {canEdit ? (
                     <td className="px-3 py-2 align-top">

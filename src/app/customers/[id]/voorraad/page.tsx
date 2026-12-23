@@ -157,6 +157,7 @@ export default function CustomerVoorraadPage() {
                             ...(silent ? { silent: true } : {}),
                         })
                     }
+                    onCount={(itemId) => patch(itemId, { counted: true })}
                     onDelete={remove}
                 />
             )}

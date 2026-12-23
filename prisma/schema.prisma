@@ -109,6 +109,7 @@ model CustomerStockItem {
   serialNumber String?
   description  String?
   quantity     Int                      @default(0)
+  countedAt    DateTime?
   sortOrder  Int                      @default(0)
   createdAt  DateTime                 @default(now())
   updatedAt  DateTime                 @updatedAt

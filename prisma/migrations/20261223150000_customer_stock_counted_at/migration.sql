@@ -1,0 +1,1 @@
+ALTER TABLE "CustomerStockItem" ADD COLUMN IF NOT EXISTS "countedAt" TIMESTAMP(3);
