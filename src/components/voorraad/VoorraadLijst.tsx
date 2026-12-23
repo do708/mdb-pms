@@ -41,6 +41,45 @@ const emptyFields: VoorraadItemFields = {
     description: "",
 };
 
+type SortKey =
+    | "articleCode"
+    | "brand"
+    | "type"
+    | "serialNumber"
+    | "description"
+    | "quantity";
+
+function sortValue(item: VoorraadItemDto, key: SortKey): string | number {
+    if (key === "quantity") return item.quantity;
+    return (item[key] || "").trim();
+}
+
+function compareItems(
+    a: VoorraadItemDto,
+    b: VoorraadItemDto,
+    key: SortKey,
+    dir: "asc" | "desc"
+): number {
+    const av = sortValue(a, key);
+    const bv = sortValue(b, key);
+    let n = 0;
+    if (typeof av === "number" && typeof bv === "number") {
+        n = av - bv;
+    } else {
+        n = String(av).localeCompare(String(bv), "nl", {
+            numeric: true,
+            sensitivity: "base",
+        });
+    }
+    if (n === 0 && key !== "articleCode") {
+        n = (a.articleCode || "").localeCompare(b.articleCode || "", "nl", {
+            numeric: true,
+            sensitivity: "base",
+        });
+    }
+    return dir === "asc" ? n : -n;
+}
+
 export default function VoorraadLijst({
     items,
     canEdit,
@@ -84,24 +123,37 @@ export default function VoorraadLijst({
     const [modalQty, setModalQty] = useState("1");
     const [modalWhere, setModalWhere] = useState("");
     const [modalError, setModalError] = useState("");
+    const [sortKey, setSortKey] = useState<SortKey>("articleCode");
+    const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
-        if (!q) return items;
-        return items.filter((i) =>
-            [
-                i.articleCode,
-                i.brand,
-                i.type,
-                i.serialNumber,
-                i.description,
-                i.name,
-            ]
-                .join(" ")
-                .toLowerCase()
-                .includes(q)
-        );
-    }, [items, search]);
+        const rows = q
+            ? items.filter((i) =>
+                [
+                    i.articleCode,
+                    i.brand,
+                    i.type,
+                    i.serialNumber,
+                    i.description,
+                    i.name,
+                ]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(q)
+            )
+            : items.slice();
+        return rows.sort((a, b) => compareItems(a, b, sortKey, sortDir));
+    }, [items, search, sortKey, sortDir]);
+
+    function toggleSort(key: SortKey) {
+        if (sortKey === key) {
+            setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+            return;
+        }
+        setSortKey(key);
+        setSortDir(key === "quantity" ? "desc" : "asc");
+    }
 
     async function addItem() {
         if (!onAdd) return;
@@ -289,20 +341,43 @@ export default function VoorraadLijst({
                 <table className="w-full min-w-[52rem] text-left text-sm">
                     <thead>
                         <tr className="border-b bg-[#0066FF] text-white">
-                            <th className="px-3 py-2 font-semibold">
-                                Artikelcode
-                            </th>
-                            <th className="px-3 py-2 font-semibold">Merk</th>
-                            <th className="px-3 py-2 font-semibold">Type</th>
-                            <th className="px-3 py-2 font-semibold">
-                                Serienummer
-                            </th>
-                            <th className="px-3 py-2 font-semibold">
-                                Omschrijving
-                            </th>
-                            <th className="w-20 px-3 py-2 text-right font-semibold">
-                                Aantal
-                            </th>
+                            <SortTh
+                                label="Artikelcode"
+                                active={sortKey === "articleCode"}
+                                dir={sortDir}
+                                onClick={() => toggleSort("articleCode")}
+                            />
+                            <SortTh
+                                label="Merk"
+                                active={sortKey === "brand"}
+                                dir={sortDir}
+                                onClick={() => toggleSort("brand")}
+                            />
+                            <SortTh
+                                label="Type"
+                                active={sortKey === "type"}
+                                dir={sortDir}
+                                onClick={() => toggleSort("type")}
+                            />
+                            <SortTh
+                                label="Serienummer"
+                                active={sortKey === "serialNumber"}
+                                dir={sortDir}
+                                onClick={() => toggleSort("serialNumber")}
+                            />
+                            <SortTh
+                                label="Omschrijving"
+                                active={sortKey === "description"}
+                                dir={sortDir}
+                                onClick={() => toggleSort("description")}
+                            />
+                            <SortTh
+                                label="Aantal"
+                                active={sortKey === "quantity"}
+                                dir={sortDir}
+                                align="right"
+                                onClick={() => toggleSort("quantity")}
+                            />
                             <th className="px-3 py-2 font-semibold">Log</th>
                             {canEdit ? (
                                 <th className="px-3 py-2 font-semibold">
@@ -419,6 +494,50 @@ export default function VoorraadLijst({
                 </div>
             ) : null}
         </div>
+    );
+}
+
+function SortTh({
+    label,
+    active,
+    dir,
+    onClick,
+    align,
+}: {
+    label: string;
+    active: boolean;
+    dir: "asc" | "desc";
+    onClick: () => void;
+    align?: "right";
+}) {
+    const hint =
+        label === "Aantal"
+            ? dir === "desc"
+                ? "hoog → laag"
+                : "laag → hoog"
+            : dir === "asc"
+              ? "A → Z"
+              : "Z → A";
+    return (
+        <th
+            className={`px-3 py-2 font-semibold ${
+                align === "right" ? "w-20 text-right" : "text-left"
+            }`}
+        >
+            <button
+                type="button"
+                onClick={onClick}
+                title={`Sorteren: ${hint}`}
+                className={`inline-flex items-center gap-1 hover:underline ${
+                    align === "right" ? "ml-auto" : ""
+                }`}
+            >
+                {label}
+                <span className="text-[10px] opacity-90" aria-hidden>
+                    {active ? (dir === "asc" ? "▲" : "▼") : "↕"}
+                </span>
+            </button>
+        </th>
     );
 }
 
