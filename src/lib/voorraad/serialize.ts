@@ -10,6 +10,7 @@ export type VoorraadMovementDto = {
 export type VoorraadItemDto = {
     id: string;
     name: string;
+    articleCode: string;
     brand: string;
     type: string;
     serialNumber: string;
@@ -20,6 +21,7 @@ export type VoorraadItemDto = {
 };
 
 export type VoorraadItemFields = {
+    articleCode: string;
     brand: string;
     type: string;
     serialNumber: string;
@@ -27,6 +29,7 @@ export type VoorraadItemFields = {
 };
 
 export function stockItemLabel(fields: {
+    articleCode?: string | null;
     brand?: string | null;
     type?: string | null;
     name?: string | null;
@@ -36,13 +39,19 @@ export function stockItemLabel(fields: {
         .map((v) => (v || "").trim())
         .filter(Boolean);
     if (parts.length) return parts.join(" ");
-    const fallback = (fields.name || fields.description || "").trim();
+    const fallback = (
+        fields.articleCode ||
+        fields.name ||
+        fields.description ||
+        ""
+    ).trim();
     return fallback || "Artikel";
 }
 
 export function serializeStockItem(row: {
     id: string;
     name: string;
+    articleCode?: string | null;
     brand?: string | null;
     type?: string | null;
     serialNumber?: string | null;
@@ -58,6 +67,7 @@ export function serializeStockItem(row: {
         createdBy?: { name: string | null } | null;
     }[];
 }): VoorraadItemDto {
+    const articleCode = (row.articleCode || "").trim();
     const brand = (row.brand || "").trim();
     const type = (row.type || "").trim();
     const serialNumber = (row.serialNumber || "").trim();
@@ -65,11 +75,13 @@ export function serializeStockItem(row: {
     return {
         id: row.id,
         name: stockItemLabel({
+            articleCode,
             brand,
             type,
             name: row.name,
             description,
         }),
+        articleCode,
         brand,
         type,
         serialNumber,

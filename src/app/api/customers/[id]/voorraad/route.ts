@@ -99,12 +99,15 @@ export async function POST(
 
         const body = (await request.json().catch(() => ({}))) as {
             name?: unknown;
+            articleCode?: unknown;
             brand?: unknown;
             type?: unknown;
             serialNumber?: unknown;
             description?: unknown;
             quantity?: unknown;
         };
+        const articleCode =
+            typeof body.articleCode === "string" ? body.articleCode.trim() : "";
         const brand = typeof body.brand === "string" ? body.brand.trim() : "";
         const type = typeof body.type === "string" ? body.type.trim() : "";
         const serialNumber =
@@ -117,11 +120,12 @@ export async function POST(
                 : "";
         const name =
             [brand, type].filter(Boolean).join(" ")
+            || articleCode
             || (typeof body.name === "string" ? body.name.trim() : "")
             || description;
-        if (!brand && !type && !name) {
+        if (!brand && !type && !articleCode && !name) {
             return NextResponse.json(
-                { error: "Vul minstens merk of type in" },
+                { error: "Vul minstens artikelcode, merk of type in" },
                 { status: 400 }
             );
         }
@@ -142,6 +146,7 @@ export async function POST(
             data: {
                 customerId: id,
                 name: name || "Artikel",
+                articleCode: articleCode || null,
                 brand: brand || null,
                 type: type || null,
                 serialNumber: serialNumber || null,

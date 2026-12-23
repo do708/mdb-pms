@@ -103,6 +103,7 @@ model CustomerStockItem {
   customerId String
   customer   Customer                 @relation(fields: [customerId], references: [id], onDelete: Cascade)
   name         String
+  articleCode  String?
   brand        String?
   type         String?
   serialNumber String?

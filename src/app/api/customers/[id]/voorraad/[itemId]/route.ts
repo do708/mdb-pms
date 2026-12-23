@@ -27,6 +27,7 @@ export async function PATCH(
 
         const body = (await request.json().catch(() => ({}))) as {
             name?: unknown;
+            articleCode?: unknown;
             brand?: unknown;
             type?: unknown;
             serialNumber?: unknown;
@@ -44,13 +45,18 @@ export async function PATCH(
                 : "";
 
         const hasFieldUpdate =
-            typeof body.brand === "string"
+            typeof body.articleCode === "string"
+            || typeof body.brand === "string"
             || typeof body.type === "string"
             || typeof body.serialNumber === "string"
             || typeof body.description === "string"
             || typeof body.name === "string";
 
         if (hasFieldUpdate && typeof body.delta === "undefined" && typeof body.quantity === "undefined") {
+            const articleCode =
+                typeof body.articleCode === "string"
+                    ? body.articleCode.trim()
+                    : item.articleCode || "";
             const brand =
                 typeof body.brand === "string"
                     ? body.brand.trim()
@@ -67,12 +73,13 @@ export async function PATCH(
                     : item.description || "";
             const name =
                 [brand, type].filter(Boolean).join(" ")
+                || articleCode
                 || (typeof body.name === "string" ? body.name.trim() : "")
                 || description
                 || item.name;
-            if (!brand && !type && !name) {
+            if (!brand && !type && !articleCode && !name) {
                 return NextResponse.json(
-                    { error: "Vul minstens merk of type in" },
+                    { error: "Vul minstens artikelcode, merk of type in" },
                     { status: 400 }
                 );
             }
@@ -80,6 +87,7 @@ export async function PATCH(
                 where: { id: itemId },
                 data: {
                     name: name || "Artikel",
+                    articleCode: articleCode || null,
                     brand: brand || null,
                     type: type || null,
                     serialNumber: serialNumber || null,

@@ -50,6 +50,7 @@ export default function CustomerVoorraadPage() {
 
     async function add(
         fields: {
+            articleCode: string;
             brand: string;
             type: string;
             serialNumber: string;

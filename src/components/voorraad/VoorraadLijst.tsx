@@ -20,6 +20,7 @@ function nlDate(iso: string) {
 }
 
 const emptyFields: VoorraadItemFields = {
+    articleCode: "",
     brand: "",
     type: "",
     serialNumber: "",
@@ -66,7 +67,14 @@ export default function VoorraadLijst({
         const q = search.trim().toLowerCase();
         if (!q) return items;
         return items.filter((i) =>
-            [i.brand, i.type, i.serialNumber, i.description, i.name]
+            [
+                i.articleCode,
+                i.brand,
+                i.type,
+                i.serialNumber,
+                i.description,
+                i.name,
+            ]
                 .join(" ")
                 .toLowerCase()
                 .includes(q)
@@ -75,7 +83,13 @@ export default function VoorraadLijst({
 
     async function addItem() {
         if (!onAdd) return;
-        if (!draft.brand.trim() && !draft.type.trim()) return;
+        if (
+            !draft.articleCode.trim()
+            && !draft.brand.trim()
+            && !draft.type.trim()
+        ) {
+            return;
+        }
         const qty = Math.max(0, Math.round(Number(newQty) || 0));
         await onAdd(draft, qty);
         setDraft(emptyFields);
@@ -123,7 +137,7 @@ export default function VoorraadLijst({
         setModal(null);
     }
 
-    const colSpan = canEdit ? 6 : 5;
+    const colSpan = canEdit ? 7 : 6;
 
     return (
         <div className="space-y-4">
@@ -131,7 +145,7 @@ export default function VoorraadLijst({
                 <input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Zoeken op merk, type of serienummer…"
+                    placeholder="Zoeken op artikelcode, merk, type…"
                     className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 />
                 <p className="text-xs text-slate-500">
@@ -144,7 +158,18 @@ export default function VoorraadLijst({
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         Artikel toevoegen
                     </p>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-7">
+                        <input
+                            value={draft.articleCode}
+                            onChange={(e) =>
+                                setDraft((d) => ({
+                                    ...d,
+                                    articleCode: e.target.value,
+                                }))
+                            }
+                            placeholder="Artikelcode"
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-mono"
+                        />
                         <input
                             value={draft.brand}
                             onChange={(e) =>
@@ -196,7 +221,11 @@ export default function VoorraadLijst({
                             type="button"
                             disabled={
                                 busy
-                                || (!draft.brand.trim() && !draft.type.trim())
+                                || (
+                                    !draft.articleCode.trim()
+                                    && !draft.brand.trim()
+                                    && !draft.type.trim()
+                                )
                             }
                             onClick={() => void addItem()}
                             className="rounded-xl bg-[#0066FF] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
@@ -208,9 +237,12 @@ export default function VoorraadLijst({
             ) : null}
 
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full min-w-[48rem] text-left text-sm">
+                <table className="w-full min-w-[52rem] text-left text-sm">
                     <thead>
                         <tr className="border-b bg-[#0066FF] text-white">
+                            <th className="px-3 py-2 font-semibold">
+                                Artikelcode
+                            </th>
                             <th className="px-3 py-2 font-semibold">Merk</th>
                             <th className="px-3 py-2 font-semibold">Type</th>
                             <th className="px-3 py-2 font-semibold">
@@ -494,12 +526,23 @@ function FragmentRow({
         const next = Object.values(partial)[0] ?? "";
         if (
             !window.confirm(
-                `${label === "serialNumber" ? "Serienummer" : label === "description" ? "Omschrijving" : label === "brand" ? "Merk" : "Type"} wijzigen naar “${next || "—"}”?`
+                `${
+                    label === "articleCode"
+                        ? "Artikelcode"
+                        : label === "serialNumber"
+                          ? "Serienummer"
+                          : label === "description"
+                            ? "Omschrijving"
+                            : label === "brand"
+                              ? "Merk"
+                              : "Type"
+                } wijzigen naar “${next || "—"}”?`
             )
         ) {
             return;
         }
         void onUpdate?.(item.id, {
+            articleCode: item.articleCode,
             brand: item.brand,
             type: item.type,
             serialNumber: item.serialNumber,
@@ -529,6 +572,14 @@ function FragmentRow({
                     zebra ? "bg-slate-50" : "bg-white"
                 } ${item.quantity === 0 ? "text-slate-400" : ""}`}
             >
+                <td className="px-3 py-2 align-top font-mono text-xs font-medium text-slate-900">
+                    <CellField
+                        value={item.articleCode}
+                        canEdit={canEdit}
+                        onSave={(articleCode) => save({ articleCode })}
+                        placeholder="Artikelcode"
+                    />
+                </td>
                 <td className="px-3 py-2 align-top font-medium text-slate-900">
                     <CellField
                         value={item.brand}
