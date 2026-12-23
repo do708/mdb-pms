@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
+import {
+    stockItemLabel,
+    type VoorraadItemDto,
+    type VoorraadItemFields,
+} from "@/lib/voorraad/serialize";
 
 function nlDate(iso: string) {
     const d = new Date(iso);
@@ -15,19 +19,26 @@ function nlDate(iso: string) {
     });
 }
 
+const emptyFields: VoorraadItemFields = {
+    brand: "",
+    type: "",
+    serialNumber: "",
+    description: "",
+};
+
 export default function VoorraadLijst({
     items,
     canEdit,
     onAdd,
-    onRename,
+    onUpdate,
     onAdjust,
     onDelete,
     busy,
 }: {
     items: VoorraadItemDto[];
     canEdit: boolean;
-    onAdd?: (name: string, quantity: number) => Promise<void>;
-    onRename?: (id: string, name: string) => Promise<void>;
+    onAdd?: (fields: VoorraadItemFields, quantity: number) => Promise<void>;
+    onUpdate?: (id: string, fields: VoorraadItemFields) => Promise<void>;
     onAdjust?: (
         id: string,
         delta: number,
@@ -37,12 +48,12 @@ export default function VoorraadLijst({
     busy?: boolean;
 }) {
     const [search, setSearch] = useState("");
-    const [newName, setNewName] = useState("");
+    const [draft, setDraft] = useState<VoorraadItemFields>(emptyFields);
     const [newQty, setNewQty] = useState("0");
     const [openHistory, setOpenHistory] = useState<string | null>(null);
     const [modal, setModal] = useState<{
         id: string;
-        name: string;
+        label: string;
         mode: "out" | "in";
         stock: number;
     } | null>(null);
@@ -53,23 +64,27 @@ export default function VoorraadLijst({
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         if (!q) return items;
-        return items.filter((i) => i.name.toLowerCase().includes(q));
+        return items.filter((i) =>
+            [i.brand, i.type, i.serialNumber, i.description, i.name]
+                .join(" ")
+                .toLowerCase()
+                .includes(q)
+        );
     }, [items, search]);
 
     async function addItem() {
         if (!onAdd) return;
-        const name = newName.trim();
-        if (!name) return;
+        if (!draft.brand.trim() && !draft.type.trim()) return;
         const qty = Math.max(0, Math.round(Number(newQty) || 0));
-        await onAdd(name, qty);
-        setNewName("");
+        await onAdd(draft, qty);
+        setDraft(emptyFields);
         setNewQty("0");
     }
 
     function openUse(item: VoorraadItemDto, mode: "out" | "in") {
         setModal({
             id: item.id,
-            name: item.name,
+            label: stockItemLabel(item),
             mode,
             stock: item.quantity,
         });
@@ -107,13 +122,15 @@ export default function VoorraadLijst({
         setModal(null);
     }
 
+    const colSpan = canEdit ? 6 : 5;
+
     return (
         <div className="space-y-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Zoeken in de lijst…"
+                    placeholder="Zoeken op merk, type of serienummer…"
                     className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 />
                 <p className="text-xs text-slate-500">
@@ -126,27 +143,60 @@ export default function VoorraadLijst({
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         Artikel toevoegen
                     </p>
-                    <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
                         <input
-                            value={newName}
-                            onChange={(e) => setNewName(e.target.value)}
-                            placeholder="Bijv. Samsung QM55C of PFW4500"
-                            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") void addItem();
-                            }}
+                            value={draft.brand}
+                            onChange={(e) =>
+                                setDraft((d) => ({ ...d, brand: e.target.value }))
+                            }
+                            placeholder="Merk"
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                        />
+                        <input
+                            value={draft.type}
+                            onChange={(e) =>
+                                setDraft((d) => ({ ...d, type: e.target.value }))
+                            }
+                            placeholder="Type"
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                        />
+                        <input
+                            value={draft.serialNumber}
+                            onChange={(e) =>
+                                setDraft((d) => ({
+                                    ...d,
+                                    serialNumber: e.target.value,
+                                }))
+                            }
+                            placeholder="Serienummer"
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                        />
+                        <input
+                            value={draft.description}
+                            onChange={(e) =>
+                                setDraft((d) => ({
+                                    ...d,
+                                    description: e.target.value,
+                                }))
+                            }
+                            placeholder="Omschrijving"
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm lg:col-span-1 sm:col-span-2"
                         />
                         <input
                             type="number"
                             min={0}
                             value={newQty}
                             onChange={(e) => setNewQty(e.target.value)}
-                            className="w-24 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                            placeholder="Aantal"
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                             title="Aantal"
                         />
                         <button
                             type="button"
-                            disabled={busy || !newName.trim()}
+                            disabled={
+                                busy
+                                || (!draft.brand.trim() && !draft.type.trim())
+                            }
                             onClick={() => void addItem()}
                             className="rounded-xl bg-[#0066FF] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                         >
@@ -157,11 +207,18 @@ export default function VoorraadLijst({
             ) : null}
 
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full min-w-[36rem] text-left text-sm">
+                <table className="w-full min-w-[48rem] text-left text-sm">
                     <thead>
                         <tr className="border-b bg-[#0066FF] text-white">
-                            <th className="px-3 py-2 font-semibold">Artikel</th>
-                            <th className="w-24 px-3 py-2 text-right font-semibold">
+                            <th className="px-3 py-2 font-semibold">Merk</th>
+                            <th className="px-3 py-2 font-semibold">Type</th>
+                            <th className="px-3 py-2 font-semibold">
+                                Serienummer
+                            </th>
+                            <th className="px-3 py-2 font-semibold">
+                                Omschrijving
+                            </th>
+                            <th className="w-20 px-3 py-2 text-right font-semibold">
                                 Aantal
                             </th>
                             {canEdit ? (
@@ -175,7 +232,7 @@ export default function VoorraadLijst({
                         {filtered.length === 0 ? (
                             <tr>
                                 <td
-                                    colSpan={canEdit ? 3 : 2}
+                                    colSpan={colSpan}
                                     className="px-3 py-8 text-center text-slate-500"
                                 >
                                     Nog geen voorraad.{" "}
@@ -192,12 +249,13 @@ export default function VoorraadLijst({
                                     zebra={i % 2 === 1}
                                     canEdit={canEdit}
                                     historyOpen={openHistory === item.id}
+                                    colSpan={colSpan}
                                     onToggleHistory={() =>
                                         setOpenHistory((cur) =>
                                             cur === item.id ? null : item.id
                                         )
                                     }
-                                    onRename={onRename}
+                                    onUpdate={onUpdate}
                                     onDelete={onDelete}
                                     onUse={() => openUse(item, "out")}
                                     onAddStock={() => openUse(item, "in")}
@@ -218,7 +276,7 @@ export default function VoorraadLijst({
                                 : "Voorraad bijboeken"}
                         </h3>
                         <p className="mt-1 text-sm text-slate-600">
-                            {modal.name} — nu {modal.stock} stuks
+                            {modal.label} — nu {modal.stock} stuks
                         </p>
                         <label className="mt-3 block text-sm">
                             Aantal
@@ -279,13 +337,66 @@ export default function VoorraadLijst({
     );
 }
 
+function CellField({
+    value,
+    canEdit,
+    onSave,
+    placeholder,
+}: {
+    value: string;
+    canEdit: boolean;
+    onSave: (next: string) => void;
+    placeholder?: string;
+}) {
+    const [editing, setEditing] = useState(false);
+    const [text, setText] = useState(value);
+
+    if (!canEdit) {
+        return <span>{value || "—"}</span>;
+    }
+
+    if (!editing) {
+        return (
+            <button
+                type="button"
+                className="w-full text-left hover:underline"
+                onClick={() => {
+                    setText(value);
+                    setEditing(true);
+                }}
+            >
+                {value || (
+                    <span className="text-slate-400">{placeholder || "—"}</span>
+                )}
+            </button>
+        );
+    }
+
+    return (
+        <input
+            className="w-full rounded-lg border px-2 py-1 text-sm"
+            value={text}
+            autoFocus
+            onChange={(e) => setText(e.target.value)}
+            onBlur={() => {
+                setEditing(false);
+                if (text.trim() !== value) onSave(text.trim());
+            }}
+            onKeyDown={(e) => {
+                if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+            }}
+        />
+    );
+}
+
 function FragmentRow({
     item,
     zebra,
     canEdit,
     historyOpen,
+    colSpan,
     onToggleHistory,
-    onRename,
+    onUpdate,
     onDelete,
     onUse,
     onAddStock,
@@ -295,15 +406,23 @@ function FragmentRow({
     zebra: boolean;
     canEdit: boolean;
     historyOpen: boolean;
+    colSpan: number;
     onToggleHistory: () => void;
-    onRename?: (id: string, name: string) => Promise<void>;
+    onUpdate?: (id: string, fields: VoorraadItemFields) => Promise<void>;
     onDelete?: (id: string) => Promise<void>;
     onUse: () => void;
     onAddStock: () => void;
     busy?: boolean;
 }) {
-    const [editing, setEditing] = useState(false);
-    const [name, setName] = useState(item.name);
+    function save(partial: Partial<VoorraadItemFields>) {
+        void onUpdate?.(item.id, {
+            brand: item.brand,
+            type: item.type,
+            serialNumber: item.serialNumber,
+            description: item.description,
+            ...partial,
+        });
+    }
 
     return (
         <>
@@ -312,38 +431,37 @@ function FragmentRow({
                     zebra ? "bg-slate-50" : "bg-white"
                 } ${item.quantity === 0 ? "text-slate-400" : ""}`}
             >
+                <td className="px-3 py-2 align-top font-medium text-slate-900">
+                    <CellField
+                        value={item.brand}
+                        canEdit={canEdit}
+                        onSave={(brand) => save({ brand })}
+                        placeholder="Merk"
+                    />
+                </td>
                 <td className="px-3 py-2 align-top">
-                    {canEdit && editing ? (
-                        <input
-                            className="w-full rounded-lg border px-2 py-1 text-sm"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            onBlur={() => {
-                                setEditing(false);
-                                if (name.trim() && name.trim() !== item.name) {
-                                    void onRename?.(item.id, name.trim());
-                                } else {
-                                    setName(item.name);
-                                }
-                            }}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    (e.target as HTMLInputElement).blur();
-                                }
-                            }}
-                            autoFocus
-                        />
-                    ) : (
-                        <button
-                            type="button"
-                            className={`text-left font-medium text-slate-900 ${
-                                canEdit ? "hover:underline" : ""
-                            }`}
-                            onClick={() => canEdit && setEditing(true)}
-                        >
-                            {item.name}
-                        </button>
-                    )}
+                    <CellField
+                        value={item.type}
+                        canEdit={canEdit}
+                        onSave={(type) => save({ type })}
+                        placeholder="Type"
+                    />
+                </td>
+                <td className="px-3 py-2 align-top font-mono text-xs">
+                    <CellField
+                        value={item.serialNumber}
+                        canEdit={canEdit}
+                        onSave={(serialNumber) => save({ serialNumber })}
+                        placeholder="Serienummer"
+                    />
+                </td>
+                <td className="px-3 py-2 align-top text-slate-600">
+                    <CellField
+                        value={item.description}
+                        canEdit={canEdit}
+                        onSave={(description) => save({ description })}
+                        placeholder="Omschrijving"
+                    />
                 </td>
                 <td className="px-3 py-2 text-right align-top">
                     <span
@@ -388,7 +506,7 @@ function FragmentRow({
                                 onClick={() => {
                                     if (
                                         window.confirm(
-                                            `${item.name} uit de lijst halen?`
+                                            `${stockItemLabel(item)} uit de lijst halen?`
                                         )
                                     ) {
                                         void onDelete?.(item.id);
@@ -404,7 +522,7 @@ function FragmentRow({
             </tr>
             {historyOpen && item.movements.length > 0 ? (
                 <tr className="border-b border-slate-100 bg-slate-50/80">
-                    <td colSpan={canEdit ? 3 : 2} className="px-3 py-2">
+                    <td colSpan={colSpan} className="px-3 py-2">
                         <ul className="space-y-1 text-xs text-slate-600">
                             {item.movements.map((m) => (
                                 <li key={m.id}>
@@ -436,7 +554,7 @@ function FragmentRow({
             ) : historyOpen ? (
                 <tr className="border-b bg-slate-50/80">
                     <td
-                        colSpan={canEdit ? 3 : 2}
+                        colSpan={colSpan}
                         className="px-3 py-2 text-xs text-slate-500"
                     >
                         Nog geen mutaties.

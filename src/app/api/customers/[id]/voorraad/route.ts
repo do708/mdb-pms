@@ -99,12 +99,29 @@ export async function POST(
 
         const body = (await request.json().catch(() => ({}))) as {
             name?: unknown;
+            brand?: unknown;
+            type?: unknown;
+            serialNumber?: unknown;
+            description?: unknown;
             quantity?: unknown;
         };
-        const name = typeof body.name === "string" ? body.name.trim() : "";
-        if (!name) {
+        const brand = typeof body.brand === "string" ? body.brand.trim() : "";
+        const type = typeof body.type === "string" ? body.type.trim() : "";
+        const serialNumber =
+            typeof body.serialNumber === "string"
+                ? body.serialNumber.trim()
+                : "";
+        const description =
+            typeof body.description === "string"
+                ? body.description.trim()
+                : "";
+        const name =
+            [brand, type].filter(Boolean).join(" ")
+            || (typeof body.name === "string" ? body.name.trim() : "")
+            || description;
+        if (!brand && !type && !name) {
             return NextResponse.json(
-                { error: "Vul een artikelnaam in, bijv. Samsung QM55C" },
+                { error: "Vul minstens merk of type in" },
                 { status: 400 }
             );
         }
@@ -124,7 +141,11 @@ export async function POST(
         const created = await prisma.customerStockItem.create({
             data: {
                 customerId: id,
-                name,
+                name: name || "Artikel",
+                brand: brand || null,
+                type: type || null,
+                serialNumber: serialNumber || null,
+                description: description || null,
                 quantity,
                 sortOrder: (last?.sortOrder ?? 0) + 1,
             },

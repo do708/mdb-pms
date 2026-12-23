@@ -48,13 +48,21 @@ export default function CustomerVoorraadPage() {
         setTimeout(() => setCopied(false), 2000);
     }
 
-    async function add(name: string, quantity: number) {
+    async function add(
+        fields: {
+            brand: string;
+            type: string;
+            serialNumber: string;
+            description: string;
+        },
+        quantity: number
+    ) {
         setBusy(true);
         try {
             const res = await fetch(`/api/customers/${id}/voorraad`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, quantity }),
+                body: JSON.stringify({ ...fields, quantity }),
             });
             const data = await res.json();
             if (!res.ok) {
@@ -140,7 +148,7 @@ export default function CustomerVoorraadPage() {
                     canEdit
                     busy={busy}
                     onAdd={add}
-                    onRename={(itemId, n) => patch(itemId, { name: n })}
+                    onUpdate={(itemId, fields) => patch(itemId, fields)}
                     onAdjust={(itemId, delta, destination) =>
                         patch(itemId, { delta, destination })
                     }

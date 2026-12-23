@@ -102,8 +102,12 @@ model CustomerStockItem {
   id         String                   @id @default(cuid())
   customerId String
   customer   Customer                 @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  name       String
-  quantity   Int                      @default(0)
+  name         String
+  brand        String?
+  type         String?
+  serialNumber String?
+  description  String?
+  quantity     Int                      @default(0)
   sortOrder  Int                      @default(0)
   createdAt  DateTime                 @default(now())
   updatedAt  DateTime                 @updatedAt

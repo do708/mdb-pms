@@ -27,6 +27,10 @@ export async function PATCH(
 
         const body = (await request.json().catch(() => ({}))) as {
             name?: unknown;
+            brand?: unknown;
+            type?: unknown;
+            serialNumber?: unknown;
+            description?: unknown;
             quantity?: unknown;
             delta?: unknown;
             destination?: unknown;
@@ -37,17 +41,48 @@ export async function PATCH(
                 ? body.destination.trim()
                 : "";
 
-        if (typeof body.name === "string") {
-            const name = body.name.trim();
-            if (!name) {
+        const hasFieldUpdate =
+            typeof body.brand === "string"
+            || typeof body.type === "string"
+            || typeof body.serialNumber === "string"
+            || typeof body.description === "string"
+            || typeof body.name === "string";
+
+        if (hasFieldUpdate && typeof body.delta === "undefined" && typeof body.quantity === "undefined") {
+            const brand =
+                typeof body.brand === "string"
+                    ? body.brand.trim()
+                    : item.brand || "";
+            const type =
+                typeof body.type === "string" ? body.type.trim() : item.type || "";
+            const serialNumber =
+                typeof body.serialNumber === "string"
+                    ? body.serialNumber.trim()
+                    : item.serialNumber || "";
+            const description =
+                typeof body.description === "string"
+                    ? body.description.trim()
+                    : item.description || "";
+            const name =
+                [brand, type].filter(Boolean).join(" ")
+                || (typeof body.name === "string" ? body.name.trim() : "")
+                || description
+                || item.name;
+            if (!brand && !type && !name) {
                 return NextResponse.json(
-                    { error: "Artikelnaam mag niet leeg zijn" },
+                    { error: "Vul minstens merk of type in" },
                     { status: 400 }
                 );
             }
             const updated = await prisma.customerStockItem.update({
                 where: { id: itemId },
-                data: { name },
+                data: {
+                    name: name || "Artikel",
+                    brand: brand || null,
+                    type: type || null,
+                    serialNumber: serialNumber || null,
+                    description: description || null,
+                },
                 include: {
                     movements: {
                         orderBy: { createdAt: "desc" },

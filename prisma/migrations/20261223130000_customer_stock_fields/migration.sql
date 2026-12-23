@@ -1,0 +1,4 @@
+ALTER TABLE "CustomerStockItem" ADD COLUMN IF NOT EXISTS "brand" TEXT;
+ALTER TABLE "CustomerStockItem" ADD COLUMN IF NOT EXISTS "type" TEXT;
+ALTER TABLE "CustomerStockItem" ADD COLUMN IF NOT EXISTS "serialNumber" TEXT;
+ALTER TABLE "CustomerStockItem" ADD COLUMN IF NOT EXISTS "description" TEXT;
