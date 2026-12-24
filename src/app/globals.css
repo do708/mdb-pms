@@ -69,6 +69,23 @@ body {
   border-radius: 0.15rem;
 }
 
+.planning-stagiaire-off {
+  background:
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - 1.5px),
+      #cbd5e1 50%,
+      transparent calc(50% + 1.5px)
+    ),
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1.5px),
+      #cbd5e1 50%,
+      transparent calc(50% + 1.5px)
+    ),
+    rgba(241, 245, 249, 0.72);
+}
+
 /* Grotere invoervelden op mobiel (monteurs) */
 @media (max-width: 1023px) {
   input,

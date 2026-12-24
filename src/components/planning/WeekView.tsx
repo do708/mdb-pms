@@ -14,6 +14,7 @@ import {
 import {
     STAFF_KIND_LABELS,
     compareStaffForPlanning,
+    isStagiaireOffDay,
     parseStaffKind,
     type StaffKind,
 } from "@/constants/staffKind";
@@ -134,7 +135,13 @@ interface WeekViewProps {
     /** Vrije agenda-items (geen werkbon) */
     events?: any[];
     // Alle monteurs (zodat ook lege monteurs een rij krijgen)
-    engineers?: { id: string; name: string | null; staffKind?: string }[];
+    engineers?: {
+        id: string;
+        name: string | null;
+        staffKind?: string;
+        stagiaireUntil?: string | Date | null;
+        stagiaireDays?: unknown;
+    }[];
     /**
      * Alleen kolommen uit `engineers`. Geen extra rijen uit assignedUser /
      * extraEngineers / agenda / verlof. Voor rol monteur: eigen planning.
@@ -720,12 +727,16 @@ export default function WeekView({
             id: string;
             name: string | null;
             staffKind?: string;
+            stagiaireUntil?: string | Date | null;
+            stagiaireDays?: unknown;
         };
         const byId = new Map<string, PlannerUser>();
         const add = (
             id: string | null | undefined,
             name?: string | null,
-            staffKind?: string
+            staffKind?: string,
+            stagiaireUntil?: string | Date | null,
+            stagiaireDays?: unknown
         ) => {
             if (!id) return;
             const prev = byId.get(id);
@@ -734,6 +745,10 @@ export default function WeekView({
                     ...prev,
                     name: prev.name || name || null,
                     staffKind: prev.staffKind || staffKind,
+                    stagiaireUntil:
+                        prev.stagiaireUntil ?? stagiaireUntil ?? null,
+                    stagiaireDays:
+                        prev.stagiaireDays ?? stagiaireDays,
                 });
                 return;
             }
@@ -741,11 +756,19 @@ export default function WeekView({
                 id,
                 name: name ?? null,
                 staffKind,
+                stagiaireUntil: stagiaireUntil ?? null,
+                stagiaireDays,
             });
         };
 
         for (const e of engineers) {
-            add(e.id, e.name, e.staffKind);
+            add(
+                e.id,
+                e.name,
+                e.staffKind,
+                e.stagiaireUntil,
+                e.stagiaireDays
+            );
         }
 
         // Wie deze week nog een klus, agenda-item of verlof heeft, blijft
@@ -1319,6 +1342,13 @@ export default function WeekView({
                                                 /ziek/i.test(
                                                     String(verlof.type || "")
                                                 );
+                                            const stagiaireOff =
+                                                isStagiaireOffDay(
+                                                    user.staffKind,
+                                                    user.stagiaireUntil,
+                                                    iso,
+                                                    user.stagiaireDays
+                                                );
 
                                             return (
                                                 <div
@@ -1338,6 +1368,11 @@ export default function WeekView({
                                                             ${
                                                                 verlof
                                                                     ? "border-orange-200"
+                                                                    : ""
+                                                            }
+                                                            ${
+                                                                stagiaireOff
+                                                                    ? "bg-slate-100/90"
                                                                     : ""
                                                             }
                                                             ${
@@ -1582,6 +1617,19 @@ export default function WeekView({
                                                                 : undefined
                                                         }
                                                     >
+                                                        {stagiaireOff ? (
+                                                            <div
+                                                                className="
+                                                                    planning-stagiaire-off
+                                                                    absolute inset-0 z-[1]
+                                                                    pointer-events-none
+                                                                    rounded-xl
+                                                                "
+                                                                title="Stagiair werkt deze dag niet (volgens gebruikersinstelling). Kantoor kan toch inplannen."
+                                                                aria-hidden
+                                                            />
+                                                        ) : null}
+
                                                         {!verlofBezetHeleDag(verlof) &&
                                                             uurLijnen.map(
                                                                 (uur) => {

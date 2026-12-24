@@ -38,7 +38,7 @@ import { amsterdamLocalToDate, formatAmsterdamDateIso } from "@/lib/datetime/ams
 import {
     compareStaffForPlanning,
     isSchedulableInWeek,
-    isSchedulableOnDay,
+    isStagiaireOffDay,
 } from "@/constants/staffKind";
 import { sickLeaveIdFromPlanningId } from "@/lib/ziekte/serialize";
 
@@ -532,6 +532,25 @@ function PlanningPageContent(){
         x?: number;
         y?: number;
     }) {
+        if (args.engineerId) {
+            const targetEngineer = allEngineers.find(
+                (e: { id: string }) => e.id === args.engineerId
+            );
+            if (
+                targetEngineer
+                && isStagiaireOffDay(
+                    targetEngineer.staffKind,
+                    targetEngineer.stagiaireUntil,
+                    args.dateIso,
+                    targetEngineer.stagiaireDays
+                )
+                && !window.confirm(
+                    "Deze stagiair werkt deze dag normaal niet. Toch inplannen?"
+                )
+            ) {
+                return;
+            }
+        }
         if (woClipboard && canEdit) {
             setActivityMenu({
                 target: {
@@ -928,6 +947,24 @@ function PlanningPageContent(){
             return;
         }
 
+        const targetEngineer = allEngineers.find(
+            (e: { id: string }) => e.id === args.engineerId
+        );
+        if (
+            targetEngineer
+            && isStagiaireOffDay(
+                targetEngineer.staffKind,
+                targetEngineer.stagiaireUntil,
+                args.dateIso,
+                targetEngineer.stagiaireDays
+            )
+            && !window.confirm(
+                "Deze stagiair werkt deze dag normaal niet. Toch inplannen?"
+            )
+        ) {
+            return;
+        }
+
         if (!voorstelGeldig()) {
             alert(
                 "Vul eerst aantal monteurs, starttijd en duur (uren) in het voorstel hierboven."
@@ -1066,16 +1103,16 @@ function PlanningPageContent(){
         );
         if (
             targetEngineer
-            && !isSchedulableOnDay(
+            && isStagiaireOffDay(
                 targetEngineer.staffKind,
                 targetEngineer.stagiaireUntil,
                 args.dateIso,
                 targetEngineer.stagiaireDays
             )
+            && !window.confirm(
+                "Deze stagiair werkt deze dag normaal niet. Toch inplannen?"
+            )
         ) {
-            alert(
-                "Deze stagiair is op deze dag niet inplanbaar (stagedag of einddatum)."
-            );
             return;
         }
 
@@ -1363,16 +1400,16 @@ function PlanningPageContent(){
             );
             if (
                 targetEngineer
-                && !isSchedulableOnDay(
+                && isStagiaireOffDay(
                     targetEngineer.staffKind,
                     targetEngineer.stagiaireUntil,
                     args.dateIso,
                     targetEngineer.stagiaireDays
                 )
+                && !window.confirm(
+                    "Deze stagiair werkt deze dag normaal niet. Toch inplannen?"
+                )
             ) {
-                alert(
-                    "Deze stagiair is op deze dag niet inplanbaar (stagedag of einddatum)."
-                );
                 return;
             }
         }

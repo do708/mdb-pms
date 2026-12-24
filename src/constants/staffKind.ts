@@ -177,6 +177,24 @@ export function isSchedulableOnDay(
     return days.includes(wd);
 }
 
+/** Stagiair die volgens gebruikersinstelling die dag niet werkt (wel te overrulen). */
+export function isStagiaireOffDay(
+    staffKind: string | null | undefined,
+    stagiaireUntil: string | Date | null | undefined,
+    dayIso: string,
+    stagiaireDays?: unknown
+): boolean {
+    if (parseStaffKind(staffKind) !== "stagiaire") {
+        return false;
+    }
+    return !isSchedulableOnDay(
+        staffKind,
+        stagiaireUntil,
+        dayIso,
+        stagiaireDays
+    );
+}
+
 /** Zichtbaar in een week als op minstens één dag van die week inplanbaar. */
 export function isSchedulableInWeek(
     staffKind: string | null | undefined,
