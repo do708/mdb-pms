@@ -11,6 +11,7 @@ import {
     vacationItemsFromForms,
     yearFromDateKey,
 } from "@/lib/reports/vacation";
+import { loadVacationCarryLookup } from "@/lib/reports/vacationCarryover";
 
 
 
@@ -137,10 +138,12 @@ export async function GET(
                         },
                     },
                 });
+            const carry = await loadVacationCarryLookup();
             vacation = vacationBalanceForUser(
                 vacationItemsFromForms(vacationForms),
                 form.userId,
-                year
+                year,
+                carry
             );
             thisRequestDays = range
                 ? vacationDaysForRequest(

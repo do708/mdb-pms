@@ -21,6 +21,7 @@ import {
     vacationItemsFromForms,
     yearFromDateKey,
 } from "@/lib/reports/vacation";
+import { loadVacationCarryLookup } from "@/lib/reports/vacationCarryover";
 
 
 
@@ -122,6 +123,7 @@ export async function GET(){
             });
 
         const vacationLeaves = vacationItemsFromForms(vacationForms);
+        const carry = await loadVacationCarryLookup();
 
         const withVacation = forms.map((form) => {
             if (form.type !== "verlof") {
@@ -133,7 +135,8 @@ export async function GET(){
             const vacation = vacationBalanceForUser(
                 vacationLeaves,
                 form.user.id,
-                year
+                year,
+                carry
             );
             const thisRequestDays =
                 range && isVakantiedagen(data.typeVerlof)

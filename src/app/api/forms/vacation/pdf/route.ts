@@ -9,6 +9,7 @@ import {
     vacationItemsFromForms,
     yearFromDateKey,
 } from "@/lib/reports/vacation";
+import { loadVacationCarryLookup } from "@/lib/reports/vacationCarryover";
 
 export async function GET(request: NextRequest) {
     const guard = await requireApiUser();
@@ -45,7 +46,13 @@ export async function GET(request: NextRequest) {
         });
 
         const leaves = vacationItemsFromForms(vacationForms);
-        const vacation = vacationBalanceForUser(leaves, guard.user.id, year);
+        const carry = await loadVacationCarryLookup();
+        const vacation = vacationBalanceForUser(
+            leaves,
+            guard.user.id,
+            year,
+            carry
+        );
         if (vacation.name === "Onbekend") {
             vacation.name = guard.user.name ?? "Onbekend";
         }

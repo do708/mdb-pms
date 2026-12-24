@@ -32,7 +32,27 @@ export type VacationBalance = {
     remaining: number;
     pending: number;
     remainingFromPreviousYear: number;
+    /** true als kantoor het meenemen naar dit jaar heeft vastgelegd */
+    carryoverSet?: boolean;
 };
+
+/** userId → (jaar waarnaar meegenomen → dagen) */
+export type VacationCarryLookup = Map<string, Map<number, number>>;
+
+export function carryDaysIntoYear(
+    lookup: VacationCarryLookup | undefined,
+    userId: string,
+    year: number
+): number | undefined {
+    const byYear = lookup?.get(userId);
+    if (!byYear?.has(year)) {
+        return undefined;
+    }
+    const days = byYear.get(year);
+    return typeof days === "number" && Number.isFinite(days)
+        ? Math.max(0, days)
+        : undefined;
+}
 
 export function isVakantiedagen(type: unknown): boolean {
     if (typeof type !== "string") {
@@ -364,32 +384,43 @@ function earliestVacationYear(
 function remainingFromPreviousYear(
     leaves: VacationLeaveItem[],
     userId: string,
-    year: number
-): number {
+    year: number,
+    carry?: VacationCarryLookup
+): { days: number; set: boolean } {
+    const explicit = carryDaysIntoYear(carry, userId, year);
+    if (explicit !== undefined) {
+        return { days: explicit, set: true };
+    }
+
     const earliest = earliestVacationYear(leaves, userId);
     const walkFrom = earliest == null ? year : Math.min(earliest, year);
 
     let remainingPrev = 0;
     for (let y = walkFrom; y < year; y += 1) {
+        const intoYear = carryDaysIntoYear(carry, userId, y);
+        if (intoYear !== undefined) {
+            remainingPrev = intoYear;
+        }
         const { used } = usedAndPendingVacationInYear(leaves, userId, y);
         const entitled = VACATION_DAYS_PER_YEAR + remainingPrev;
         remainingPrev = Math.max(0, entitled - used);
     }
-    return remainingPrev;
+    return { days: remainingPrev, set: false };
 }
 
 export function vacationBalanceForUser(
     leaves: VacationLeaveItem[],
     userId: string,
-    year: number
+    year: number,
+    carry?: VacationCarryLookup
 ): VacationBalance {
     const { used, pending, name } = usedAndPendingVacationInYear(
         leaves,
         userId,
         year
     );
-    const carried = remainingFromPreviousYear(leaves, userId, year);
-    const entitled = VACATION_DAYS_PER_YEAR + carried;
+    const carried = remainingFromPreviousYear(leaves, userId, year, carry);
+    const entitled = VACATION_DAYS_PER_YEAR + carried.days;
 
     return {
         userId,
@@ -399,13 +430,15 @@ export function vacationBalanceForUser(
         used,
         remaining: Math.max(0, entitled - used),
         pending,
-        remainingFromPreviousYear: carried,
+        remainingFromPreviousYear: carried.days,
+        carryoverSet: carried.set,
     };
 }
 
 export function vacationBalances(
     leaves: VacationLeaveItem[],
-    year: number
+    year: number,
+    carry?: VacationCarryLookup
 ): VacationBalance[] {
     const ids = new Set<string>();
     for (const item of leaves) {
@@ -424,7 +457,7 @@ export function vacationBalances(
     }
 
     return [...ids]
-        .map((id) => vacationBalanceForUser(leaves, id, year))
+        .map((id) => vacationBalanceForUser(leaves, id, year, carry))
         .sort((a, b) => a.name.localeCompare(b.name, "nl"));
 }
 
@@ -432,7 +465,8 @@ export function applyVacationToEngineers(
     engineers: EngineerPeriodTotals[],
     leaves: VacationLeaveItem[],
     year: number,
-    engineerFilter: string
+    engineerFilter: string,
+    carry?: VacationCarryLookup
 ): EngineerPeriodTotals[] {
     const map = new Map(engineers.map((row) => [row.id, { ...row }]));
     const filteredLeaves =
@@ -440,7 +474,7 @@ export function applyVacationToEngineers(
             ? leaves
             : leaves.filter((item) => item.userId === engineerFilter);
 
-    for (const balance of vacationBalances(filteredLeaves, year)) {
+    for (const balance of vacationBalances(filteredLeaves, year, carry)) {
         const existing = map.get(balance.userId);
         if (existing) {
             existing.vacationUsed = balance.used;

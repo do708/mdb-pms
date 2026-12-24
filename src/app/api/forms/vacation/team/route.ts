@@ -4,12 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import {
     VACATION_DAYS_PER_YEAR,
+    carryDaysIntoYear,
     vacationBalanceForUser,
     vacationBalances,
     vacationItemsFromForms,
     yearFromDateKey,
     type VacationBalance,
 } from "@/lib/reports/vacation";
+import { loadVacationCarryLookup } from "@/lib/reports/vacationCarryover";
 
 export async function GET(request: NextRequest) {
     const guard = await requireApiRole(["admin", "office"]);
@@ -25,7 +27,7 @@ export async function GET(request: NextRequest) {
                 : null
         );
 
-        const [engineers, vacationForms] = await Promise.all([
+        const [engineers, vacationForms, carry] = await Promise.all([
             prisma.user.findMany({
                 where: {
                     active: true,
@@ -61,29 +63,49 @@ export async function GET(request: NextRequest) {
                     },
                 },
             }),
+            loadVacationCarryLookup(),
         ]);
 
         const leaves = vacationItemsFromForms(vacationForms);
         const byId = new Map<string, VacationBalance>(
-            vacationBalances(leaves, year).map((row) => [row.userId, row])
+            vacationBalances(leaves, year, carry).map((row) => [row.userId, row])
         );
 
+        const nextYear = year + 1;
         const balances = engineers.map((engineer) => {
             const existing = byId.get(engineer.id);
-            if (existing) {
-                return {
+            const balance = existing
+                ? {
                     ...existing,
                     name: engineer.name ?? existing.name,
+                }
+                : {
+                    ...vacationBalanceForUser(
+                        leaves,
+                        engineer.id,
+                        year,
+                        carry
+                    ),
+                    name: engineer.name ?? "Onbekend",
                 };
-            }
-            const empty = vacationBalanceForUser(leaves, engineer.id, year);
+            const carryToNext = carryDaysIntoYear(
+                carry,
+                engineer.id,
+                nextYear
+            );
             return {
-                ...empty,
-                name: engineer.name ?? empty.name,
+                ...balance,
+                carryToNextYear: carryToNext ?? null,
+                carryToNextYearSet: carryToNext !== undefined,
             };
         });
 
-        const years = new Set<number>([year, new Date().getFullYear()]);
+        const years = new Set<number>([
+            year,
+            nextYear,
+            new Date().getFullYear(),
+            new Date().getFullYear() + 1,
+        ]);
         for (const item of leaves) {
             years.add(yearFromDateKey(item.from));
             years.add(yearFromDateKey(item.to));

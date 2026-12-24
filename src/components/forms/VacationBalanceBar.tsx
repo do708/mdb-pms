@@ -70,6 +70,7 @@ export default function VacationBalanceBar({
                             { maximumFractionDigits: 2 }
                         )}{" "}
                         meegenomen
+                        {balance.carryoverSet ? " (vastgelegd)" : ""}
                     </span>
                 ) : null}
                 {balance.pending > 0 ? (

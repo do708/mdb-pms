@@ -52,6 +52,23 @@ model User {
   sickLeavesRegistered   SickLeave[]         @relation("SickLeaveCreatedBy")
   sickLeaveHistoryEdits  SickLeaveHistory[]  @relation("SickLeaveHistoryChangedBy")
   stockMovements         CustomerStockMovement[]
+  vacationCarryovers     VacationCarryover[]
+}
+
+/// Dagen die kantoor (Linda) meeneemt van het vorige jaar naar `year`.
+model VacationCarryover {
+  id        String   @id @default(cuid())
+  userId    String
+  /// Kalenderjaar waarnaar de dagen worden meegenomen (bv. 2027).
+  year      Int
+  days      Float
+  setById   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, year])
+  @@index([year])
 }
 
 /// Persoonsdocumenten (ID, rijbewijs, certificaat, VOG, …) bij een gebruiker.
