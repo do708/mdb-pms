@@ -279,7 +279,7 @@ export default function FormDetailPage(){
                             border rounded-xl bg-white object-contain
                             ${
                                 isFoto
-                                ? "w-full max-w-2xl max-h-[32rem] print:max-h-none print:max-w-full"
+                                ? "w-full max-w-2xl max-h-[32rem] print:max-h-[95mm] print:max-w-full"
                                 : "max-h-32"
                             }
                         `}
@@ -398,6 +398,7 @@ export default function FormDetailPage(){
             p-6
             space-y-6
             max-w-3xl
+            form-print-a4
         ">
 
 
