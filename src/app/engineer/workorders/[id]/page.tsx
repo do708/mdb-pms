@@ -2167,17 +2167,13 @@ async function completeWorkorder(){
                             rounded-xl border border-indigo-200
                             bg-indigo-50/70 p-2.5 space-y-2
                         ">
-                            <WerkInstructieVeld
-                                value={werkInstructie}
-                                onChange={setWerkInstructie}
+                            <WerkInstructieWeergave
+                                tekst={
+                                    werkInstructie
+                                    || workorder.werkInstructie
+                                    || ""
+                                }
                             />
-                            {/https?:\/\/|\|/.test(
-                                werkInstructie || workorder.werkInstructie || ""
-                            ) ? (
-                                <WerkInstructieWeergave
-                                    tekst={werkInstructie || workorder.werkInstructie || ""}
-                                />
-                            ) : null}
                         </div>
                     )
                 }

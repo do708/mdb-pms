@@ -1,10 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-    mailHtmlNaarInstructie,
-    zetFotoUrlsInTekst,
-} from "@/lib/werkInstructie/htmlNaarInstructie";
+    Bold,
+    Highlighter,
+    Italic,
+    List,
+    ListOrdered,
+    Strikethrough,
+    Underline,
+} from "lucide-react";
+import {
+    plainNaarInstructieHtml,
+    sanitizeInstructieHtml,
+} from "@/lib/werkInstructie/sanitizeInstructieHtml";
 
 function clipboardAfbeeldingen(data: DataTransfer): File[] {
     const files: File[] = [];
@@ -15,9 +24,7 @@ function clipboardAfbeeldingen(data: DataTransfer): File[] {
             return;
         }
         const key = `${file.type}:${file.size}:${file.name}`;
-        if (seen.has(key)) {
-            return;
-        }
+        if (seen.has(key)) return;
         seen.add(key);
         files.push(file);
     }
@@ -35,20 +42,14 @@ function clipboardAfbeeldingen(data: DataTransfer): File[] {
 
 function dataUrlNaarFile(dataUrl: string, index: number): File | null {
     const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-    if (!match) {
-        return null;
-    }
+    if (!match) return null;
     const type = match[1];
     const binary = atob(match[2]);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) {
         bytes[i] = binary.charCodeAt(i);
     }
-    const ext = type.includes("png")
-        ? "png"
-        : type.includes("webp")
-          ? "webp"
-          : "jpg";
+    const ext = type.includes("png") ? "png" : "jpg";
     return new File([bytes], `mail-foto-${index + 1}.${ext}`, { type });
 }
 
@@ -57,10 +58,42 @@ async function uploadFoto(file: File): Promise<string | null> {
     body.append("file", file);
     const res = await fetch("/api/upload", { method: "POST", body });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.url) {
-        return null;
-    }
+    if (!res.ok || !data.url) return null;
     return String(data.url);
+}
+
+function Knop({
+    title,
+    active,
+    onClick,
+    children,
+}: {
+    title: string;
+    active?: boolean;
+    onClick: () => void;
+    children: ReactNode;
+}) {
+    return (
+        <button
+            type="button"
+            title={title}
+            onMouseDown={(e) => {
+                e.preventDefault();
+                onClick();
+            }}
+            className={`
+                inline-flex h-8 w-8 items-center justify-center rounded-md
+                border text-gray-700
+                ${
+                    active
+                        ? "border-indigo-300 bg-indigo-100 text-indigo-900"
+                        : "border-transparent bg-white hover:bg-gray-50"
+                }
+            `}
+        >
+            {children}
+        </button>
+    );
 }
 
 export default function WerkInstructieVeld({
@@ -70,81 +103,168 @@ export default function WerkInstructieVeld({
     value: string;
     onChange: (next: string) => void;
 }) {
+    const ref = useRef<HTMLDivElement | null>(null);
     const [bezig, setBezig] = useState(false);
+    const [actief, setActief] = useState<Record<string, boolean>>({});
 
-    async function onPaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        if (document.activeElement === el) return;
+        const html = value ? plainNaarInstructieHtml(value) : "";
+        if (el.innerHTML !== html) {
+            el.innerHTML = html;
+        }
+    }, [value]);
+
+    function emit() {
+        const el = ref.current;
+        if (!el) return;
+        onChange(sanitizeInstructieHtml(el.innerHTML));
+    }
+
+    function cmd(command: string, extra?: string) {
+        document.execCommand("styleWithCSS", false, "true");
+        document.execCommand(command, false, extra);
+        emit();
+        syncActief();
+    }
+
+    function syncActief() {
+        try {
+            setActief({
+                bold: document.queryCommandState("bold"),
+                italic: document.queryCommandState("italic"),
+                underline: document.queryCommandState("underline"),
+                strikeThrough: document.queryCommandState("strikeThrough"),
+            });
+        } catch {
+            // queryCommandState ontbreekt in sommige browsers
+        }
+    }
+
+    async function onPaste(event: React.ClipboardEvent<HTMLDivElement>) {
         const html = event.clipboardData.getData("text/html");
         const plain = event.clipboardData.getData("text/plain");
         const clipFotos = clipboardAfbeeldingen(event.clipboardData);
-        const heeftHtmlFotos = /<img[\s>]/i.test(html);
-        const heeftStructuur =
-            html.includes("<table") || html.includes("<a ");
-
-        if (!heeftHtmlFotos && clipFotos.length === 0 && !heeftStructuur) {
+        if (!html && clipFotos.length === 0) {
             return;
         }
-
         event.preventDefault();
-        const veld = event.currentTarget;
-        const start = veld.selectionStart;
-        const end = veld.selectionEnd;
-
-        const parsed = html
-            ? mailHtmlNaarInstructie(html, plain)
-            : { tekst: plain, dataUrls: [] as string[], fotoAantal: 0 };
-
-        const teUploaden: File[] = [];
-        parsed.dataUrls.forEach((url, i) => {
-            const file = dataUrlNaarFile(url, i);
-            if (file) {
-                teUploaden.push(file);
-            }
-        });
-        for (const file of clipFotos) {
-            teUploaden.push(file);
-        }
-
         setBezig(true);
         try {
+            let nextHtml = html || `<p>${plain.replace(/\n/g, "<br>")}</p>`;
+            const dataUrls = Array.from(
+                nextHtml.matchAll(/src="(data:image\/[^"]+)"/gi)
+            ).map((m) => m[1]);
+            const teUploaden: File[] = [];
+            dataUrls.forEach((url, i) => {
+                const file = dataUrlNaarFile(url, i);
+                if (file) teUploaden.push(file);
+            });
+            for (const file of clipFotos) {
+                teUploaden.push(file);
+            }
             const urls: string[] = [];
             for (const file of teUploaden) {
                 const url = await uploadFoto(file);
-                if (url) {
-                    urls.push(url);
-                }
+                if (url) urls.push(url);
             }
-            const omgezet = zetFotoUrlsInTekst(
-                parsed.tekst || plain,
-                urls
+            let urlIndex = 0;
+            nextHtml = nextHtml.replace(
+                /src="data:image\/[^"]+"/gi,
+                () => {
+                    const url = urls[urlIndex];
+                    urlIndex += 1;
+                    return url ? `src="${url}"` : 'src=""';
+                }
             );
-            const next =
-                value.slice(0, start) + omgezet + value.slice(end);
-            onChange(next);
+            const restUrls = urls.slice(urlIndex);
+            if (restUrls.length) {
+                nextHtml += restUrls
+                    .map((url) => `<p><img src="${url}" alt="Foto"></p>`)
+                    .join("");
+            }
+            nextHtml = nextHtml.replace(
+                />\s*(?:image|img|foto)[\w.-]*\.(?:png|jpe?g|gif|bmp|webp)\s*</gi,
+                "><"
+            );
+            document.execCommand(
+                "insertHTML",
+                false,
+                sanitizeInstructieHtml(nextHtml)
+            );
+            emit();
         } finally {
             setBezig(false);
         }
     }
 
     return (
-        <div className="space-y-1">
-            <textarea
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                onPaste={onPaste}
-                disabled={bezig}
-                placeholder={
-                    "Plak hier de mail (setups, materialen, foto's en installatie-opmerkingen).\nFoto's uit de mail worden meegenomen."
-                }
+        <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+            <div className="flex flex-wrap items-center gap-0.5 border-b border-gray-100 bg-gray-50 px-1.5 py-1">
+                <Knop title="Vet" active={actief.bold} onClick={() => cmd("bold")}>
+                    <Bold size={15} />
+                </Knop>
+                <Knop
+                    title="Cursief"
+                    active={actief.italic}
+                    onClick={() => cmd("italic")}
+                >
+                    <Italic size={15} />
+                </Knop>
+                <Knop
+                    title="Onderstrepen"
+                    active={actief.underline}
+                    onClick={() => cmd("underline")}
+                >
+                    <Underline size={15} />
+                </Knop>
+                <Knop
+                    title="Doorhalen"
+                    active={actief.strikeThrough}
+                    onClick={() => cmd("strikeThrough")}
+                >
+                    <Strikethrough size={15} />
+                </Knop>
+                <Knop
+                    title="Markeren"
+                    onClick={() => cmd("hiliteColor", "#fde047")}
+                >
+                    <Highlighter size={15} />
+                </Knop>
+                <span className="mx-1 h-5 w-px bg-gray-200" />
+                <Knop title="Opsomming" onClick={() => cmd("insertUnorderedList")}>
+                    <List size={15} />
+                </Knop>
+                <Knop
+                    title="Genummerde lijst"
+                    onClick={() => cmd("insertOrderedList")}
+                >
+                    <ListOrdered size={15} />
+                </Knop>
+            </div>
+            <div
+                ref={ref}
+                contentEditable
+                suppressContentEditableWarning
+                data-placeholder="Plak hier de mail of typ de instructie. Selecteer tekst om vet, cursief, doorhalen of markeren te gebruiken."
+                onInput={emit}
+                onPaste={(e) => void onPaste(e)}
+                onMouseUp={syncActief}
+                onKeyUp={syncActief}
                 className="
-                    w-full border border-gray-200 rounded-lg
-                    p-3 text-sm text-gray-900 min-h-48 bg-white
-                    placeholder:text-gray-400 leading-relaxed
-                    font-sans whitespace-pre-wrap
-                    disabled:opacity-60
+                    werk-instructie-editor
+                    min-h-48 max-h-[32rem] overflow-y-auto
+                    px-3 py-2.5 text-sm text-gray-900 leading-relaxed
+                    focus:outline-none
+                    empty:before:content-[attr(data-placeholder)]
+                    empty:before:text-gray-400
+                    empty:before:pointer-events-none
                 "
             />
             {bezig ? (
-                <p className="text-xs text-indigo-700">
+                <p className="px-3 py-1.5 text-xs text-indigo-700 border-t border-gray-100">
                     Foto&apos;s uit de mail worden geüpload…
                 </p>
             ) : null}

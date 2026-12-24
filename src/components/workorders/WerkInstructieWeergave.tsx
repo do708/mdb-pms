@@ -7,6 +7,10 @@ import {
     urlsUitTekst,
     type InstructieBlok,
 } from "@/lib/werkInstructie/parseWerkInstructie";
+import {
+    instructieIsHtml,
+    sanitizeInstructieHtml,
+} from "@/lib/werkInstructie/sanitizeInstructieHtml";
 
 function InstructieFoto({ url }: { url: string }) {
     const [kapot, setKapot] = useState(false);
@@ -162,6 +166,21 @@ export default function WerkInstructieWeergave({
 }: {
     tekst: string;
 }) {
+    if (instructieIsHtml(tekst)) {
+        const html = sanitizeInstructieHtml(tekst);
+        if (!html) {
+            return (
+                <p className="text-sm text-gray-500">Geen werkinstructie.</p>
+            );
+        }
+        return (
+            <div
+                className="werk-instructie-weergave text-sm text-gray-800 leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: html }}
+            />
+        );
+    }
+
     const blokken = parseWerkInstructie(tekst);
 
     if (blokken.length === 0) {

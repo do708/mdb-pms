@@ -961,8 +961,8 @@ function NewWorkorderInner(){
                     </h2>
                     <p className="text-xs text-gray-500 leading-snug">
                         Interne instructie voor de monteur.
-                        Komt niet in de klant-mail. Plak gerust de setup-mail;
-                        tabellen én foto&apos;s uit de mail gaan mee.
+                        Komt niet in de klant-mail. Plak de setup-mail;
+                        je kunt tekst vet, cursief, doorhalen of markeren.
                     </p>
                     <WerkInstructieVeld
                         value={werkInstructie}
