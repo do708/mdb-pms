@@ -1252,14 +1252,33 @@ function NewWorkorderInner(){
                                     text-center
                                     cursor-pointer
                                     hover:bg-gray-50
-                                ">
+                                "
+                                    onDragOver={(e)=>{
+                                        e.preventDefault();
+                                    }}
+                                    onDrop={(e)=>{
+                                        e.preventDefault();
+                                        const files = Array.from(
+                                            e.dataTransfer.files || []
+                                        );
+                                        if(files.length){
+                                            setPendingFiles((prev)=>[
+                                                ...prev,
+                                                ...files,
+                                            ]);
+                                        }
+                                    }}
+                                >
 
                                     <span className="text-2xl">📁</span>
 
                                     <span className="text-sm text-gray-600">
 
-                                        Klik om bestanden te kiezen
+                                        Foto&apos;s of bestanden kiezen
 
+                                    </span>
+                                    <span className="text-xs text-gray-400 mt-0.5">
+                                        Sleep hierheen of klik (foto&apos;s, PDF, mail)
                                     </span>
 
                                     <input
@@ -1267,6 +1286,8 @@ function NewWorkorderInner(){
                                         type="file"
 
                                         multiple
+
+                                        accept="image/*,.pdf,.msg,.eml,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.heic,.webp"
 
                                         className="hidden"
 

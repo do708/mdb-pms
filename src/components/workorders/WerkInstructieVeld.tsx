@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
     Bold,
     Highlighter,
+    ImagePlus,
     Italic,
     List,
     ListOrdered,
@@ -104,6 +105,7 @@ export default function WerkInstructieVeld({
     onChange: (next: string) => void;
 }) {
     const ref = useRef<HTMLDivElement | null>(null);
+    const fotoRef = useRef<HTMLInputElement | null>(null);
     const [bezig, setBezig] = useState(false);
     const [actief, setActief] = useState<Record<string, boolean>>({});
 
@@ -121,6 +123,31 @@ export default function WerkInstructieVeld({
         const el = ref.current;
         if (!el) return;
         onChange(sanitizeInstructieHtml(el.innerHTML));
+    }
+
+    async function voegFotosToe(files: File[]) {
+        const fotos = files.filter((f) => f.type.startsWith("image/"));
+        if (fotos.length === 0) {
+            return;
+        }
+        setBezig(true);
+        try {
+            ref.current?.focus();
+            for (const file of fotos) {
+                const url = await uploadFoto(file);
+                if (!url) {
+                    continue;
+                }
+                document.execCommand(
+                    "insertHTML",
+                    false,
+                    `<p><img src="${url}" alt="${file.name.replace(/"/g, "")}"></p>`
+                );
+            }
+            emit();
+        } finally {
+            setBezig(false);
+        }
     }
 
     function cmd(command: string, extra?: string) {
@@ -313,6 +340,27 @@ export default function WerkInstructieVeld({
                 >
                     <ListOrdered size={15} />
                 </Knop>
+                <span className="mx-1 h-5 w-px bg-gray-200" />
+                <Knop
+                    title="Foto's uploaden"
+                    onClick={() => fotoRef.current?.click()}
+                >
+                    <ImagePlus size={15} />
+                </Knop>
+                <input
+                    ref={fotoRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        e.target.value = "";
+                        if (files.length) {
+                            void voegFotosToe(files);
+                        }
+                    }}
+                />
             </div>
             <div
                 ref={ref}
@@ -321,6 +369,24 @@ export default function WerkInstructieVeld({
                 data-placeholder="Plak hier de mail of typ de instructie. Selecteer tekst om vet, cursief, doorhalen of markeren te gebruiken."
                 onInput={emit}
                 onPaste={(e) => void onPaste(e)}
+                onDragOver={(e) => {
+                    if (
+                        Array.from(e.dataTransfer?.types || []).includes(
+                            "Files"
+                        )
+                    ) {
+                        e.preventDefault();
+                    }
+                }}
+                onDrop={(e) => {
+                    const files = Array.from(e.dataTransfer.files || []).filter(
+                        (f) => f.type.startsWith("image/")
+                    );
+                    if (files.length) {
+                        e.preventDefault();
+                        void voegFotosToe(files);
+                    }
+                }}
                 onMouseUp={syncActief}
                 onKeyUp={syncActief}
                 className="
