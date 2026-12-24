@@ -31,6 +31,7 @@ import {
     audioTabelrijen,
     materiaalSnTabelrijen,
 } from "@/lib/pdf/opleverMateriaalRijen";
+import { alleOpleverSerienummers } from "@/lib/pdf/opleverSerienummers";
 import {
     MDB_BLUE,
     MDB_NAVY,
@@ -1133,6 +1134,24 @@ export async function generateOpleverPdf(
                     ["Onderdeel","Aantal","Merk","Type","S/N"],
                     audioTabelrijen(blok),
                     [0.24, 0.12, 0.20, 0.22, 0.22]
+                );
+            }
+        }
+
+        {
+            const snRijen = alleOpleverSerienummers(data);
+            if(snRijen.length > 0){
+                text("Serienummers",{ useBold:true, gap:2, size:8 });
+                drawDataTable(
+                    ["Onderdeel","Merk","Type","S/N","Locatie / extra"],
+                    snRijen.map((rij)=>[
+                        rij.onderdeel,
+                        rij.merk,
+                        rij.type,
+                        rij.serienummer,
+                        rij.extra,
+                    ]),
+                    [0.24, 0.16, 0.16, 0.22, 0.22]
                 );
             }
         }

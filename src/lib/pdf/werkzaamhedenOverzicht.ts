@@ -80,6 +80,10 @@ export function werkzaamhedenOverzichtRijen(
                 scherm.locatie,
                 scherm.beugel ? beugelLabel(scherm.beugel) : "",
                 scherm.label,
+                scherm.serienummer ? `S/N ${scherm.serienummer}` : "",
+                scherm.playerSerienummer
+                    ? `player ${scherm.playerSerienummer}`
+                    : "",
             ]
                 .filter(Boolean)
                 .join(" · ");
@@ -109,10 +113,27 @@ export function werkzaamhedenOverzichtRijen(
             if (gevuld.length === 0) {
                 continue;
             }
+            const sns = gevuld
+                .flatMap((item) =>
+                    [
+                        item.playerSerienummer
+                            ? `aansturing ${item.playerSerienummer}`
+                            : "",
+                        item.controllerSerienummer
+                            ? `controller ${item.controllerSerienummer}`
+                            : "",
+                    ].filter(Boolean)
+                )
+                .join(" · ");
             rijen.push({
                 categorie: soort.label,
                 werkzaamheid: werkzaamheidTitel(type),
-                specificatie: `${gevuld.length} paneel${gevuld.length === 1 ? "" : "en"}`,
+                specificatie: [
+                    `${gevuld.length} videowall${gevuld.length === 1 ? "" : "s"}`,
+                    sns,
+                ]
+                    .filter(Boolean)
+                    .join(" · "),
                 aantal: String(gevuld.length),
             });
         }
@@ -140,7 +161,13 @@ export function werkzaamhedenOverzichtRijen(
         rijen.push({
             categorie: "Kiosk",
             werkzaamheid: werkzaamheidTitel(soort),
-            specificatie: [kb.omschrijving, formaat, kb.merk, kb.type]
+            specificatie: [
+                kb.omschrijving,
+                formaat,
+                kb.merk,
+                kb.type,
+                kb.serienummer ? `S/N ${kb.serienummer}` : "",
+            ]
                 .filter(Boolean)
                 .join(" · "),
             aantal: kb.aantal || "1",
@@ -158,7 +185,13 @@ export function werkzaamhedenOverzichtRijen(
         rijen.push({
             categorie: "Mediaplayers",
             werkzaamheid: werkzaamheidTitel(type),
-            specificatie: `${gevuld.length} player${gevuld.length === 1 ? "" : "s"}`,
+            specificatie: [
+                `${gevuld.length} player${gevuld.length === 1 ? "" : "s"}`,
+                ...gevuld
+                    .map((item) => item.serienummer)
+                    .filter(Boolean)
+                    .map((sn) => `S/N ${sn}`),
+            ].join(" · "),
             aantal: String(gevuld.length),
         });
     }

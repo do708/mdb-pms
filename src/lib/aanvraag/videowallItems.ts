@@ -20,9 +20,18 @@ export function asVideowallVelden(value: unknown): VideowallVelden {
     if (!rec) {
         return {};
     }
-    return Object.fromEntries(
-        Object.entries(rec).filter(([, v]) => typeof v === "string")
-    ) as VideowallVelden;
+    const next: VideowallVelden = {};
+    for (const [key, raw] of Object.entries(rec)) {
+        if (typeof raw === "string") {
+            next[key] = raw;
+        } else if (typeof raw === "number" && Number.isFinite(raw)) {
+            next[key] = String(raw);
+        }
+    }
+    if (!next.panelenJson && Array.isArray(rec.panelen)) {
+        next.panelenJson = JSON.stringify(rec.panelen);
+    }
+    return next;
 }
 
 export function emptyVideowallVelden(): VideowallVelden {

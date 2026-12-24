@@ -53,7 +53,12 @@ export function parseVideowallPanelen(raw: unknown): VideowallPaneel[] {
             merk: typeof row.merk === "string" ? row.merk : "",
             type: typeof row.type === "string" ? row.type : "",
             serienummer:
-                typeof row.serienummer === "string" ? row.serienummer : "",
+                typeof row.serienummer === "string"
+                    ? row.serienummer
+                    : typeof row.serienummer === "number"
+                      && Number.isFinite(row.serienummer)
+                      ? String(row.serienummer)
+                      : "",
             mac: typeof row.mac === "string" ? row.mac : "",
         };
     });

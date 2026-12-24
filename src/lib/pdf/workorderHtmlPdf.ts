@@ -50,6 +50,7 @@ import {
     bevestigingSoortWeergave,
 } from "@/lib/aanvraag/installatieTypes";
 import { werkzaamhedenOverzichtRijen } from "@/lib/pdf/werkzaamhedenOverzicht";
+import { alleOpleverSerienummers } from "@/lib/pdf/opleverSerienummers";
 import {
     PLUS_INDOOR_LOCATIES,
     plusIntakeAantallen,
@@ -423,8 +424,9 @@ function dataTable(
         return "";
     }
 
-    const colHas = headers.map((_, index)=>
-        filledRows.some((cells)=>valueOrEmpty(cells[index]))
+    const colHas = headers.map((header, index)=>
+        /^(s\/n|serienummer)$/i.test(header.trim())
+        || filledRows.some((cells)=>valueOrEmpty(cells[index]))
     );
     const visHeaders = headers.filter((_, index)=>colHas[index]);
     const visWidths = colWidths.filter((_, index)=>colHas[index]);
@@ -967,18 +969,43 @@ function opleverSections(
             v.aansturing === "Anders"
             ? (v.aansturingAnders || "Anders")
             : aansturingWeergave(v.aansturing || "");
-        const playerTekst = [
-            v.playerMerk,
-            v.playerType,
-            v.playerSerienummer ? `S/N ${v.playerSerienummer}` : "",
-            v.playerMac ? `MAC ${v.playerMac}` : "",
-        ].filter(Boolean).join(" · ");
-        const controllerTekst = [
-            v.controllerMerk,
-            v.controllerType,
-            v.controllerSerienummer ? `S/N ${v.controllerSerienummer}` : "",
-            v.controllerIp ? `IP ${v.controllerIp}` : "",
-        ].filter(Boolean).join(" · ");
+        const apparaatRijen:(string | number)[][] = [];
+        if(
+            v.playerMerk
+            || v.playerType
+            || v.playerSerienummer
+            || v.playerMac
+        ){
+            apparaatRijen.push([
+                "Aansturing",
+                v.playerMerk,
+                v.playerType,
+                v.playerSerienummer,
+                v.playerMac ? `MAC ${v.playerMac}` : "",
+            ]);
+        }
+        if(
+            v.controllerMerk
+            || v.controllerType
+            || v.controllerSerienummer
+            || v.controllerIp
+        ){
+            apparaatRijen.push([
+                "Controller",
+                v.controllerMerk,
+                v.controllerType,
+                v.controllerSerienummer,
+                v.controllerIp ? `IP ${v.controllerIp}` : "",
+            ]);
+        }
+        const apparaatTabel = apparaatRijen.length > 0
+            ? `<p class="table-sub">Aansturing / controller</p>${dataTable(
+                ["Onderdeel","Merk","Type","Serienummer","MAC / IP"],
+                apparaatRijen,
+                "data-table",
+                ["20%","18%","18%","24%","20%"]
+              )}`
+            : "";
         return [
             typeLabel ? row("Type videowall", textAnswer(typeLabel)) : "",
             (v.locatie || v.opmerking) ? row("Locatie", textAnswer(v.locatie || v.opmerking)) : "",
@@ -989,12 +1016,11 @@ function opleverSections(
             v.aantalCabinetten ? row("Aantal cabinetten", textAnswer(v.aantalCabinetten)) : "",
             formaat ? row("Formaat", textAnswer(formaat)) : "",
             aansturingTekst ? row("Aansturing", textAnswer(aansturingTekst)) : "",
-            playerTekst ? row("Aansturing (apparaat)", textAnswer(playerTekst)) : "",
-            controllerTekst ? row("Controller", textAnswer(controllerTekst)) : "",
             v.orientatie ? row("Oriëntatie", textAnswer(v.orientatie)) : "",
             v.stroom ? row("Stroom binnen 3 meter?", textAnswer(v.stroom)) : "",
             v.internet ? row("Internet binnen 3 meter?", textAnswer(v.internet)) : "",
-            paneelRows
+            paneelRows,
+            apparaatTabel ? `<tr><td colspan="2">${apparaatTabel}</td></tr>` : ""
         ].join("");
     };
 
@@ -1089,13 +1115,12 @@ function opleverSections(
     const mediaplayersPdfBlocks =
         OPLEVER_WERKZAAMHEDEN.map((item)=>{
             const aantal = i.mediaplayersPerType?.[item.key];
-            if(!(aantal || "").trim()){
+            const stored = i.mediaplayersItemsPerType?.[item.key];
+            const n = Math.max(parseAantal(aantal), stored?.length ?? 0);
+            if(n <= 0){
                 return "";
             }
-            const items = resizeMediaplayerItems(
-                i.mediaplayersItemsPerType?.[item.key],
-                parseAantal(aantal)
-            );
+            const items = resizeMediaplayerItems(stored, n);
             return cardSection(
                 vakTitel("Mediaplayers", item.key),
                 dataTable(
@@ -1686,12 +1711,11 @@ function generateHtml(
 
   ${(()=>{
         const overzicht = werkzaamhedenOverzichtRijen(oplever);
-        if(overzicht.length === 0){
+        const snRijen = alleOpleverSerienummers(oplever);
+        if(overzicht.length === 0 && snRijen.length === 0){
             return "";
         }
-        return cardSection(
-            "Uitgevoerde werkzaamheden",
-            dataTable(
+        const overzichtTabel = overzicht.length === 0 ? "" : dataTable(
                 ["Categorie","Werkzaamheid","Specificatie","Aantal"],
                 overzicht.map((rij)=>[
                     rij.categorie,
@@ -1701,7 +1725,24 @@ function generateHtml(
                 ]),
                 "data-table",
                 ["18%","18%","52%","12%"]
-            )
+            );
+        const snTabel = snRijen.length > 0
+            ? `<p class="table-sub">Serienummers</p>${dataTable(
+                ["Onderdeel","Merk","Type","Serienummer","Locatie / extra"],
+                snRijen.map((rij)=>[
+                    rij.onderdeel,
+                    rij.merk,
+                    rij.type,
+                    rij.serienummer,
+                    rij.extra,
+                ]),
+                "data-table",
+                ["24%","16%","16%","22%","22%"]
+              )}`
+            : "";
+        return cardSection(
+            "Uitgevoerde werkzaamheden",
+            `${overzichtTabel}${snTabel}`
         );
     })()}
 

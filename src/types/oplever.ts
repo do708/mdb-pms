@@ -829,15 +829,32 @@ export function emptyOpleverData():OpleverData {
 
 
 
+export function tekstVeld(value:unknown):string {
+    if(typeof value === "string"){
+        return value;
+    }
+    if(typeof value === "number" && Number.isFinite(value)){
+        return String(value);
+    }
+    return "";
+}
+
 function asStringRecord(value:unknown):Record<string,string> {
     if(!value || typeof value !== "object"){
         return {};
     }
 
-    return Object.fromEntries(
-        Object.entries(value as Record<string,unknown>)
-            .filter(([, v])=>typeof v === "string")
-    ) as Record<string,string>;
+    const rec = value as Record<string,unknown>;
+    const next:Record<string,string> = {};
+    for(const [key, raw] of Object.entries(rec)){
+        if(typeof raw === "string" || (typeof raw === "number" && Number.isFinite(raw))){
+            next[key] = tekstVeld(raw);
+        }
+    }
+    if(!next.panelenJson && Array.isArray(rec.panelen)){
+        next.panelenJson = JSON.stringify(rec.panelen);
+    }
+    return next;
 }
 
 
@@ -904,12 +921,11 @@ function asMediaplayerStuk(value:unknown):MediaplayerStuk {
 
     const row = value as Record<string,unknown>;
     return {
-        merk: typeof row.merk === "string" ? row.merk : "",
-        type: typeof row.type === "string" ? row.type : "",
-        serienummer:
-            typeof row.serienummer === "string" ? row.serienummer : "",
-        mac: typeof row.mac === "string" ? row.mac : "",
-        locatie: typeof row.locatie === "string" ? row.locatie : ""
+        merk: tekstVeld(row.merk),
+        type: tekstVeld(row.type),
+        serienummer: tekstVeld(row.serienummer),
+        mac: tekstVeld(row.mac),
+        locatie: tekstVeld(row.locatie)
     };
 }
 
@@ -1189,15 +1205,7 @@ export function mergeOpleverData(
                 mergeAudioPerType(data.installatie?.audioPerType),
 
             videowallVelden:
-                data.installatie?.videowallVelden &&
-                typeof data.installatie.videowallVelden === "object"
-                ?
-                Object.fromEntries(
-                    Object.entries(data.installatie.videowallVelden)
-                        .filter(([, v])=>typeof v === "string")
-                ) as Record<string,string>
-                :
-                {},
+                asStringRecord(data.installatie?.videowallVelden),
 
             audioSpelerItems: mergeItemsMetSn(
                 data.installatie?.audioSpelerItems,
@@ -1251,8 +1259,7 @@ export function mergeOpleverData(
                     typeof h.merk === "string" ? h.merk : "",
                 type:
                     typeof h.type === "string" ? h.type : "",
-                serienummer:
-                    typeof h.serienummer === "string" ? h.serienummer : "",
+                serienummer: tekstVeld(h.serienummer),
                 macAddress:
                     typeof h.macAddress === "string"
                     ? normalizeMac(h.macAddress)
