@@ -6,19 +6,28 @@ import WeekView from "@/components/planning/WeekView";
 import { WorkorderStatusIconLegend } from "@/components/planning/PlanningStatusIcon";
 import {
     compareStaffForPlanning,
-    isSchedulableInWeek,
+    isSchedulableOnDay,
 } from "@/constants/staffKind";
-import { formatAmsterdamDateIso } from "@/lib/datetime/amsterdam";
-
-function mondayOf(d: Date) {
-    const x = new Date(d);
-    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-    x.setHours(0, 0, 0, 0);
-    return x;
-}
+import {
+    addAmsterdamCalendarDays,
+    amsterdamLocalToDate,
+    formatAmsterdamDateIso,
+} from "@/lib/datetime/amsterdam";
 
 function formatNlDate(d: Date, opts: Intl.DateTimeFormatOptions) {
-    return d.toLocaleDateString("nl-NL", opts);
+    return d.toLocaleDateString("nl-NL", {
+        timeZone: "Europe/Amsterdam",
+        ...opts,
+    });
+}
+
+/** Gisteren (Amsterdam), 12:00 — start van het 3-daags venster. */
+function yesterdayNoon(now = new Date()) {
+    const todayIso = formatAmsterdamDateIso(now);
+    return addAmsterdamCalendarDays(
+        amsterdamLocalToDate(todayIso, "12:00"),
+        -1
+    );
 }
 
 export default function RoosterPublicPage() {
@@ -38,9 +47,13 @@ export default function RoosterPublicPage() {
     >([]);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
-    const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
+    const [rangeStart, setRangeStart] = useState(() => yesterdayNoon());
 
-    const weekIso = formatAmsterdamDateIso(weekStart);
+    const dayIsos = useMemo(() => {
+        return [0, 1, 2].map((i) =>
+            formatAmsterdamDateIso(addAmsterdamCalendarDays(rangeStart, i))
+        );
+    }, [rangeStart]);
 
     const load = useCallback(async () => {
         if (!token) {
@@ -77,23 +90,21 @@ export default function RoosterPublicPage() {
         () =>
             allEngineers
                 .filter((e) =>
-                    isSchedulableInWeek(
-                        e.staffKind,
-                        e.stagiaireUntil,
-                        weekIso,
-                        e.stagiaireDays
+                    dayIsos.some((iso) =>
+                        isSchedulableOnDay(
+                            e.staffKind,
+                            e.stagiaireUntil,
+                            iso,
+                            e.stagiaireDays
+                        )
                     )
                 )
                 .sort(compareStaffForPlanning),
-        [allEngineers, weekIso]
+        [allEngineers, dayIsos]
     );
 
-    function shiftWeek(delta: number) {
-        setWeekStart((prev) => {
-            const n = new Date(prev);
-            n.setDate(n.getDate() + delta * 7);
-            return n;
-        });
+    function shiftDays(delta: number) {
+        setRangeStart((prev) => addAmsterdamCalendarDays(prev, delta));
     }
 
     if (loading) {
@@ -114,8 +125,7 @@ export default function RoosterPublicPage() {
         );
     }
 
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekEnd.getDate() + 5);
+    const rangeEnd = addAmsterdamCalendarDays(rangeStart, 2);
 
     return (
         <div className="min-h-screen bg-slate-50">
@@ -140,22 +150,25 @@ export default function RoosterPublicPage() {
                     events={events}
                     engineers={engineers}
                     lockColumnsToEngineers
-                    weekStart={weekStart}
+                    weekStart={rangeStart}
+                    dayCount={3}
                     view="week"
                     readOnly
                     showStatusIcons
                     weekNavigation={{
-                        rangeLabel: `${formatNlDate(weekStart, {
+                        rangeLabel: `${formatNlDate(rangeStart, {
+                            weekday: "short",
                             day: "numeric",
                             month: "long",
-                        })} – ${formatNlDate(weekEnd, {
+                        })} – ${formatNlDate(rangeEnd, {
+                            weekday: "short",
                             day: "numeric",
                             month: "long",
                             year: "numeric",
                         })}`,
-                        onPrevious: () => shiftWeek(-1),
-                        onNext: () => shiftWeek(1),
-                        onToday: () => setWeekStart(mondayOf(new Date())),
+                        onPrevious: () => shiftDays(-1),
+                        onNext: () => shiftDays(1),
+                        onToday: () => setRangeStart(yesterdayNoon()),
                     }}
                 />
             </div>

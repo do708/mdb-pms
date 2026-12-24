@@ -141,8 +141,10 @@ interface WeekViewProps {
      * Kantoor laat dit uit zodat inactieve login historisch zichtbaar blijft.
      */
     lockColumnsToEngineers?: boolean;
-    // Maandag van de te tonen week; standaard deze week
+    // Eerste dag van het overzicht; standaard maandag van deze week
     weekStart?: Date;
+    /** Aantal dagen in het overzicht (kantoor: 6 = ma–za). */
+    dayCount?: number;
     /** Dag om te markeren/scrollen (sidebar mini-maand ?date=) */
     focusDateIso?: string | null;
     weekNavigation?: WeekNavigation;
@@ -244,6 +246,7 @@ export default function WeekView({
     engineers = [],
     lockColumnsToEngineers = false,
     weekStart,
+    dayCount = 6,
     focusDateIso = null,
     weekNavigation,
     view = "week",
@@ -492,7 +495,7 @@ export default function WeekView({
             return d;
         })();
 
-    const days = Array.from({ length: 6 }, (_, index) => {
+    const days = Array.from({ length: Math.max(1, dayCount) }, (_, index) => {
             const date = new Date(startOfWeek);
         date.setDate(startOfWeek.getDate() + index);
             return date;
