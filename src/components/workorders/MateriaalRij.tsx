@@ -11,8 +11,24 @@ type StockRow = {
     id: string;
     name: string;
     articleCode: string;
+    brand: string;
+    type: string;
     quantity: number;
 };
+
+function artikelNaam(item: {
+    brand?: string;
+    type?: string;
+    name?: string;
+    articleCode?: string;
+}): string {
+    const merkType = [item.brand, item.type]
+        .map((v) => (v || "").trim())
+        .filter(Boolean)
+        .join(" ");
+    if (merkType) return merkType;
+    return (item.name || item.articleCode || "Artikel").trim();
+}
 
 function Chip({
     active,
@@ -109,6 +125,7 @@ export default function MateriaalRij({
     const [items, setItems] = useState<StockRow[]>([]);
     const [qtyById, setQtyById] = useState<Record<string, string>>({});
     const [bezigId, setBezigId] = useState<string | null>(null);
+    const [bezigPick, setBezigPick] = useState<number | null>(null);
 
     async function openPicker() {
         setPickerOpen(true);
@@ -131,6 +148,8 @@ export default function MateriaalRij({
                     id: row.id,
                     name: row.name,
                     articleCode: row.articleCode || "",
+                    brand: row.brand || "",
+                    type: row.type || "",
                     quantity: Number(row.quantity) || 0,
                 }))
             );
@@ -189,6 +208,53 @@ export default function MateriaalRij({
             setFout("Bijwerken mislukt");
         } finally {
             setBezigId(null);
+        }
+    }
+
+    async function verwijderPick(index: number) {
+        setBezigPick(index);
+        setFout("");
+        try {
+            const res = await fetch(
+                `/api/workorders/${workorderId}/voorraad-gebruik`,
+                {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        soort,
+                        pickIndex: index,
+                    }),
+                }
+            );
+            const data = await res.json();
+            if (!res.ok) {
+                setFout(data?.error || "Terugboeken mislukt");
+                return;
+            }
+            if (data.klaarzetMateriaal) {
+                onKlaarzetMateriaal(data.klaarzetMateriaal);
+            }
+            const qty = picks[index]?.quantity ?? 0;
+            const itemId = picks[index]?.itemId;
+            if (itemId && qty) {
+                setItems((prev) =>
+                    prev.map((row) =>
+                        row.id === itemId
+                            ? { ...row, quantity: row.quantity + qty }
+                            : row
+                    )
+                );
+            }
+            const leftover = (data.klaarzetMateriaal?.[
+                `${soort}VoorraadPicks`
+            ] as unknown[]) ?? [];
+            if (Array.isArray(leftover) && leftover.length === 0) {
+                onUitVoorraad(false);
+            }
+        } catch {
+            setFout("Terugboeken mislukt");
+        } finally {
+            setBezigPick(null);
         }
     }
 
@@ -305,8 +371,27 @@ export default function MateriaalRij({
             {picks.length > 0 ? (
                 <ul className="sm:pl-[7.5rem] text-[11px] text-gray-600 space-y-0.5">
                     {picks.map((pick, i) => (
-                        <li key={`${pick.itemId}-${i}`}>
-                            {pick.quantity}× {pick.label} uit voorraad
+                        <li
+                            key={`${pick.itemId}-${i}`}
+                            className="flex items-center gap-1.5"
+                        >
+                            <span className="min-w-0 flex-1">
+                                {pick.quantity}× {pick.label} uit voorraad
+                            </span>
+                            <button
+                                type="button"
+                                title="Verwijderen en terug op voorraad"
+                                disabled={bezigPick === i}
+                                onClick={() => void verwijderPick(i)}
+                                className="
+                                    shrink-0 leading-none rounded
+                                    px-1 text-sm text-gray-400
+                                    hover:text-red-600 hover:bg-red-50
+                                    disabled:opacity-40
+                                "
+                            >
+                                ×
+                            </button>
                         </li>
                     ))}
                 </ul>
@@ -359,9 +444,12 @@ export default function MateriaalRij({
                                     "
                                 >
                                     <span className="font-semibold">
-                                        {item.name}
+                                        {artikelNaam(item)}
                                     </span>
-                                    {item.articleCode ? (
+                                    {item.articleCode
+                                    && !artikelNaam(item).includes(
+                                        item.articleCode
+                                    ) ? (
                                         <span className="ml-1 text-gray-500">
                                             {item.articleCode}
                                         </span>

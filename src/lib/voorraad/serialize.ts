@@ -36,16 +36,20 @@ export function stockItemLabel(fields: {
     name?: string | null;
     description?: string | null;
 }): string {
-    const parts = [fields.brand, fields.type]
-        .map((v) => (v || "").trim())
-        .filter(Boolean);
-    if (parts.length) return parts.join(" ");
-    const fallback = (
-        fields.articleCode ||
-        fields.name ||
-        fields.description ||
-        ""
-    ).trim();
+    const brand = (fields.brand || "").trim();
+    const type = (fields.type || "").trim();
+    const code = (fields.articleCode || "").trim();
+    const merkType = [brand, type].filter(Boolean).join(" ");
+    if (brand && type) {
+        return merkType;
+    }
+    if (merkType && code && !merkType.includes(code)) {
+        return `${merkType} ${code}`.trim();
+    }
+    if (merkType) {
+        return merkType;
+    }
+    const fallback = (code || fields.name || fields.description || "").trim();
     return fallback || "Artikel";
 }
 

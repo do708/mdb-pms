@@ -131,6 +131,49 @@ export function appendVoorraadPick(
     };
 }
 
+export function removeVoorraadPick(
+    km:KlaarzetMateriaal,
+    soort:MateriaalSoortKey,
+    index:number
+):{ next:KlaarzetMateriaal; removed:VoorraadGebruikPick } | null {
+    const picksKey = PICKS_KEY[soort];
+    const aantalKey = AANTAL_KEY[soort];
+    const existing = parseVoorraadPicks(km[picksKey]);
+    if(index < 0 || index >= existing.length){
+        return null;
+    }
+    const removed = existing[index];
+    const remaining = existing.filter((_, i) => i !== index);
+    const piece = `${removed.quantity}× ${removed.label}`;
+    const huidigeAantal =
+        typeof km[aantalKey] === "string"
+            ? String(km[aantalKey]).trim()
+            : "";
+    let nextAantal = huidigeAantal;
+    if(huidigeAantal.includes(piece)){
+        nextAantal = huidigeAantal
+            .split(";")
+            .map((part) => part.trim())
+            .filter((part) => part && part !== piece)
+            .join("; ");
+    } else if(remaining.length){
+        nextAantal = remaining
+            .map((p) => `${p.quantity}× ${p.label}`)
+            .join("; ");
+    } else {
+        nextAantal = "";
+    }
+
+    const next:KlaarzetMateriaal = {
+        ...km,
+        [picksKey]:remaining,
+        [aantalKey]:nextAantal,
+        [UIT_VOORRAAD_KEY[soort]]:remaining.length > 0,
+    };
+
+    return { next, removed };
+}
+
 /** Aansturing waarbij schermen zelf geprepareerd moeten worden (geen Player). */
 export const NATIVE_OS_AANSTURING = [
     "Tizen",

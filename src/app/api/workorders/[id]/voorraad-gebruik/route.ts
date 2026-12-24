@@ -7,6 +7,7 @@ import { serializeStockItem, stockItemLabel } from "@/lib/voorraad/serialize";
 import { applyCustomerStockDelta } from "@/lib/voorraad/applyStockDelta";
 import {
     appendVoorraadPick,
+    removeVoorraadPick,
     type MateriaalSoortKey,
 } from "@/lib/klaarzetMateriaal";
 import { mergeOpleverData } from "@/types/oplever";
@@ -72,7 +73,7 @@ export async function GET(
 
         const rows = await prisma.customerStockItem.findMany({
             where: { customerId },
-            orderBy: [{ name: "asc" }],
+            orderBy: [{ brand: "asc" }, { type: "asc" }, { name: "asc" }],
         });
 
         return NextResponse.json({
@@ -206,6 +207,107 @@ export async function POST(
         console.error("WO VOORRAAD POST", error);
         return NextResponse.json(
             { error: "Voorraad bijwerken mislukt" },
+            { status: 500 }
+        );
+    }
+}
+
+export async function DELETE(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const guard = await requireApiRole(["admin", "office", "engineer"]);
+    if (!guard.ok) return guard.response;
+
+    try {
+        await ensureCustomerStockTables();
+        const { id } = await params;
+        const body = (await request.json().catch(() => ({}))) as {
+            soort?: unknown;
+            pickIndex?: unknown;
+        };
+        const soort = (
+            typeof body.soort === "string" ? body.soort : ""
+        ) as MateriaalSoortKey;
+        const pickIndex = Math.round(Number(body.pickIndex));
+        if (!SOORTEN.includes(soort) || !Number.isFinite(pickIndex)) {
+            return NextResponse.json(
+                { error: "Ongeldige keuze" },
+                { status: 400 }
+            );
+        }
+
+        const workorder = await prisma.workorder.findUnique({
+            where: { id },
+            select: {
+                number: true,
+                title: true,
+                formData: true,
+                customerId: true,
+                project: { select: { customerId: true } },
+            },
+        });
+        if (!workorder) {
+            return NextResponse.json(
+                { error: "Werkbon niet gevonden" },
+                { status: 404 }
+            );
+        }
+        const customerId = customerIdOf(workorder);
+        if (!customerId) {
+            return NextResponse.json(
+                { error: "Geen opdrachtgever gekoppeld" },
+                { status: 400 }
+            );
+        }
+
+        const merged = mergeOpleverData(workorder.formData);
+        const removed = removeVoorraadPick(
+            merged.klaarzetMateriaal,
+            soort,
+            pickIndex
+        );
+        if (!removed) {
+            return NextResponse.json(
+                { error: "Regel niet gevonden" },
+                { status: 404 }
+            );
+        }
+
+        const result = await applyCustomerStockDelta({
+            customerId,
+            itemId: removed.removed.itemId,
+            delta: removed.removed.quantity,
+            destination: `Correctie werkbon ${workorder.number}`,
+            userId: guard.user.id,
+        });
+        if ("error" in result && result.error) {
+            return NextResponse.json(
+                { error: result.error },
+                { status: result.status }
+            );
+        }
+
+        await prisma.workorder.update({
+            where: { id },
+            data: {
+                formData: JSON.parse(
+                    JSON.stringify({
+                        ...merged,
+                        klaarzetMateriaal: removed.next,
+                    })
+                ),
+            },
+        });
+
+        return NextResponse.json({
+            item: result.item,
+            klaarzetMateriaal: removed.next,
+        });
+    } catch (error) {
+        console.error("WO VOORRAAD DELETE", error);
+        return NextResponse.json(
+            { error: "Terugboeken mislukt" },
             { status: 500 }
         );
     }
