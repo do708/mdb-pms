@@ -1141,9 +1141,9 @@ export async function generateOpleverPdf(
         {
             const snRijen = alleOpleverSerienummers(data);
             if(snRijen.length > 0){
-                text("Serienummers",{ useBold:true, gap:2, size:8 });
+                text("Hardware",{ useBold:true, gap:2, size:8 });
                 drawDataTable(
-                    ["Onderdeel","Merk","Type","S/N","Locatie / extra"],
+                    ["Benaming","Merk","Type","S/N","Locatie / extra"],
                     snRijen.map((rij)=>[
                         rij.onderdeel,
                         rij.merk,

@@ -425,7 +425,7 @@ function dataTable(
     }
 
     const colHas = headers.map((header, index)=>
-        /^(s\/n|serienummer)$/i.test(header.trim())
+        /^(s\/n|serienummer|benaming|naam)$/i.test(header.trim())
         || filledRows.some((cells)=>valueOrEmpty(cells[index]))
     );
     const visHeaders = headers.filter((_, index)=>colHas[index]);
@@ -1264,9 +1264,9 @@ function opleverSections(
   ${cardSection(
       "Hardware geïnstalleerd / gedemonteerd",
       dataTable(
-          ["Geïnstalleerd / gedemonteerd","Merk","Type","Serienummer","MAC Address"],
+          ["Geïnstalleerd / gedemonteerd","Benaming","Merk","Type","Serienummer","MAC Address"],
           data.hardware.map((h)=>[
-              h.actie,h.merk,h.type,h.serienummer,h.macAddress
+              h.actie,h.benaming,h.merk,h.type,h.serienummer,h.macAddress
           ]),
           "hardware-table"
       )
@@ -1727,8 +1727,8 @@ function generateHtml(
                 ["18%","18%","52%","12%"]
             );
         const snTabel = snRijen.length > 0
-            ? `<p class="table-sub">Serienummers</p>${dataTable(
-                ["Onderdeel","Merk","Type","Serienummer","Locatie / extra"],
+            ? `<p class="table-sub">Hardware</p>${dataTable(
+                ["Benaming","Merk","Type","Serienummer","Locatie / extra"],
                 snRijen.map((rij)=>[
                     rij.onderdeel,
                     rij.merk,

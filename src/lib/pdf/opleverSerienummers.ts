@@ -43,18 +43,26 @@ function rij(
     merk: string,
     type: string,
     serienummer: string,
-    extra = ""
+    extra = "",
+    altijd = false
 ): OpleverSerienummerRij | null {
+    const naam = veld(onderdeel);
+    const merkTekst = veld(merk);
+    const typeTekst = veld(type);
     const sn = veld(serienummer);
-    if (!sn) {
+    const extraTekst = veld(extra);
+    if (!altijd && !sn && !merkTekst && !typeTekst && !extraTekst) {
+        return null;
+    }
+    if (!naam && !merkTekst && !typeTekst && !sn) {
         return null;
     }
     return {
-        onderdeel,
-        merk: veld(merk),
-        type: veld(type),
+        onderdeel: naam,
+        merk: merkTekst,
+        type: typeTekst,
         serienummer: sn,
-        extra: veld(extra),
+        extra: extraTekst,
     };
 }
 
@@ -180,7 +188,8 @@ export function alleOpleverSerienummers(
             h.merk,
             h.type,
             h.serienummer,
-            h.macAddress
+            [h.actie, h.macAddress].filter(Boolean).join(" · "),
+            Boolean(h.benaming || h.actie)
         );
         if (hwRij) rijen.push(hwRij);
     }

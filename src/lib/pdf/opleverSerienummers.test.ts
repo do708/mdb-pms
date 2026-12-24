@@ -48,4 +48,24 @@ describe("alleOpleverSerienummers", () => {
         const rijen = alleOpleverSerienummers(data);
         assert.equal(rijen.some((rij) => rij.serienummer === "IA-9"), true);
     });
+
+    it("toont hardware met benaming ook zonder serienummer", () => {
+        const data = mergeOpleverData({
+            hardware: [
+                {
+                    actie: "Geïnstalleerd",
+                    benaming: "Controller",
+                    merk: "NovaStar",
+                    type: "MCTRL",
+                    serienummer: "",
+                    macAddress: "",
+                },
+            ],
+        });
+        const rijen = alleOpleverSerienummers(data);
+        assert.equal(rijen.length, 1);
+        assert.equal(rijen[0].onderdeel, "Controller");
+        assert.equal(rijen[0].serienummer, "");
+        assert.equal(rijen[0].merk, "NovaStar");
+    });
 });
