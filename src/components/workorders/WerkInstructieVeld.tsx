@@ -130,6 +130,67 @@ export default function WerkInstructieVeld({
         syncActief();
     }
 
+    function kleurIsMarkering(value: string): boolean {
+        const v = value.replace(/\s/g, "").toLowerCase();
+        if (!v || v === "transparent" || v === "rgba(0,0,0,0)") {
+            return false;
+        }
+        return (
+            v.includes("253,224,71")
+            || v.includes("#fde047")
+            || v.includes("yellow")
+            || v.includes("255,255,0")
+            || v.includes("254,240,138")
+        );
+    }
+
+    function selectieIsGemarkeerd(): boolean {
+        try {
+            const hilite = document.queryCommandValue("hiliteColor");
+            const back = document.queryCommandValue("backColor");
+            if (kleurIsMarkering(hilite) || kleurIsMarkering(back)) {
+                return true;
+            }
+        } catch {
+            // negeren
+        }
+        const sel = window.getSelection();
+        const node = sel?.anchorNode;
+        const el =
+            node instanceof Element
+                ? node
+                : node?.parentElement;
+        return Boolean(
+            el?.closest("mark")
+            || el?.closest('[style*="background"]')
+        );
+    }
+
+    function toggleMarkeren() {
+        document.execCommand("styleWithCSS", false, "true");
+        if (selectieIsGemarkeerd()) {
+            document.execCommand("hiliteColor", false, "transparent");
+            document.execCommand("backColor", false, "transparent");
+            const sel = window.getSelection();
+            const el =
+                sel?.anchorNode instanceof Element
+                    ? sel.anchorNode
+                    : sel?.anchorNode?.parentElement;
+            const mark = el?.closest("mark");
+            if (mark && ref.current?.contains(mark)) {
+                const parent = mark.parentNode;
+                while (mark.firstChild) {
+                    parent?.insertBefore(mark.firstChild, mark);
+                }
+                mark.remove();
+            }
+        } else {
+            document.execCommand("hiliteColor", false, "#fde047");
+        }
+        emit();
+        syncActief();
+    }
+
     function syncActief() {
         try {
             setActief({
@@ -137,9 +198,13 @@ export default function WerkInstructieVeld({
                 italic: document.queryCommandState("italic"),
                 underline: document.queryCommandState("underline"),
                 strikeThrough: document.queryCommandState("strikeThrough"),
+                highlight: selectieIsGemarkeerd(),
             });
         } catch {
-            // queryCommandState ontbreekt in sommige browsers
+            setActief((prev) => ({
+                ...prev,
+                highlight: selectieIsGemarkeerd(),
+            }));
         }
     }
 
@@ -228,8 +293,13 @@ export default function WerkInstructieVeld({
                     <Strikethrough size={15} />
                 </Knop>
                 <Knop
-                    title="Markeren"
-                    onClick={() => cmd("hiliteColor", "#fde047")}
+                    title={
+                        actief.highlight
+                            ? "Markering weghalen"
+                            : "Markeren"
+                    }
+                    active={actief.highlight}
+                    onClick={toggleMarkeren}
                 >
                     <Highlighter size={15} />
                 </Knop>
