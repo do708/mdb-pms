@@ -14,6 +14,7 @@ import {
 import {
     plainNaarInstructieHtml,
     sanitizeInstructieHtml,
+    stripWordPlakHtml,
 } from "@/lib/werkInstructie/sanitizeInstructieHtml";
 
 function clipboardAfbeeldingen(data: DataTransfer): File[] {
@@ -245,7 +246,10 @@ export default function WerkInstructieVeld({
         event.preventDefault();
         setBezig(true);
         try {
-            let nextHtml = html || `<p>${plain.replace(/\n/g, "<br>")}</p>`;
+            let nextHtml = html ? stripWordPlakHtml(html) : "";
+            if (!nextHtml.trim()) {
+                nextHtml = `<p>${plain.replace(/\n/g, "<br>")}</p>`;
+            }
             const dataUrls = Array.from(
                 nextHtml.matchAll(/src="(data:image\/[^"]+)"/gi)
             ).map((m) => m[1]);

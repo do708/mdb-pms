@@ -30,6 +30,27 @@ const TOEGESTANE_TAGS = new Set([
 
 const TOEGESTANE_STIJL = /^(background-color|color|text-decoration|font-weight|font-style)$/i;
 
+const VERWIJDER_TAGS = new Set([
+    "STYLE",
+    "SCRIPT",
+    "NOSCRIPT",
+    "TEMPLATE",
+    "HEAD",
+    "META",
+    "LINK",
+    "TITLE",
+    "XML",
+]);
+
+/** Outlook/Word plakt CSS in <style> en HTML-commentaar; dat mag geen zichtbare tekst worden. */
+export function stripWordPlakHtml(html: string): string {
+    return html
+        .replace(/<style[\s\S]*?<\/style>/gi, "")
+        .replace(/<script[\s\S]*?<\/script>/gi, "")
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/<!\[if[\s\S]*?<!\[endif\]>/gi, "");
+}
+
 export function instructieIsHtml(value: string | null | undefined): boolean {
     const tekst = (value || "").trim();
     if (!tekst) {
@@ -104,13 +125,27 @@ function schoonAttributen(el: HTMLElement) {
     }
 }
 
+function verwijderCommentaar(node: Node) {
+    for (const child of [...node.childNodes]) {
+        if (child.nodeType === Node.COMMENT_NODE) {
+            child.remove();
+        } else {
+            verwijderCommentaar(child);
+        }
+    }
+}
+
 export function sanitizeInstructieHtml(html: string): string {
-    if (typeof window === "undefined" || !html.trim()) {
-        return html.trim() ? html : "";
+    const schoonHtml = stripWordPlakHtml(html);
+    if (!schoonHtml.trim()) {
+        return "";
+    }
+    if (typeof window === "undefined") {
+        return schoonHtml;
     }
     try {
         const doc = new DOMParser().parseFromString(
-            `<div id="mdb-root">${html}</div>`,
+            `<div id="mdb-root">${schoonHtml}</div>`,
             "text/html"
         );
         const root = doc.getElementById("mdb-root");
@@ -118,9 +153,19 @@ export function sanitizeInstructieHtml(html: string): string {
             return "";
         }
 
+        root.querySelectorAll("style,script,noscript,template,head,meta,link,title").forEach(
+            (el) => el.remove()
+        );
+        verwijderCommentaar(root);
+
         function schoon(el: Element) {
             for (const child of [...el.children]) {
-                if (!TOEGESTANE_TAGS.has(child.tagName)) {
+                const tag = child.tagName;
+                if (VERWIJDER_TAGS.has(tag) || tag.includes(":")) {
+                    child.remove();
+                    continue;
+                }
+                if (!TOEGESTANE_TAGS.has(tag)) {
                     while (child.firstChild) {
                         el.insertBefore(child.firstChild, child);
                     }
@@ -140,6 +185,6 @@ export function sanitizeInstructieHtml(html: string): string {
         schoon(root);
         return root.innerHTML.trim();
     } catch {
-        return escapeHtml(html);
+        return escapeHtml(schoonHtml);
     }
 }

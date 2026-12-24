@@ -1,5 +1,7 @@
 "use client";
 
+import { stripWordPlakHtml } from "@/lib/werkInstructie/sanitizeInstructieHtml";
+
 export const FOTO_SLOT_PREFIX = "__MDB_FOTO_";
 
 export function fotoSlot(index: number): string {
@@ -43,7 +45,10 @@ export function mailHtmlNaarInstructie(
     }
 
     try {
-        const doc = new DOMParser().parseFromString(html, "text/html");
+        const doc = new DOMParser().parseFromString(
+            stripWordPlakHtml(html),
+            "text/html"
+        );
         const regels: string[] = [];
         const dataUrls: string[] = [];
         let fotoAantal = 0;
