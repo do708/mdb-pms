@@ -962,7 +962,7 @@ function NewWorkorderInner(){
                     <p className="text-xs text-gray-500 leading-snug">
                         Interne instructie voor de monteur.
                         Komt niet in de klant-mail. Plak gerust de setup-mail;
-                        tabellen en fotolinks blijven leesbaar.
+                        tabellen én foto&apos;s uit de mail gaan mee.
                     </p>
                     <WerkInstructieVeld
                         value={werkInstructie}

@@ -272,7 +272,26 @@ function parseMsg(buffer: Buffer): ParsedEmail {
         throw new Error(info.error);
     }
 
-    const { html, text } = bodyFromMsg(info);
+    const { html: rawHtml, text } = bodyFromMsg(info);
+    const inlineParts = (info.attachments ?? []).flatMap((att) => {
+        const cid = att.pidContentId || null;
+        if (!cid) {
+            return [];
+        }
+        try {
+            const extracted = reader.getAttachment(att);
+            return [{
+                cid: String(cid),
+                contentType: contentTypeForName(
+                    extracted.fileName || msgAttachmentName(att)
+                ),
+                content: extracted.content,
+            }];
+        } catch {
+            return [];
+        }
+    });
+    const html = inlineCidImages(rawHtml, inlineParts);
     const attachments = (info.attachments ?? [])
         .map((att, index) => ({ att, index }))
         .filter(({ att }) => shouldListMsgAttachment(att))
@@ -314,11 +333,47 @@ function addressText(
     return text || null;
 }
 
+function inlineCidImages(
+    html: string | null,
+    parts: { cid?: string | null; contentType?: string | null; content?: Buffer | Uint8Array | null }[]
+): string | null {
+    if (!html) {
+        return html;
+    }
+    let next = html;
+    for (const part of parts) {
+        const cid = (part.cid || "").replace(/^<|>$/g, "").trim();
+        const content = part.content;
+        const type = (part.contentType || "image/png").split(";")[0].trim();
+        if (!cid || !content || !type.startsWith("image/")) {
+            continue;
+        }
+        const buf = Buffer.isBuffer(content) ? content : Buffer.from(content);
+        if (buf.length === 0 || buf.length > 6 * 1024 * 1024) {
+            continue;
+        }
+        const dataUrl = `data:${type};base64,${buf.toString("base64")}`;
+        next = next.replace(
+            new RegExp(`cid:${cid.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "gi"),
+            dataUrl
+        );
+    }
+    return next;
+}
+
 async function parseEml(buffer: Buffer): Promise<ParsedEmail> {
     const mail = await simpleParser(buffer);
-    const html = typeof mail.html === "string" && mail.html.trim()
+    const rawHtml = typeof mail.html === "string" && mail.html.trim()
         ? mail.html
         : null;
+    const html = inlineCidImages(
+        rawHtml,
+        mail.attachments.map((att) => ({
+            cid: att.cid,
+            contentType: att.contentType,
+            content: att.content,
+        }))
+    );
 
     return {
         from: addressText(mail.from),
