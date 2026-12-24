@@ -1,0 +1,212 @@
+import { NextResponse } from "next/server";
+
+import { prisma } from "@/lib/prisma";
+import { requireApiRole } from "@/lib/auth/guard";
+import { ensureCustomerStockTables } from "@/lib/voorraad/ensure";
+import { serializeStockItem, stockItemLabel } from "@/lib/voorraad/serialize";
+import { applyCustomerStockDelta } from "@/lib/voorraad/applyStockDelta";
+import {
+    appendVoorraadPick,
+    type MateriaalSoortKey,
+} from "@/lib/klaarzetMateriaal";
+import { mergeOpleverData } from "@/types/oplever";
+
+const SOORTEN: MateriaalSoortKey[] = [
+    "schermen",
+    "players",
+    "beugels",
+    "kiosk",
+    "versterkers",
+];
+
+function customerIdOf(w: {
+    customerId: string | null;
+    project: { customerId: string } | null;
+}): string | null {
+    return w.customerId || w.project?.customerId || null;
+}
+
+export async function GET(
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const guard = await requireApiRole(["admin", "office", "engineer"]);
+    if (!guard.ok) return guard.response;
+
+    try {
+        await ensureCustomerStockTables();
+        const { id } = await params;
+        const workorder = await prisma.workorder.findUnique({
+            where: { id },
+            select: {
+                customerId: true,
+                customer: { select: { id: true, name: true } },
+                project: {
+                    select: {
+                        customerId: true,
+                        customer: { select: { id: true, name: true } },
+                    },
+                },
+            },
+        });
+        if (!workorder) {
+            return NextResponse.json(
+                { error: "Werkbon niet gevonden" },
+                { status: 404 }
+            );
+        }
+
+        const customerId = customerIdOf(workorder);
+        const customerName =
+            workorder.customer?.name
+            ?? workorder.project?.customer?.name
+            ?? null;
+
+        if (!customerId) {
+            return NextResponse.json({
+                customerId: null,
+                customerName,
+                items: [],
+            });
+        }
+
+        const rows = await prisma.customerStockItem.findMany({
+            where: { customerId },
+            orderBy: [{ name: "asc" }],
+        });
+
+        return NextResponse.json({
+            customerId,
+            customerName,
+            items: rows.map((row) => serializeStockItem({ ...row, movements: [] })),
+        });
+    } catch (error) {
+        console.error("WO VOORRAAD GET", error);
+        return NextResponse.json(
+            { error: "Voorraad laden mislukt" },
+            { status: 500 }
+        );
+    }
+}
+
+export async function POST(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const guard = await requireApiRole(["admin", "office", "engineer"]);
+    if (!guard.ok) return guard.response;
+
+    try {
+        await ensureCustomerStockTables();
+        const { id } = await params;
+        const body = (await request.json().catch(() => ({}))) as {
+            itemId?: unknown;
+            quantity?: unknown;
+            soort?: unknown;
+        };
+        const itemId = typeof body.itemId === "string" ? body.itemId : "";
+        const quantity = Math.round(Number(body.quantity));
+        const soort = (
+            typeof body.soort === "string" ? body.soort : ""
+        ) as MateriaalSoortKey;
+
+        if (!itemId || !SOORTEN.includes(soort)) {
+            return NextResponse.json(
+                { error: "Ongeldige keuze" },
+                { status: 400 }
+            );
+        }
+        if (!Number.isFinite(quantity) || quantity < 1) {
+            return NextResponse.json(
+                { error: "Kies een aantal van minstens 1" },
+                { status: 400 }
+            );
+        }
+
+        const workorder = await prisma.workorder.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                number: true,
+                title: true,
+                location: true,
+                formData: true,
+                customerId: true,
+                customer: { select: { name: true } },
+                project: {
+                    select: {
+                        customerId: true,
+                        customer: { select: { name: true } },
+                    },
+                },
+            },
+        });
+        if (!workorder) {
+            return NextResponse.json(
+                { error: "Werkbon niet gevonden" },
+                { status: 404 }
+            );
+        }
+
+        const customerId = customerIdOf(workorder);
+        if (!customerId) {
+            return NextResponse.json(
+                { error: "Geen opdrachtgever gekoppeld" },
+                { status: 400 }
+            );
+        }
+
+        const destination = [
+            `Werkbon ${workorder.number}`,
+            workorder.title,
+            workorder.location,
+        ]
+            .filter((v) => typeof v === "string" && v.trim())
+            .join(" · ");
+
+        const result = await applyCustomerStockDelta({
+            customerId,
+            itemId,
+            delta: -quantity,
+            destination,
+            userId: guard.user.id,
+        });
+        if ("error" in result && result.error) {
+            return NextResponse.json(
+                { error: result.error },
+                { status: result.status }
+            );
+        }
+
+        const stock = result.item!;
+        const merged = mergeOpleverData(workorder.formData);
+        const nextKm = appendVoorraadPick(merged.klaarzetMateriaal, soort, {
+            itemId: stock.id,
+            label: stockItemLabel(stock),
+            quantity,
+        });
+
+        await prisma.workorder.update({
+            where: { id },
+            data: {
+                formData: JSON.parse(
+                    JSON.stringify({
+                        ...merged,
+                        klaarzetMateriaal: nextKm,
+                    })
+                ),
+            },
+        });
+
+        return NextResponse.json({
+            item: stock,
+            klaarzetMateriaal: nextKm,
+        });
+    } catch (error) {
+        console.error("WO VOORRAAD POST", error);
+        return NextResponse.json(
+            { error: "Voorraad bijwerken mislukt" },
+            { status: 500 }
+        );
+    }
+}

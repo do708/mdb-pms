@@ -36,6 +36,99 @@ export interface KlaarzetMateriaal {
     versterkersGeleverd?:boolean;
     versterkersKlaargezet?:boolean;
     versterkersOpLocatie?:boolean;
+    schermenUitVoorraad?:boolean;
+    playersUitVoorraad?:boolean;
+    beugelsUitVoorraad?:boolean;
+    kioskUitVoorraad?:boolean;
+    versterkersUitVoorraad?:boolean;
+    schermenVoorraadPicks?:VoorraadGebruikPick[];
+    playersVoorraadPicks?:VoorraadGebruikPick[];
+    beugelsVoorraadPicks?:VoorraadGebruikPick[];
+    kioskVoorraadPicks?:VoorraadGebruikPick[];
+    versterkersVoorraadPicks?:VoorraadGebruikPick[];
+}
+
+export type VoorraadGebruikPick = {
+    itemId:string;
+    label:string;
+    quantity:number;
+};
+
+export type MateriaalSoortKey =
+    | "schermen"
+    | "players"
+    | "beugels"
+    | "kiosk"
+    | "versterkers";
+
+const UIT_VOORRAAD_KEY:Record<MateriaalSoortKey, keyof KlaarzetMateriaal> = {
+    schermen:"schermenUitVoorraad",
+    players:"playersUitVoorraad",
+    beugels:"beugelsUitVoorraad",
+    kiosk:"kioskUitVoorraad",
+    versterkers:"versterkersUitVoorraad",
+};
+
+const PICKS_KEY:Record<MateriaalSoortKey, keyof KlaarzetMateriaal> = {
+    schermen:"schermenVoorraadPicks",
+    players:"playersVoorraadPicks",
+    beugels:"beugelsVoorraadPicks",
+    kiosk:"kioskVoorraadPicks",
+    versterkers:"versterkersVoorraadPicks",
+};
+
+const AANTAL_KEY:Record<MateriaalSoortKey, keyof KlaarzetMateriaal> = {
+    schermen:"schermenAantal",
+    players:"playersAantal",
+    beugels:"beugelsAantal",
+    kiosk:"kioskAantal",
+    versterkers:"versterkersAantal",
+};
+
+export function parseVoorraadPicks(value:unknown):VoorraadGebruikPick[] {
+    if(!Array.isArray(value)){
+        return [];
+    }
+    const out:VoorraadGebruikPick[] = [];
+    for(const row of value){
+        if(!row || typeof row !== "object") continue;
+        const rec = row as Record<string, unknown>;
+        const itemId = typeof rec.itemId === "string" ? rec.itemId : "";
+        const label = typeof rec.label === "string" ? rec.label.trim() : "";
+        const quantity = Math.round(Number(rec.quantity));
+        if(!itemId || !label || !Number.isFinite(quantity) || quantity < 1){
+            continue;
+        }
+        out.push({ itemId, label, quantity });
+    }
+    return out;
+}
+
+export function appendVoorraadPick(
+    km:KlaarzetMateriaal,
+    soort:MateriaalSoortKey,
+    pick:VoorraadGebruikPick
+):KlaarzetMateriaal {
+    const picksKey = PICKS_KEY[soort];
+    const aantalKey = AANTAL_KEY[soort];
+    const geleverdKey = klaarzetStatusDbKey(soort, "geleverd");
+    const existing = parseVoorraadPicks(km[picksKey]);
+    const piece = `${pick.quantity}× ${pick.label}`;
+    const huidigeAantal =
+        typeof km[aantalKey] === "string"
+            ? String(km[aantalKey]).trim()
+            : "";
+    const nextAantal = huidigeAantal
+        ? `${huidigeAantal}; ${piece}`
+        : piece;
+
+    return {
+        ...km,
+        [picksKey]:[...existing, pick],
+        [UIT_VOORRAAD_KEY[soort]]:true,
+        ...(geleverdKey ? { [geleverdKey]:true } : {}),
+        [aantalKey]:nextAantal,
+    };
 }
 
 /** Aansturing waarbij schermen zelf geprepareerd moeten worden (geen Player). */
@@ -46,13 +139,6 @@ export const NATIVE_OS_AANSTURING = [
 ] as const;
 
 export type NativeOsAansturing = (typeof NATIVE_OS_AANSTURING)[number];
-
-export type MateriaalSoortKey =
-    | "schermen"
-    | "players"
-    | "beugels"
-    | "kiosk"
-    | "versterkers";
 
 /** Statusvelden die op het controle-overzicht aan/uit gezet kunnen worden. */
 export type KlaarzetStatusField =
@@ -258,7 +344,7 @@ export function materiaalCompleet(
     return (
         regelInOrde(
             km.schermenAantal,
-            km.schermenGeleverd,
+            km.schermenGeleverd || km.schermenUitVoorraad,
             km.schermenKlaargezet,
             km.schermenOpLocatie,
             nativeSchermen
@@ -268,10 +354,10 @@ export function materiaalCompleet(
                 }
                 : undefined
         ) &&
-        regelInOrde(km.playersAantal, km.playersGeleverd, km.playersKlaargezet, km.playersOpLocatie) &&
-        regelInOrde(km.beugelsAantal, km.beugelsGeleverd, km.beugelsKlaargezet, km.beugelsOpLocatie) &&
-        regelInOrde(km.kioskAantal, km.kioskGeleverd, km.kioskKlaargezet, km.kioskOpLocatie) &&
-        regelInOrde(km.versterkersAantal, km.versterkersGeleverd, km.versterkersKlaargezet, km.versterkersOpLocatie)
+        regelInOrde(km.playersAantal, km.playersGeleverd || km.playersUitVoorraad, km.playersKlaargezet, km.playersOpLocatie) &&
+        regelInOrde(km.beugelsAantal, km.beugelsGeleverd || km.beugelsUitVoorraad, km.beugelsKlaargezet, km.beugelsOpLocatie) &&
+        regelInOrde(km.kioskAantal, km.kioskGeleverd || km.kioskUitVoorraad, km.kioskKlaargezet, km.kioskOpLocatie) &&
+        regelInOrde(km.versterkersAantal, km.versterkersGeleverd || km.versterkersUitVoorraad, km.versterkersKlaargezet, km.versterkersOpLocatie)
     );
 
 }
@@ -315,7 +401,9 @@ export function materiaalRegels(
             continue;
         }
 
-        const geleverd = Boolean(km[gelKey]);
+        const geleverd =
+            Boolean(km[gelKey])
+            || Boolean(km[UIT_VOORRAAD_KEY[key]]);
         const klaargezet = Boolean(km[klaarKey]);
         const opLocatie = Boolean(km[locKey]);
         const nativeOsFlow = key === "schermen" && nativeSchermen;

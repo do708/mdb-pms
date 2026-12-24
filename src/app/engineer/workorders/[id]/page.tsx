@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef, type ReactNode } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -34,7 +34,8 @@ import {
     klaarzetVanAanvraagSpecificaties,
     mergeKlaarzetPrefill,
 } from "@/lib/aanvraag/klaarzetVanSpecificaties";
-import { leesSchermAansturing } from "@/lib/klaarzetMateriaal";
+import { leesSchermAansturing, parseVoorraadPicks } from "@/lib/klaarzetMateriaal";
+import MateriaalRij from "@/components/workorders/MateriaalRij";
 import {
     heeftUitgevoerdeWerkbon,
     kanEngineerWerkbonVersturen,
@@ -133,6 +134,8 @@ interface Workorder {
 
     customer:{
 
+        id?:string;
+
         name:string;
 
         address:string | null;
@@ -218,188 +221,6 @@ function formatIngeplandeDatum(
 
 
 
-// Eén materiaalregel: compact — label + input + chips.
-// Leeg tekstvak = n.v.t.
-// Standaard: (Geleverd én Klaargezet) óf Op locatie.
-// Native OS (Tizen/webOS/Android): Binnengekomen → Geprepareerd → Klaargezet
-// (óf Op locatie).
-function MateriaalRij({
-    label,
-    plh,
-    aantal,
-    geleverd,
-    geprepareerd,
-    klaargezet,
-    opLocatie,
-    nativeOsFlow,
-    onAantal,
-    onGeleverd,
-    onGeprepareerd,
-    onKlaargezet,
-    onOpLocatie,
-}:{
-    label:string;
-    plh:string;
-    aantal:string;
-    geleverd:boolean;
-    geprepareerd?:boolean;
-    klaargezet:boolean;
-    opLocatie:boolean;
-    nativeOsFlow?:boolean;
-    onAantal:(v:string)=>void;
-    onGeleverd:(v:boolean)=>void;
-    onGeprepareerd?:(v:boolean)=>void;
-    onKlaargezet:(v:boolean)=>void;
-    onOpLocatie:(v:boolean)=>void;
-}){
-
-    const ingevuld =
-        aantal.trim() !== "";
-
-    const statusOk =
-        opLocatie
-        || (
-            geleverd
-            && klaargezet
-            && (!nativeOsFlow || Boolean(geprepareerd))
-        );
-
-    const nietInOrde =
-        ingevuld && !statusOk;
-
-    function Chip({
-        active,
-        disabled,
-        children,
-        onToggle,
-        warn,
-    }:{
-        active:boolean;
-        disabled:boolean;
-        children:ReactNode;
-        onToggle:()=>void;
-        warn?:boolean;
-    }){
-        return (
-            <button
-                type="button"
-                disabled={disabled}
-                onClick={onToggle}
-                className={`
-                    rounded px-1.5 py-0.5 text-[10px] font-semibold
-                    border transition whitespace-nowrap
-                    disabled:opacity-35 disabled:cursor-not-allowed
-                    ${
-                        active
-                        ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-                        : warn
-                        ? "bg-white text-gray-600 border-red-300"
-                        : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
-                    }
-                `}
-            >
-                {children}
-            </button>
-        );
-    }
-
-    return (
-        <div className={`
-            flex flex-col gap-1 py-1.5
-            border-b border-gray-100 last:border-0
-            ${nietInOrde ? "bg-red-50/40 -mx-1 px-1 rounded" : ""}
-        `}>
-
-            <div className="flex items-center gap-2 min-w-0">
-                <span className="
-                    w-[7.5rem] shrink-0 text-xs font-semibold text-gray-800
-                ">
-                    {label}
-                    {
-                        !ingevuld
-                        ? (
-                            <span className="ml-1 font-normal text-gray-400">
-                                n.v.t.
-                            </span>
-                        )
-                        : null
-                    }
-                </span>
-                <input
-                    type="text"
-                    value={aantal}
-                    onChange={(e)=>onAantal(e.target.value)}
-                    placeholder={plh}
-                    className={`
-                        min-w-0 flex-1 border rounded px-2 py-1 text-xs bg-white
-                        placeholder:text-gray-400
-                        ${nietInOrde ? "border-red-300" : "border-gray-200"}
-                    `}
-                />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1 sm:pl-[7.5rem]">
-                <Chip
-                    active={geleverd}
-                    disabled={!ingevuld || opLocatie}
-                    warn={nietInOrde && !geleverd && !opLocatie}
-                    onToggle={()=>onGeleverd(!geleverd)}
-                >
-                    {nativeOsFlow ? "Binnengekomen" : "Geleverd"}
-                </Chip>
-                {nativeOsFlow && onGeprepareerd ? (
-                    <Chip
-                        active={Boolean(geprepareerd)}
-                        disabled={!ingevuld || opLocatie}
-                        warn={
-                            nietInOrde
-                            && !geprepareerd
-                            && !opLocatie
-                        }
-                        onToggle={()=>{
-                            const next = !geprepareerd;
-                            onGeprepareerd(next);
-                            if(next){
-                                onGeleverd(true);
-                            }
-                        }}
-                    >
-                        Geprepareerd
-                    </Chip>
-                ) : null}
-                <Chip
-                    active={klaargezet}
-                    disabled={!ingevuld || opLocatie}
-                    warn={nietInOrde && !klaargezet && !opLocatie}
-                    onToggle={()=>{
-                        const next = !klaargezet;
-                        onKlaargezet(next);
-                        if(next){
-                            onGeleverd(true);
-                        }
-                    }}
-                >
-                    Klaargezet
-                </Chip>
-                <span className="text-[10px] text-gray-400 px-0.5">
-                    of
-                </span>
-                <Chip
-                    active={opLocatie}
-                    disabled={!ingevuld}
-                    warn={nietInOrde && !opLocatie}
-                    onToggle={()=>onOpLocatie(!opLocatie)}
-                >
-                    Op locatie
-                </Chip>
-            </div>
-
-        </div>
-    );
-
-}
-
-
 
 export default function EngineerWorkorderPage(){
 
@@ -464,7 +285,17 @@ export default function EngineerWorkorderPage(){
             versterkersAantal:"",
             versterkersGeleverd:false,
             versterkersKlaargezet:false,
-            versterkersOpLocatie:false
+            versterkersOpLocatie:false,
+            schermenUitVoorraad:false,
+            playersUitVoorraad:false,
+            beugelsUitVoorraad:false,
+            kioskUitVoorraad:false,
+            versterkersUitVoorraad:false,
+            schermenVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[],
+            playersVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[],
+            beugelsVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[],
+            kioskVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[],
+            versterkersVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[]
         });
 
     const [pakbonUploaden,setPakbonUploaden] =
@@ -596,7 +427,17 @@ export default function EngineerWorkorderPage(){
                 versterkersAantal:"",
                 versterkersGeleverd:false,
                 versterkersKlaargezet:false,
-                versterkersOpLocatie:false
+                versterkersOpLocatie:false,
+                schermenUitVoorraad:false,
+                playersUitVoorraad:false,
+                beugelsUitVoorraad:false,
+                kioskUitVoorraad:false,
+                versterkersUitVoorraad:false,
+                schermenVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[],
+                playersVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[],
+                beugelsVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[],
+                kioskVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[],
+                versterkersVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[]
             };
 
             const opgeslagenMateriaal =
@@ -2209,11 +2050,17 @@ async function completeWorkorder(){
                             klaargezet={materiaal.schermenKlaargezet}
                             opLocatie={materiaal.schermenOpLocatie}
                             nativeOsFlow={heeftNativeOsAansturing}
+                            uitVoorraad={materiaal.schermenUitVoorraad}
+                            picks={parseVoorraadPicks(materiaal.schermenVoorraadPicks)}
+                            soort="schermen"
+                            workorderId={id}
                             onAantal={(v)=>setMateriaal(m=>({...m,schermenAantal:v}))}
                             onGeleverd={(v)=>setMateriaal(m=>({...m,schermenGeleverd:v}))}
                             onGeprepareerd={(v)=>setMateriaal(m=>({...m,schermenGeprepareerd:v}))}
                             onKlaargezet={(v)=>setMateriaal(m=>({...m,schermenKlaargezet:v}))}
                             onOpLocatie={(v)=>setMateriaal(m=>({...m,schermenOpLocatie:v}))}
+                            onUitVoorraad={(v)=>setMateriaal(m=>({...m,schermenUitVoorraad:v}))}
+                            onKlaarzetMateriaal={(km)=>setMateriaal(m=>({...m,...km}))}
                         />
 
                         <MateriaalRij
@@ -2223,10 +2070,16 @@ async function completeWorkorder(){
                             geleverd={materiaal.playersGeleverd}
                             klaargezet={materiaal.playersKlaargezet}
                             opLocatie={materiaal.playersOpLocatie}
+                            uitVoorraad={materiaal.playersUitVoorraad}
+                            picks={parseVoorraadPicks(materiaal.playersVoorraadPicks)}
+                            soort="players"
+                            workorderId={id}
                             onAantal={(v)=>setMateriaal(m=>({...m,playersAantal:v}))}
                             onGeleverd={(v)=>setMateriaal(m=>({...m,playersGeleverd:v}))}
                             onKlaargezet={(v)=>setMateriaal(m=>({...m,playersKlaargezet:v}))}
                             onOpLocatie={(v)=>setMateriaal(m=>({...m,playersOpLocatie:v}))}
+                            onUitVoorraad={(v)=>setMateriaal(m=>({...m,playersUitVoorraad:v}))}
+                            onKlaarzetMateriaal={(km)=>setMateriaal(m=>({...m,...km}))}
                         />
 
                         <MateriaalRij
@@ -2236,10 +2089,16 @@ async function completeWorkorder(){
                             geleverd={materiaal.beugelsGeleverd}
                             klaargezet={materiaal.beugelsKlaargezet}
                             opLocatie={materiaal.beugelsOpLocatie}
+                            uitVoorraad={materiaal.beugelsUitVoorraad}
+                            picks={parseVoorraadPicks(materiaal.beugelsVoorraadPicks)}
+                            soort="beugels"
+                            workorderId={id}
                             onAantal={(v)=>setMateriaal(m=>({...m,beugelsAantal:v}))}
                             onGeleverd={(v)=>setMateriaal(m=>({...m,beugelsGeleverd:v}))}
                             onKlaargezet={(v)=>setMateriaal(m=>({...m,beugelsKlaargezet:v}))}
                             onOpLocatie={(v)=>setMateriaal(m=>({...m,beugelsOpLocatie:v}))}
+                            onUitVoorraad={(v)=>setMateriaal(m=>({...m,beugelsUitVoorraad:v}))}
+                            onKlaarzetMateriaal={(km)=>setMateriaal(m=>({...m,...km}))}
                         />
 
                         <MateriaalRij
@@ -2249,10 +2108,16 @@ async function completeWorkorder(){
                             geleverd={materiaal.kioskGeleverd}
                             klaargezet={materiaal.kioskKlaargezet}
                             opLocatie={materiaal.kioskOpLocatie}
+                            uitVoorraad={materiaal.kioskUitVoorraad}
+                            picks={parseVoorraadPicks(materiaal.kioskVoorraadPicks)}
+                            soort="kiosk"
+                            workorderId={id}
                             onAantal={(v)=>setMateriaal(m=>({...m,kioskAantal:v}))}
                             onGeleverd={(v)=>setMateriaal(m=>({...m,kioskGeleverd:v}))}
                             onKlaargezet={(v)=>setMateriaal(m=>({...m,kioskKlaargezet:v}))}
                             onOpLocatie={(v)=>setMateriaal(m=>({...m,kioskOpLocatie:v}))}
+                            onUitVoorraad={(v)=>setMateriaal(m=>({...m,kioskUitVoorraad:v}))}
+                            onKlaarzetMateriaal={(km)=>setMateriaal(m=>({...m,...km}))}
                         />
 
                         <MateriaalRij
@@ -2262,10 +2127,16 @@ async function completeWorkorder(){
                             geleverd={materiaal.versterkersGeleverd}
                             klaargezet={materiaal.versterkersKlaargezet}
                             opLocatie={materiaal.versterkersOpLocatie}
+                            uitVoorraad={materiaal.versterkersUitVoorraad}
+                            picks={parseVoorraadPicks(materiaal.versterkersVoorraadPicks)}
+                            soort="versterkers"
+                            workorderId={id}
                             onAantal={(v)=>setMateriaal(m=>({...m,versterkersAantal:v}))}
                             onGeleverd={(v)=>setMateriaal(m=>({...m,versterkersGeleverd:v}))}
                             onKlaargezet={(v)=>setMateriaal(m=>({...m,versterkersKlaargezet:v}))}
                             onOpLocatie={(v)=>setMateriaal(m=>({...m,versterkersOpLocatie:v}))}
+                            onUitVoorraad={(v)=>setMateriaal(m=>({...m,versterkersUitVoorraad:v}))}
+                            onKlaarzetMateriaal={(km)=>setMateriaal(m=>({...m,...km}))}
                         />
 
                         </div>

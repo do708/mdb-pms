@@ -422,7 +422,8 @@ export default function MateriaalControlePage() {
                                                 {regel.aantal}
                                             </td>
                                             <td className="py-2">
-                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 print:hidden">
+                                                <div className="grid grid-cols-3 gap-1 items-start print:hidden">
+                                                    <div className="justify-self-start flex flex-wrap items-center gap-x-3 gap-y-1">
                                                     <StatusCheckBox
                                                         checked={regel.geleverd}
                                                         disabled={
@@ -467,6 +468,8 @@ export default function MateriaalControlePage() {
                                                             }
                                                         />
                                                     ) : null}
+                                                    </div>
+                                                    <div className="justify-self-center">
                                                     <StatusCheckBox
                                                         checked={
                                                             regel.klaargezet
@@ -487,9 +490,8 @@ export default function MateriaalControlePage() {
                                                             )
                                                         }
                                                     />
-                                                    <span className="text-[10px] text-gray-400 self-center">
-                                                        of
-                                                    </span>
+                                                    </div>
+                                                    <div className="justify-self-end">
                                                     <StatusCheckBox
                                                         checked={
                                                             regel.opLocatie
@@ -507,6 +509,7 @@ export default function MateriaalControlePage() {
                                                             )
                                                         }
                                                     />
+                                                    </div>
                                                 </div>
                                                 {!regel.inOrde ? (
                                                     <div className="mt-1.5 hidden print:flex flex-wrap gap-x-3 gap-y-1 print:mt-0">

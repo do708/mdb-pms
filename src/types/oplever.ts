@@ -394,6 +394,16 @@ export interface OpleverData {
         versterkersGeleverd:boolean;
         versterkersKlaargezet:boolean;
         versterkersOpLocatie:boolean;
+        schermenUitVoorraad:boolean;
+        playersUitVoorraad:boolean;
+        beugelsUitVoorraad:boolean;
+        kioskUitVoorraad:boolean;
+        versterkersUitVoorraad:boolean;
+        schermenVoorraadPicks:{itemId:string;label:string;quantity:number}[];
+        playersVoorraadPicks:{itemId:string;label:string;quantity:number}[];
+        beugelsVoorraadPicks:{itemId:string;label:string;quantity:number}[];
+        kioskVoorraadPicks:{itemId:string;label:string;quantity:number}[];
+        versterkersVoorraadPicks:{itemId:string;label:string;quantity:number}[];
     };
 
     // Per-opdrachtgever extra velden (dynamisch, afhankelijk van klant)
@@ -797,7 +807,17 @@ export function emptyOpleverData():OpleverData {
             versterkersAantal:"",
             versterkersGeleverd:false,
             versterkersKlaargezet:false,
-            versterkersOpLocatie:false
+            versterkersOpLocatie:false,
+            schermenUitVoorraad:false,
+            playersUitVoorraad:false,
+            beugelsUitVoorraad:false,
+            kioskUitVoorraad:false,
+            versterkersUitVoorraad:false,
+            schermenVoorraadPicks:[],
+            playersVoorraadPicks:[],
+            beugelsVoorraadPicks:[],
+            kioskVoorraadPicks:[],
+            versterkersVoorraadPicks:[]
         },
 
         custom:{}
