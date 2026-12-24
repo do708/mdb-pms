@@ -167,7 +167,7 @@ export const FORM_DEFINITIONS:FormDefinition[] = [
             {
                 id:"monteur",
                 type:"monteur",
-                label:"Monteur"
+                label:"Werknemer"
             },
 
             {
@@ -207,7 +207,7 @@ export const FORM_DEFINITIONS:FormDefinition[] = [
             {
                 id:"handtekening",
                 type:"handtekening",
-                label:"Handtekening monteur",
+                label:"Handtekening werknemer",
                 required:true
             }
 

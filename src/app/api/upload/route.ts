@@ -78,7 +78,8 @@ export async function POST(
 
         const compressed = await compressPhoto(
             rawBuffer,
-            file.type || "application/octet-stream"
+            file.type || "application/octet-stream",
+            { maxEdgePx: 3200, jpegQuality: 92 }
         );
 
         const filename =

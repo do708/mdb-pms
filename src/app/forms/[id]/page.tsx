@@ -260,30 +260,36 @@ export default function FormDetailPage(){
                 );
             }
 
+            const src = fileViewSrc(String(value));
+            const isFoto = field.type === "foto";
+
             return (
-
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-
-                    src={fileViewSrc(String(value))}
-
-                    alt={field.label}
-
-                    className={`
-                        border
-                        rounded-xl
-                        bg-white
-                        ${
-                            field.type === "handtekening"
-                            ?
-                            "max-h-32"
-                            :
-                            "max-h-48"
-                        }
-                    `}
-
-                />
-
+                <a
+                    href={src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-fit max-w-full"
+                    title={isFoto ? "Open foto op ware grootte" : undefined}
+                >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src={src}
+                        alt={field.label}
+                        className={`
+                            border rounded-xl bg-white object-contain
+                            ${
+                                isFoto
+                                ? "w-full max-w-2xl max-h-[32rem] print:max-h-none print:max-w-full"
+                                : "max-h-32"
+                            }
+                        `}
+                    />
+                    {isFoto ? (
+                        <span className="mt-1 block text-xs text-sky-700 print:hidden">
+                            Klik om de foto groter te openen
+                        </span>
+                    ) : null}
+                </a>
             );
 
         }
@@ -471,8 +477,8 @@ export default function FormDetailPage(){
 
                 </p>
 
-                {form.vacation ? (
-                    <div className="mt-4 max-w-lg">
+                {form.type === "verlof" && form.vacation ? (
+                    <div className="mt-4 max-w-lg print:hidden">
                         <VacationBalanceBar
                             balance={form.vacation}
                             thisRequestDays={form.thisRequestDays}
@@ -483,12 +489,27 @@ export default function FormDetailPage(){
                     </div>
                 ) : null}
 
-                {canManage ? (
-                    <div className="mt-4">
+                {canManage && form.type === "verlof" ? (
+                    <div className="mt-4 print:hidden">
                         <VacationTeamOverview />
                     </div>
                 ) : null}
 
+
+                <div className="flex gap-2 mt-3 flex-wrap print:hidden">
+                    <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="
+                            border border-gray-300
+                            bg-white text-gray-800
+                            rounded-lg px-4 py-2 text-sm
+                            hover:bg-gray-50
+                        "
+                    >
+                        Afdrukken
+                    </button>
+                </div>
 
                 {
                     canManage && form.status === "ingediend" && (
@@ -498,6 +519,7 @@ export default function FormDetailPage(){
                             gap-2
                             mt-3
                             flex-wrap
+                            print:hidden
                         ">
 
                             {

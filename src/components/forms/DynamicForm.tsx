@@ -388,7 +388,8 @@ function PhotoField({
                         alt="Foto"
 
                         className="
-                            max-h-48
+                            w-full max-w-2xl max-h-[32rem]
+                            object-contain
                             rounded-xl
                             border
                         "

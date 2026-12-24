@@ -46,9 +46,15 @@ function asOriginal(
  */
 export async function compressPhoto(
     input: Buffer,
-    mimeType: string
+    mimeType: string,
+    opts?: {
+        maxEdgePx?: number;
+        jpegQuality?: number;
+    }
 ): Promise<CompressedPhoto> {
     const type = (mimeType || "").toLowerCase();
+    const maxEdge = opts?.maxEdgePx ?? MAX_EDGE_PX;
+    const jpegQuality = opts?.jpegQuality ?? JPEG_QUALITY;
 
     if (!type.startsWith("image/") || type === "image/gif") {
         return asOriginal(input, mimeType);
@@ -61,8 +67,8 @@ export async function compressPhoto(
         const meta = await image.metadata();
 
         const resize = {
-            width: MAX_EDGE_PX,
-            height: MAX_EDGE_PX,
+            width: maxEdge,
+            height: maxEdge,
             fit: "inside" as const,
             withoutEnlargement: true,
         };
@@ -83,7 +89,7 @@ export async function compressPhoto(
 
         const buffer = await image
             .resize(resize)
-            .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
+            .jpeg({ quality: jpegQuality, mozjpeg: true })
             .toBuffer();
 
         return {
