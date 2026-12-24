@@ -496,11 +496,12 @@ export default function FormDetailPage(){
                 ) : null}
 
 
-                <div className="flex gap-2 mt-3 flex-wrap print:hidden">
+                <div className="flex flex-row flex-nowrap items-center gap-2 mt-3 print:hidden">
                     <button
                         type="button"
                         onClick={() => window.print()}
                         className="
+                            shrink-0
                             border border-gray-300
                             bg-white text-gray-800
                             rounded-lg px-4 py-2 text-sm
@@ -509,18 +510,10 @@ export default function FormDetailPage(){
                     >
                         Afdrukken
                     </button>
-                </div>
 
                 {
                     canManage && form.status === "ingediend" && (
-
-                        <div className="
-                            flex
-                            gap-2
-                            mt-3
-                            flex-wrap
-                            print:hidden
-                        ">
+                        <>
 
                             {
                                 form.type === "verlof" && (
@@ -640,12 +633,14 @@ export default function FormDetailPage(){
                                         disabled={busy}
 
                                         className="
+                                            shrink-0
                                             bg-blue-600
                                             text-white
                                             rounded-lg
                                             px-4
                                             py-2
                                             text-sm
+                                            whitespace-nowrap
                                             disabled:opacity-50
                                         "
 
@@ -686,10 +681,11 @@ export default function FormDetailPage(){
                                 )
                             }
 
-                        </div>
-
+                        </>
                     )
                 }
+
+                </div>
 
 
             </header>
