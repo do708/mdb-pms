@@ -82,7 +82,10 @@ export async function GET() {
 
         return NextResponse.json({
             workorders,
-            teKoppelen,
+            teKoppelen: teKoppelen.map((pakbon) => ({
+                ...pakbon,
+                viewUrl: `/api/pakbonnen/${pakbon.id}`,
+            })),
             customers,
             pakbonnen: pakbonnen.map((row) => ({
                 id: row.id,
@@ -93,6 +96,7 @@ export async function GET() {
                 customerId: row.customerId,
                 customerName: row.customer?.name ?? null,
                 artikelCount: row._count.stockItems,
+                viewUrl: `/api/pakbonnen/${row.id}`,
             })),
         });
     } catch (error) {

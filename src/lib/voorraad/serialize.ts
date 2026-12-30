@@ -1,3 +1,5 @@
+import { uniqueStockDescription } from "@/lib/voorraad/description";
+
 export type VoorraadMovementDto = {
     id: string;
     delta: number;
@@ -79,7 +81,12 @@ export function serializeStockItem(row: {
     const brand = (row.brand || "").trim();
     const type = (row.type || "").trim();
     const serialNumber = (row.serialNumber || "").trim();
-    const description = (row.description || "").trim();
+    const description = uniqueStockDescription(row.description || "", {
+        brand,
+        type,
+        serialNumber,
+        articleCode,
+    });
     return {
         id: row.id,
         name: stockItemLabel({

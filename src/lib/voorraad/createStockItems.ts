@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { serializeStockItem } from "@/lib/voorraad/serialize";
 import { parseSerialNumbers, serialKey } from "@/lib/voorraad/serials";
+import { uniqueStockDescription } from "@/lib/voorraad/description";
 
 export type CreateStockInput = {
     customerId: string;
@@ -25,7 +26,13 @@ export async function createCustomerStockItems(input: CreateStockInput) {
     const articleCode = trim(input.articleCode);
     const brand = trim(input.brand);
     const type = trim(input.type);
-    const description = trim(input.description);
+    const rawDescription = trim(input.description);
+    const description = uniqueStockDescription(rawDescription, {
+        brand,
+        type,
+        articleCode,
+        serialNumber: trim(input.serialNumber),
+    });
     const serials = parseSerialNumbers(
         input.serialNumbers ?? input.serialNumber ?? ""
     );
@@ -131,7 +138,13 @@ export async function createCustomerStockItems(input: CreateStockInput) {
                 brand: brand || null,
                 type: type || null,
                 serialNumber: row.serialNumber || null,
-                description: description || null,
+                description:
+                    uniqueStockDescription(rawDescription, {
+                        brand,
+                        type,
+                        articleCode,
+                        serialNumber: row.serialNumber,
+                    }) || null,
                 quantity: row.quantity,
                 sortOrder,
                 pakbonId,

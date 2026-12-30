@@ -1,3 +1,5 @@
+import { uniqueStockDescription } from "@/lib/voorraad/description";
+
 export type ScannedArtikel = {
     brand: string;
     type: string;
@@ -199,7 +201,12 @@ function flushProduct(
                 articleCode: ctx.articleCode,
                 serialNumber,
                 quantity: 1,
-                description: ctx.description,
+                description: uniqueStockDescription(ctx.description, {
+                    brand: ctx.brand,
+                    type: ctx.type,
+                    articleCode: ctx.articleCode,
+                    serialNumber,
+                }),
             });
         }
         return;
@@ -212,7 +219,11 @@ function flushProduct(
         articleCode: ctx.articleCode,
         serialNumber: "",
         quantity: ctx.quantity > 0 ? ctx.quantity : 1,
-        description: ctx.description,
+        description: uniqueStockDescription(ctx.description, {
+            brand: ctx.brand,
+            type: ctx.type,
+            articleCode: ctx.articleCode,
+        }),
     });
 }
 

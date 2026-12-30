@@ -61,5 +61,7 @@ describe("parsePakbonText", () => {
         assert.match(items[3].type, /PFW 4500/);
         assert.equal(items[3].quantity, 2);
         assert.equal(items[3].serialNumber, "");
+        assert.equal(items[0].description, "8806094973945");
+        assert.equal(items[3].description, "7045000 Muurbeugel vesa 400x400 full");
     });
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import { Trash2 } from "lucide-react";
 import {
     PageHeader,
     PageShell,
@@ -23,6 +24,7 @@ interface TeKoppelenPakbon {
     originalName: string | null;
     filename: string | null;
     createdAt: string;
+    viewUrl?: string;
 }
 
 interface Klant {
@@ -39,6 +41,7 @@ interface RecentePakbon {
     customerName: string | null;
     artikelCount: number;
     project?: string;
+    viewUrl?: string;
 }
 
 export default function PakbonnenPage() {
@@ -263,6 +266,29 @@ export default function PakbonnenPage() {
         }
     }
 
+    async function verwijderPakbon(pakbonId: string) {
+        setBusy(true);
+        setError("");
+        try {
+            const res = await fetch(`/api/pakbonnen/${pakbonId}`, {
+                method: "DELETE",
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                setError(data.error || "Pakbon verwijderen mislukt");
+                return;
+            }
+            if (actievePakbonId === pakbonId) setActievePakbonId(null);
+            if (laatstePakbonId === pakbonId) setLaatstePakbonId(null);
+            await laadLijst();
+            if (customerId) await laadVoorraad(customerId);
+        } catch {
+            setError("Pakbon verwijderen mislukt");
+        } finally {
+            setBusy(false);
+        }
+    }
+
     async function patchArtikel(itemId: string, body: Record<string, unknown>) {
         if (!customerId) return;
         setBusy(true);
@@ -382,20 +408,15 @@ export default function PakbonnenPage() {
                     <div className="space-y-1">
                         {teKoppelen.map((pakbon) => {
                             const active = actievePakbonId === pakbon.id;
+                            const naam =
+                                pakbon.originalName ||
+                                pakbon.filename ||
+                                "Pakbon";
                             return (
-                                <button
+                                <div
                                     key={pakbon.id}
-                                    type="button"
-                                    onClick={() => {
-                                        setActievePakbonId(
-                                            active ? null : pakbon.id
-                                        );
-                                        setFile(null);
-                                        setOk("");
-                                        setError("");
-                                    }}
                                     className={`
-                                        w-full text-left rounded-xl border px-3 py-2 text-sm
+                                        flex items-center gap-2 rounded-xl border px-3 py-2
                                         ${
                                             active
                                                 ? "border-sky-400 bg-sky-50"
@@ -403,10 +424,56 @@ export default function PakbonnenPage() {
                                         }
                                     `}
                                 >
-                                    {pakbon.originalName ||
-                                        pakbon.filename ||
-                                        "Pakbon"}
-                                </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setActievePakbonId(
+                                                active ? null : pakbon.id
+                                            );
+                                            setFile(null);
+                                            setOk("");
+                                            setError("");
+                                        }}
+                                        className="min-w-0 flex-1 text-left text-sm"
+                                    >
+                                        {naam}
+                                    </button>
+                                    <a
+                                        href={
+                                            pakbon.viewUrl ||
+                                            `/api/pakbonnen/${pakbon.id}`
+                                        }
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="shrink-0 text-xs font-semibold text-sky-700"
+                                    >
+                                        Openen
+                                    </a>
+                                    <button
+                                        type="button"
+                                        title="Pakbon verwijderen"
+                                        disabled={busy}
+                                        onClick={() => {
+                                            if (
+                                                !window.confirm(
+                                                    `Pakbon ${naam} verwijderen?`
+                                                )
+                                            ) {
+                                                return;
+                                            }
+                                            void verwijderPakbon(pakbon.id);
+                                        }}
+                                        className="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                    >
+                                        <Trash2
+                                            className="h-4 w-4"
+                                            aria-hidden
+                                        />
+                                        <span className="sr-only">
+                                            Pakbon verwijderen
+                                        </span>
+                                    </button>
+                                </div>
                             );
                         })}
                     </div>
@@ -475,7 +542,12 @@ export default function PakbonnenPage() {
                         <p className="text-sm text-slate-500">Voorraad laden…</p>
                     ) : (
                         <>
-                            <PakbonnenBlok pakbonnen={pakbonnen} />
+                            <PakbonnenBlok
+                                pakbonnen={pakbonnen}
+                                canDelete
+                                busy={busy}
+                                onDelete={verwijderPakbon}
+                            />
                             <VoorraadLijst
                                 items={voorraad}
                                 canEdit
@@ -503,44 +575,88 @@ export default function PakbonnenPage() {
                         Recente pakbonnen
                     </h2>
                     <div className="space-y-1">
-                        {recent.map((pakbon) => (
-                            <SpecListRow
-                                key={pakbon.id}
-                                className="flex items-center justify-between gap-3"
-                            >
-                                <div className="min-w-0">
-                                    <p className="truncate text-sm font-medium">
-                                        {pakbon.originalName ||
-                                            pakbon.filename ||
-                                            "Pakbon"}
-                                    </p>
-                                    <p className="truncate text-xs text-gray-500">
-                                        {pakbon.customerName || "—"}
-                                        {pakbon.project
-                                            ? ` · ${pakbon.project}`
-                                            : ""}
-                                        {` · ${new Date(
-                                            pakbon.createdAt
-                                        ).toLocaleDateString("nl-NL")}`}
-                                        {` · ${pakbon.artikelCount} artikel${
-                                            pakbon.artikelCount === 1 ? "" : "en"
-                                        }`}
-                                    </p>
-                                </div>
-                                {pakbon.customerId ? (
-                                    <button
-                                        type="button"
-                                        className="shrink-0 text-xs font-semibold text-sky-700"
-                                        onClick={() => {
-                                            setCustomerId(pakbon.customerId!);
-                                            setLaatstePakbonId(pakbon.id);
-                                        }}
-                                    >
-                                        Artikelen
-                                    </button>
-                                ) : null}
-                            </SpecListRow>
-                        ))}
+                        {recent.map((pakbon) => {
+                            const naam =
+                                pakbon.originalName ||
+                                pakbon.filename ||
+                                "Pakbon";
+                            return (
+                                <SpecListRow
+                                    key={pakbon.id}
+                                    className="flex items-center justify-between gap-3"
+                                >
+                                    <div className="min-w-0">
+                                        <a
+                                            href={
+                                                pakbon.viewUrl ||
+                                                `/api/pakbonnen/${pakbon.id}`
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="truncate text-sm font-medium text-sky-700 hover:underline"
+                                        >
+                                            {naam}
+                                        </a>
+                                        <p className="truncate text-xs text-gray-500">
+                                            {pakbon.customerName || "—"}
+                                            {pakbon.project
+                                                ? ` · ${pakbon.project}`
+                                                : ""}
+                                            {` · ${new Date(
+                                                pakbon.createdAt
+                                            ).toLocaleDateString("nl-NL")}`}
+                                            {` · ${pakbon.artikelCount} artikel${
+                                                pakbon.artikelCount === 1
+                                                    ? ""
+                                                    : "en"
+                                            }`}
+                                        </p>
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-2">
+                                        {pakbon.customerId ? (
+                                            <button
+                                                type="button"
+                                                className="text-xs font-semibold text-sky-700"
+                                                onClick={() => {
+                                                    setCustomerId(
+                                                        pakbon.customerId!
+                                                    );
+                                                    setLaatstePakbonId(
+                                                        pakbon.id
+                                                    );
+                                                }}
+                                            >
+                                                Artikelen
+                                            </button>
+                                        ) : null}
+                                        <button
+                                            type="button"
+                                            title="Pakbon verwijderen"
+                                            disabled={busy}
+                                            onClick={() => {
+                                                if (
+                                                    !window.confirm(
+                                                        `Pakbon ${naam} verwijderen?`
+                                                    )
+                                                ) {
+                                                    return;
+                                                }
+                                                void verwijderPakbon(pakbon.id);
+                                            }}
+                                            className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                        >
+                                            <Trash2
+                                                className="h-4 w-4"
+                                                aria-hidden
+                                            />
+                                            <span className="sr-only">
+                                                Pakbon verwijderen
+                                            </span>
+                                        </button>
+                                    </div>
+                                </SpecListRow>
+                            );
+                        })}
                     </div>
                 </SpecPageCard>
             ) : null}

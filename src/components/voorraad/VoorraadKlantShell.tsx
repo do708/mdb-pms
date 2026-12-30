@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Trash2 } from "lucide-react";
 import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
 import type { VoorraadPakbonDto } from "@/components/voorraad/PakbonnenBlok";
 import {
@@ -38,6 +39,7 @@ export default function VoorraadKlantShell({
     onPrint,
     onDelete,
     onDeleteLog,
+    onDeletePakbon,
 }: {
     items: VoorraadItemDto[];
     pakbonnen: VoorraadPakbonDto[];
@@ -60,6 +62,7 @@ export default function VoorraadKlantShell({
     onPrint?: () => void;
     onDelete?: (itemId: string) => Promise<void>;
     onDeleteLog?: (itemId: string, movementId: string) => Promise<void>;
+    onDeletePakbon?: (pakbonId: string) => Promise<void>;
 }) {
     const [tab, setTab] = useState<Tab>("lijst");
     const [gekozenId, setGekozenId] = useState<string | null>(null);
@@ -150,14 +153,42 @@ export default function VoorraadKlantShell({
                                     </span>
                                     {gekozen.project || "Geen project of opmerking"}
                                 </p>
-                                <a
-                                    href={gekozen.viewUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="mt-3 inline-block text-sm font-semibold text-sky-700 hover:underline"
-                                >
-                                    Pakbon openen
-                                </a>
+                                <div className="mt-3 flex items-center gap-3">
+                                    <a
+                                        href={gekozen.viewUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-block text-sm font-semibold text-sky-700 hover:underline"
+                                    >
+                                        Pakbon openen
+                                    </a>
+                                    {canEdit && onDeletePakbon ? (
+                                        <button
+                                            type="button"
+                                            title="Pakbon verwijderen"
+                                            disabled={busy}
+                                            onClick={() => {
+                                                if (
+                                                    !window.confirm(
+                                                        `Pakbon ${pakbonNaam(gekozen)} verwijderen?`
+                                                    )
+                                                ) {
+                                                    return;
+                                                }
+                                                void onDeletePakbon(gekozen.id);
+                                            }}
+                                            className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                        >
+                                            <Trash2
+                                                className="h-4 w-4"
+                                                aria-hidden
+                                            />
+                                            <span className="sr-only">
+                                                Pakbon verwijderen
+                                            </span>
+                                        </button>
+                                    ) : null}
+                                </div>
                                 <div className="mt-4">
                                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                                         Artikelen van deze pakbon
@@ -203,14 +234,17 @@ export default function VoorraadKlantShell({
                                     {pakbonnen.map((pakbon) => {
                                         const active = gekozen?.id === pakbon.id;
                                         return (
-                                            <li key={pakbon.id}>
+                                            <li
+                                                key={pakbon.id}
+                                                className="flex items-center gap-2"
+                                            >
                                                 <button
                                                     type="button"
                                                     onClick={() =>
                                                         setGekozenId(pakbon.id)
                                                     }
                                                     className={`
-                                                        w-full rounded-lg px-3 py-2 text-left
+                                                        min-w-0 flex-1 rounded-lg px-3 py-2 text-left
                                                         ${
                                                             active
                                                                 ? "bg-sky-50"
@@ -228,6 +262,34 @@ export default function VoorraadKlantShell({
                                                             : ""}
                                                     </p>
                                                 </button>
+                                                {canEdit && onDeletePakbon ? (
+                                                    <button
+                                                        type="button"
+                                                        title="Pakbon verwijderen"
+                                                        disabled={busy}
+                                                        onClick={() => {
+                                                            if (
+                                                                !window.confirm(
+                                                                    `Pakbon ${pakbonNaam(pakbon)} verwijderen?`
+                                                                )
+                                                            ) {
+                                                                return;
+                                                            }
+                                                            void onDeletePakbon(
+                                                                pakbon.id
+                                                            );
+                                                        }}
+                                                        className="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                                    >
+                                                        <Trash2
+                                                            className="h-4 w-4"
+                                                            aria-hidden
+                                                        />
+                                                        <span className="sr-only">
+                                                            Pakbon verwijderen
+                                                        </span>
+                                                    </button>
+                                                ) : null}
                                             </li>
                                         );
                                     })}

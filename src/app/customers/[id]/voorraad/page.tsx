@@ -143,6 +143,23 @@ export default function CustomerVoorraadPage() {
         }
     }
 
+    async function removePakbon(pakbonId: string) {
+        setBusy(true);
+        try {
+            const res = await fetch(`/api/pakbonnen/${pakbonId}`, {
+                method: "DELETE",
+            });
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                alert(data.error || "Pakbon verwijderen mislukt");
+                return;
+            }
+            await load();
+        } finally {
+            setBusy(false);
+        }
+    }
+
     async function remove(itemId: string) {
         setBusy(true);
         try {
@@ -210,6 +227,7 @@ export default function CustomerVoorraadPage() {
                     onPrint={printVoorraadlijst}
                     onDelete={remove}
                     onDeleteLog={removeLog}
+                    onDeletePakbon={removePakbon}
                 />
                 </>
             )}

@@ -5,6 +5,7 @@ import { requireApiRole } from "@/lib/auth/guard";
 import { ensureCustomerStockTables } from "@/lib/voorraad/ensure";
 import { serializeStockItem } from "@/lib/voorraad/serialize";
 import { serialKey } from "@/lib/voorraad/serials";
+import { uniqueStockDescription } from "@/lib/voorraad/description";
 import { VOORRAAD_EDIT_ROLES } from "@/lib/voorraad/roles";
 
 export async function PATCH(
@@ -69,10 +70,12 @@ export async function PATCH(
                 typeof body.serialNumber === "string"
                     ? body.serialNumber.trim()
                     : item.serialNumber || "";
-            const description =
+            const description = uniqueStockDescription(
                 typeof body.description === "string"
                     ? body.description.trim()
-                    : item.description || "";
+                    : item.description || "",
+                { brand, type, serialNumber, articleCode }
+            );
             const name =
                 [brand, type].filter(Boolean).join(" ")
                 || articleCode
