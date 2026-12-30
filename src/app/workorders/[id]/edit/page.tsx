@@ -1317,7 +1317,7 @@ export default function EditWorkorderPage(){
 
                                             <a
 
-                                                href={doc.url}
+                                                href={`/api/documents/${doc.id}`}
 
                                                 target="_blank"
 

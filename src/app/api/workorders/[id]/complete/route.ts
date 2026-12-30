@@ -19,6 +19,7 @@ import { jobCrewMembers } from "@/lib/planning/jobCrew";
 import { archiveWorkorderToNas } from "@/lib/archive/archiveWorkorderToNas";
 import { isArchiveStorageReady } from "@/lib/nas/synologyConfig";
 import { migrateStatus } from "@/constants/workorderStatus";
+import { replaceGeneratedWorkorderPdf } from "@/lib/documents/werkbonPdfStorage";
 
 export const maxDuration = 60;
 
@@ -207,14 +208,34 @@ export async function POST(
 
             pdfBuffer = Buffer.from(pdf);
 
-            // PDF-bytes in de database bewaren.
             await prisma.workorder.update({
                 where:{ id },
                 data:{
-                    pdfData:Uint8Array.from(pdfBuffer),
                     pdfGeneratedAt:new Date()
                 }
             });
+
+            try {
+                await replaceGeneratedWorkorderPdf({
+                    workorderId: id,
+                    workorderNumber: workorder.number,
+                    displayName: werkbonPdfBestandsnaam({
+                        number: workorder.number,
+                        customerName: customerName(workorder),
+                        locationTitle: workorder.title,
+                        date:
+                            workorder.workDate
+                            ?? workorder.plannedDate
+                            ?? workorder.createdAt,
+                    }),
+                    buffer: pdfBuffer,
+                });
+            } catch (storageError) {
+                console.error(
+                    "WERKBON PDF NAS/OPSLAG MISLUKT (afronden gaat door)",
+                    storageError
+                );
+            }
 
         } catch(pdfError){
 

@@ -12,6 +12,7 @@ import {
 } from "@/lib/nas/synologyConfig";
 import { synologyUploadFile } from "@/lib/nas/synologyClient";
 import { buildWorkorderPhotosZip } from "@/lib/workorders/buildPhotosZip";
+import { isGeneratedWorkorderPdf } from "@/lib/workorders/removeGeneratedPdfs";
 import { zonderInstructieFotos } from "@/lib/werkInstructie/parseWerkInstructie";
 import {
     AttachmentNotFoundError,
@@ -192,6 +193,36 @@ export async function archiveWorkorderToNas(workorderId: string) {
                 Buffer.from(workorder.pdfData),
                 "application/pdf"
             );
+        } else {
+            const generated = workorder.documents.find((doc) =>
+                isGeneratedWorkorderPdf(
+                    doc.name,
+                    doc.url,
+                    workorder.number,
+                    doc.type
+                )
+            );
+            if (generated) {
+                try {
+                    const buffer = await downloadAttachmentBytes({
+                        filename: generated.name,
+                        url: generated.url,
+                        originalName: generated.name,
+                        workorderId: workorder.id,
+                        archiveNasPath: workorder.archiveNasPath,
+                    });
+                    await synologyUploadFile(
+                        dest,
+                        "werkbon.pdf",
+                        buffer,
+                        "application/pdf"
+                    );
+                } catch (error) {
+                    if (!(error instanceof AttachmentNotFoundError)) {
+                        console.error("ARCHIVE WERKBON PDF ERROR", error);
+                    }
+                }
+            }
         }
 
         const installatieFotos = zonderInstructieFotos(
