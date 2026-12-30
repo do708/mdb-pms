@@ -61,6 +61,7 @@ export default function PakbonnenPage() {
     const [actievePakbonId, setActievePakbonId] = useState<string | null>(null);
     const [laatstePakbonId, setLaatstePakbonId] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const [fase, setFase] = useState<"upload" | "scan" | "">("");
     const [error, setError] = useState("");
     const [ok, setOk] = useState("");
     const [voorraad, setVoorraad] = useState<VoorraadItemDto[]>([]);
@@ -117,6 +118,44 @@ export default function PakbonnenPage() {
             setFile(next);
             setError("");
             setOk("");
+        }
+    }
+
+    async function scanPakbon(pakbonId: string, klantId: string) {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 90_000);
+        try {
+            const response = await fetch(`/api/pakbonnen/${pakbonId}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    customerId: klantId,
+                    scan: true,
+                }),
+                signal: controller.signal,
+            });
+            window.clearTimeout(timer);
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                return {
+                    added: 0,
+                    warning: data.error || "Scannen mislukt",
+                };
+            }
+            return {
+                added: Number(data.scan?.added) || 0,
+                warning: String(data.scan?.warning || ""),
+            };
+        } catch (err) {
+            window.clearTimeout(timer);
+            const aborted =
+                err instanceof DOMException && err.name === "AbortError";
+            return {
+                added: 0,
+                warning: aborted
+                    ? "Scannen duurde te lang. De pakbon is opgeslagen; probeer opnieuw te scannen of voeg de artikelen handmatig toe."
+                    : "Scannen mislukt",
+            };
         }
     }
 
@@ -180,6 +219,7 @@ export default function PakbonnenPage() {
         }
 
         setBusy(true);
+        setFase("upload");
         setError("");
         setOk("");
 
@@ -190,7 +230,7 @@ export default function PakbonnenPage() {
             body.append("project", project);
 
             const controller = new AbortController();
-            const timer = window.setTimeout(() => controller.abort(), 70_000);
+            const timer = window.setTimeout(() => controller.abort(), 60_000);
             const response = await fetch("/api/pakbonnen", {
                 method: "POST",
                 body,
@@ -204,15 +244,26 @@ export default function PakbonnenPage() {
                 return;
             }
 
-            const added = Number(data.scan?.added) || 0;
-            setOk(
-                added > 0
-                    ? `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. ${added} artikel${added === 1 ? "" : "en"} automatisch op de voorraadlijst gezet.`
-                    : `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. ${data.scan?.warning || "Voeg de artikelen hieronder toe."}`
-            );
+            const pakbonId = String(data.pakbonId || "");
             setFile(null);
             setProject("");
-            setLaatstePakbonId(data.pakbonId || null);
+            setLaatstePakbonId(pakbonId || null);
+            await laadLijst();
+
+            setFase("scan");
+            const scan = pakbonId
+                ? await scanPakbon(pakbonId, customerId)
+                : { added: 0, warning: "Pakbon-id ontbreekt" };
+            const added = scan.added;
+            if (added > 0) {
+                setOk(
+                    `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. ${added} artikel${added === 1 ? "" : "en"} automatisch op de voorraadlijst gezet.`
+                );
+            } else {
+                setOk(
+                    `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. ${scan.warning || "Voeg de artikelen hieronder toe."}`
+                );
+            }
             await laadLijst();
             await laadVoorraad(customerId);
         } catch (err) {
@@ -220,13 +271,14 @@ export default function PakbonnenPage() {
                 err instanceof DOMException && err.name === "AbortError";
             setError(
                 aborted
-                    ? "Scannen duurde te lang. Als de pakbon al in de lijst staat, voeg de artikelen handmatig toe."
+                    ? "Uploaden duurde te lang. Als de pakbon al in de lijst staat, is het bestand opgeslagen."
                     : "Uploaden mislukt"
             );
             await laadLijst();
             if (customerId) await laadVoorraad(customerId);
         } finally {
             setBusy(false);
+            setFase("");
         }
     }
 
@@ -523,7 +575,9 @@ export default function PakbonnenPage() {
                     className="bg-[#d6007e] text-white rounded-xl px-5 py-2.5 font-semibold disabled:opacity-50"
                 >
                     {busy
-                        ? "Scannen…"
+                        ? fase === "scan"
+                            ? "Scannen…"
+                            : "Uploaden…"
                         : "Uploaden, scannen en op voorraad zetten"}
                 </button>
             </SpecPageCard>
@@ -627,6 +681,48 @@ export default function PakbonnenPage() {
                                                 }}
                                             >
                                                 Artikelen
+                                            </button>
+                                        ) : null}
+                                        {pakbon.customerId
+                                        && pakbon.artikelCount === 0 ? (
+                                            <button
+                                                type="button"
+                                                className="text-xs font-semibold text-sky-700"
+                                                disabled={busy}
+                                                onClick={() => {
+                                                    void (async () => {
+                                                        setBusy(true);
+                                                        setFase("scan");
+                                                        setError("");
+                                                        setOk("");
+                                                        setCustomerId(
+                                                            pakbon.customerId!
+                                                        );
+                                                        const scan =
+                                                            await scanPakbon(
+                                                                pakbon.id,
+                                                                pakbon.customerId!
+                                                            );
+                                                        if (scan.added > 0) {
+                                                            setOk(
+                                                                `${scan.added} artikel${scan.added === 1 ? "" : "en"} op de voorraadlijst gezet.`
+                                                            );
+                                                        } else {
+                                                            setError(
+                                                                scan.warning
+                                                                || "Geen artikelen herkend."
+                                                            );
+                                                        }
+                                                        await laadLijst();
+                                                        await laadVoorraad(
+                                                            pakbon.customerId!
+                                                        );
+                                                        setBusy(false);
+                                                        setFase("");
+                                                    })();
+                                                }}
+                                            >
+                                                Opnieuw scannen
                                             </button>
                                         ) : null}
                                         <button

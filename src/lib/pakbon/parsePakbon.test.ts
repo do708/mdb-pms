@@ -64,4 +64,39 @@ describe("parsePakbonText", () => {
         assert.equal(items[0].description, "8806094973945");
         assert.equal(items[3].description, "7045000 Muurbeugel vesa 400x400 full");
     });
+
+    it("leest Biamp-regels met artikelcode en serienummers", () => {
+        const items = parsePakbonText(
+            [
+                "Artikel EAN-code Omschrijving / Serienummer Besteld Backorder Levering",
+                "9111554900 Biamp CM6E 2 2",
+                "9120662900 Biamp MAGO 10 10",
+                "00662012260053",
+                "00662012260243",
+                "00662012260290",
+                "00662012260246",
+                "00662012260283",
+                "00662012260288",
+                "00662012260218",
+                "00662012260264",
+                "00662012260063",
+                "00662012260158",
+                "VERZEND-5000 Verzendkosten Order tot 1,00 1,00",
+                "5000 EURO",
+                "9111554900 Biamp CM6E 38 38",
+                "Ridderkerk Wommelgem | ABNAMRO Bank | BTW Nederland",
+            ].join("\n")
+        );
+        const cm6e = items.filter((item) => item.type === "CM6E");
+        const mago = items.filter((item) => item.type === "MAGO");
+        assert.equal(cm6e.reduce((sum, item) => sum + item.quantity, 0), 40);
+        assert.equal(mago.length, 10);
+        assert.equal(mago[0].brand, "Biamp");
+        assert.equal(mago[0].serialNumber, "00662012260053");
+        assert.equal(mago[0].articleCode, "9120662900");
+        assert.equal(
+            items.some((item) => /verzend|euro/i.test(item.type + item.serialNumber)),
+            false
+        );
+    });
 });

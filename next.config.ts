@@ -8,8 +8,19 @@ const nextConfig: NextConfig = {
         "sharp",
         "unpdf",
         "tesseract.js",
+        "tesseract.js-core",
         "@napi-rs/canvas",
     ],
+    outputFileTracingIncludes: {
+        "/api/pakbonnen": [
+            "./node_modules/tesseract.js/**/*",
+            "./node_modules/tesseract.js-core/**/*",
+        ],
+        "/api/pakbonnen/[id]": [
+            "./node_modules/tesseract.js/**/*",
+            "./node_modules/tesseract.js-core/**/*",
+        ],
+    },
     experimental: {
         proxyClientMaxBodySize: "25mb",
     },

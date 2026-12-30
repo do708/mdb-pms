@@ -53,7 +53,7 @@ const KNOWN_BRANDS = [
 const SERIAL_LABEL =
     /\b(?:s\s*\/\s*n|serial(?:\s*(?:no|nr|number|#))?|serienummer|serie(?:\s*nr)?|sn)\b\s*[:.#]\s*([A-Z0-9][A-Z0-9\-\/]{4,31})/gi;
 
-const ARTICLE_CODE = /\b(A\d{5})\b/i;
+const ARTICLE_CODE = /\b(A\d{5}|\d{10})\b/i;
 
 type ProductContext = {
     brand: string;
@@ -73,6 +73,11 @@ function normalizeBrand(brand: string): string {
     return brand;
 }
 
+function normalizeType(brand: string, type: string): string {
+    if (/^biamp$/i.test(brand) && /^cmge$/i.test(type)) return "CM6E";
+    return type;
+}
+
 function findBrand(line: string): string {
     for (const brand of KNOWN_BRANDS) {
         const re = new RegExp(`\\b${escapeRegExp(brand)}\\b`, "i");
@@ -85,8 +90,10 @@ function looksLikeSerial(token: string): boolean {
     const value = token.trim();
     if (value.length < 8 || value.length > 32) return false;
     if (!/\d/.test(value)) return false;
-    if (/^\d+$/.test(value) && value.length < 9) return false;
+    if (/^\d+$/.test(value) && value.length < 12) return false;
+    if (/^\d{13}$/.test(value)) return false;
     if (/^A\d{5}$/i.test(value)) return false;
+    if (/verzend/i.test(value)) return false;
     if (/^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$/.test(value)) return false;
     if (/^(19|20)\d{2}$/.test(value)) return false;
     if (/^(NL|BE)\d{2}[A-Z]{4}/i.test(value)) return false;
@@ -132,6 +139,7 @@ function typeFromLine(line: string, brand: string): string {
         .replace(/\b\d{1,3}\s*[x×]\b/gi, " ")
         .replace(/\b(?:aantal|qty|quantity|stuks?)\s*[:.]?\s*\d{1,3}\b/gi, " ")
         .replace(ARTICLE_CODE, " ")
+        .replace(/\b\d{1,3}\s+\d{1,3}\s*$/g, " ")
         .replace(/[^A-Za-z0-9+"'\-\/\s]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
@@ -152,7 +160,9 @@ function isNoiseLine(line: string): boolean {
         value
     )
         || /@/.test(value)
-        || /\+\d{2}/.test(value);
+        || /\+\d{2}/.test(value)
+        || /\bverzendkosten\b/i.test(value)
+        || /^verzend[\w-]*\b/i.test(value);
 }
 
 function isFooterLine(line: string): boolean {
@@ -162,7 +172,16 @@ function isFooterLine(line: string): boolean {
 
 function modelCodeFromLine(line: string): string {
     const match = line.match(/\b([A-Z]{2}\d{2}[A-Z0-9]{6,}|PFW\s*\d{3,5}|QM\d{2}[A-Z0-9]*)\b/i);
-    return match?.[1]?.replace(/\s+/g, " ").trim() || "";
+    if (match?.[1]) return match[1].replace(/\s+/g, " ").trim();
+    const brand = findBrand(line);
+    if (!brand) return "";
+    const afterBrand = line.match(
+        new RegExp(
+            `${escapeRegExp(brand)}\\s+([A-Z][A-Z0-9\\-\\/]{1,24})`,
+            "i"
+        )
+    );
+    return afterBrand?.[1]?.trim() || "";
 }
 
 function emptyContext(): ProductContext {
@@ -197,7 +216,7 @@ function flushProduct(
         for (const serialNumber of unique) {
             out.push({
                 brand: ctx.brand,
-                type: ctx.type,
+                type: normalizeType(ctx.brand, ctx.type),
                 articleCode: ctx.articleCode,
                 serialNumber,
                 quantity: 1,
@@ -215,7 +234,7 @@ function flushProduct(
     if (!hasProduct(ctx)) return;
     out.push({
         brand: ctx.brand,
-        type: ctx.type,
+        type: normalizeType(ctx.brand, ctx.type),
         articleCode: ctx.articleCode,
         serialNumber: "",
         quantity: ctx.quantity > 0 ? ctx.quantity : 1,
@@ -299,7 +318,13 @@ export function parsePakbonText(raw: string): ScannedArtikel[] {
             continue;
         }
 
-        if (hasProduct(ctx) && !ctx.type && line.length > 2 && line.length < 60) {
+        if (
+            hasProduct(ctx)
+            && !ctx.type
+            && line.length > 2
+            && line.length < 40
+            && !/\b(euro|verzend|besteld|backorder|levering|artikel)\b/i.test(line)
+        ) {
             ctx.type = line;
         }
     }

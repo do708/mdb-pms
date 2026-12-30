@@ -6,7 +6,6 @@ import { ensurePakbonTables } from "@/lib/prismaEnsure";
 import { contentTypeForFilename } from "@/lib/attachments/contentType";
 import { createPakbonForCustomer } from "@/lib/documents/attachPakbon";
 import { uploadPakbonToNas } from "@/lib/documents/pakbonStorage";
-import { applyPakbonScanToStock } from "@/lib/pakbon/scanPakbon";
 import { isNasConfigured } from "@/lib/nas/synologyConfig";
 import { VOORRAAD_EDIT_ROLES } from "@/lib/voorraad/roles";
 
@@ -216,29 +215,6 @@ export async function POST(request: NextRequest) {
             workorderIds
         );
 
-        let scan;
-        try {
-            scan = await applyPakbonScanToStock({
-                pakbonId: pakbon.id,
-                customerId,
-                userId: guard.user.id,
-                buffer,
-                contentType: file.type || contentTypeForFilename(file.name),
-                filename: file.name,
-            });
-        } catch (error) {
-            console.error("PAKBONNEN SCAN ERROR", error);
-            scan = {
-                added: 0,
-                skipped: 0,
-                found: 0,
-                projectHint: "",
-                items: [],
-                warning:
-                    "Pakbon is opgeslagen. Scannen lukte niet; voeg de artikelen handmatig toe.",
-            };
-        }
-
         return NextResponse.json({
             success: true,
             url,
@@ -246,7 +222,6 @@ export async function POST(request: NextRequest) {
             customerId,
             workorderIds,
             count: workorderIds.length,
-            scan,
         });
     } catch (error) {
         console.error("PAKBONNEN UPLOAD ERROR", error);

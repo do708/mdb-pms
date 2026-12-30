@@ -1,8 +1,13 @@
+import { createRequire } from "node:module";
+import path from "node:path";
 import { extractImages, extractText, getDocumentProxy, renderPageAsImage } from "unpdf";
 
 const MIN_TEXT = 40;
 const OCR_PAGE_LIMIT = 4;
-const STEP_TIMEOUT_MS = 20_000;
+const STEP_TIMEOUT_MS = 25_000;
+const MIN_OCR_SIDE = 40;
+
+const require = createRequire(import.meta.url);
 
 function isPdf(contentType: string, filename: string): boolean {
     return (
@@ -38,23 +43,40 @@ async function withTimeout<T>(
     }
 }
 
-async function ocrImage(buffer: Buffer): Promise<string> {
+function tesseractWorkerPath(): string {
+    const pkg = path.dirname(require.resolve("tesseract.js/package.json"));
+    return path.join(pkg, "src", "worker-script", "node", "index.js");
+}
+
+async function createOcrWorker() {
     const { createWorker } = await import("tesseract.js");
-    const worker = await withTimeout(
+    return withTimeout(
         createWorker("nld+eng", 1, {
+            workerPath: tesseractWorkerPath(),
             cachePath: "/tmp/mdb-tesseract",
             logger: () => undefined,
         }),
         STEP_TIMEOUT_MS,
         "OCR starten"
     );
+}
+
+async function ocrWithWorker(
+    worker: Awaited<ReturnType<typeof createOcrWorker>>,
+    buffer: Buffer
+): Promise<string> {
+    const result = await withTimeout(
+        worker.recognize(buffer),
+        STEP_TIMEOUT_MS,
+        "OCR lezen"
+    );
+    return result.data.text || "";
+}
+
+async function ocrImage(buffer: Buffer): Promise<string> {
+    const worker = await createOcrWorker();
     try {
-        const result = await withTimeout(
-            worker.recognize(buffer),
-            STEP_TIMEOUT_MS,
-            "OCR lezen"
-        );
-        return result.data.text || "";
+        return await ocrWithWorker(worker, buffer);
     } finally {
         await withTimeout(worker.terminate(), 5_000, "OCR stoppen").catch(
             () => undefined
@@ -70,6 +92,7 @@ async function ocrPdfPages(data: Uint8Array): Promise<string> {
     );
     const pages = Math.min(pdf.numPages || 1, OCR_PAGE_LIMIT);
     const chunks: string[] = [];
+    const worker = await createOcrWorker();
 
     try {
         for (let page = 1; page <= pages; page += 1) {
@@ -83,7 +106,7 @@ async function ocrPdfPages(data: Uint8Array): Promise<string> {
                     STEP_TIMEOUT_MS,
                     "PDF pagina renderen"
                 );
-                chunks.push(await ocrImage(Buffer.from(rendered)));
+                chunks.push(await ocrWithWorker(worker, Buffer.from(rendered)));
                 continue;
             } catch (error) {
                 console.error("PAKBON PDF RENDER", error);
@@ -96,13 +119,24 @@ async function ocrPdfPages(data: Uint8Array): Promise<string> {
                     "PDF afbeeldingen lezen"
                 );
                 for (const image of images) {
-                    chunks.push(await ocrImage(Buffer.from(image.data)));
+                    if (
+                        (image.width && image.width < MIN_OCR_SIDE)
+                        || (image.height && image.height < MIN_OCR_SIDE)
+                    ) {
+                        continue;
+                    }
+                    chunks.push(
+                        await ocrWithWorker(worker, Buffer.from(image.data))
+                    );
                 }
             } catch (error) {
                 console.error("PAKBON PDF IMAGES", error);
             }
         }
     } finally {
+        await withTimeout(worker.terminate(), 5_000, "OCR stoppen").catch(
+            () => undefined
+        );
         await withTimeout(
             pdf.loadingTask.destroy(),
             5_000,
