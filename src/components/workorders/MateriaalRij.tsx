@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type {
     KlaarzetMateriaal,
     MateriaalSoortKey,
@@ -129,6 +129,18 @@ export default function MateriaalRij({
     const [bezigPick, setBezigPick] = useState<number | null>(null);
     const geleverdVoorUitVoorraad = useRef<boolean | null>(null);
 
+    function markeerKlaarUitVoorraad() {
+        if (!geleverd) {
+            onGeleverd(true);
+        }
+        if (nativeOsFlow && onGeprepareerd && !geprepareerd) {
+            onGeprepareerd(true);
+        }
+        if (!klaargezet) {
+            onKlaargezet(true);
+        }
+    }
+
     function herstelGeleverdNaUitVoorraad() {
         const eerder = geleverdVoorUitVoorraad.current;
         geleverdVoorUitVoorraad.current = null;
@@ -139,6 +151,15 @@ export default function MateriaalRij({
             onGeleverd(false);
         }
     }
+
+    useEffect(() => {
+        if (!uitVoorraad || !ingevuld) {
+            return;
+        }
+        markeerKlaarUitVoorraad();
+        // Alleen bijzetten wanneer Uit voorraad al aan staat.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [uitVoorraad, ingevuld]);
 
     async function openPicker() {
         setPickerOpen(true);
@@ -327,6 +348,10 @@ export default function MateriaalRij({
                             if (next) {
                                 geleverdVoorUitVoorraad.current = geleverd;
                                 onGeleverd(true);
+                                if (nativeOsFlow && onGeprepareerd) {
+                                    onGeprepareerd(true);
+                                }
+                                onKlaargezet(true);
                                 void openPicker();
                             } else {
                                 setPickerOpen(false);

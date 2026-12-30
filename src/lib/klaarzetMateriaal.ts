@@ -120,6 +120,7 @@ export function appendVoorraadPick(
     const picksKey = PICKS_KEY[soort];
     const aantalKey = AANTAL_KEY[soort];
     const geleverdKey = klaarzetStatusDbKey(soort, "geleverd");
+    const klaargezetKey = klaarzetStatusDbKey(soort, "klaargezet");
     const existing = parseVoorraadPicks(km[picksKey]);
     const piece = `${pick.quantity}× ${pick.label}`;
     const huidigeAantal =
@@ -135,6 +136,8 @@ export function appendVoorraadPick(
         [picksKey]:[...existing, pick],
         [UIT_VOORRAAD_KEY[soort]]:true,
         ...(geleverdKey ? { [geleverdKey]:true } : {}),
+        ...(klaargezetKey ? { [klaargezetKey]:true } : {}),
+        ...(soort === "schermen" ? { schermenGeprepareerd:true } : {}),
         [aantalKey]:nextAantal,
     };
 }
