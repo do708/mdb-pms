@@ -538,3 +538,40 @@ export function plusIntakeSamenvatting(
 
     return rijen;
 }
+
+export function plusIntakeOntbrekendeLocatiefoto(
+    data: PlusIntakeData
+): { field: string; message: string } | null {
+    const object = (data.locatieObject || "").trim().toLowerCase();
+    const toonOutdoor = object === "outdoor" || object === "beide";
+    const toonIndoor = object === "indoor" || object === "beide";
+
+    const groepen: { type: string; lijst: PlusSchermPositie[] }[] = [];
+    if (toonOutdoor) {
+        groepen.push({ type: "Etalagescherm", lijst: data.etalageSchermen || [] });
+        groepen.push({
+            type: "Tourniquetscherm",
+            lijst: data.tourniquetSchermen || [],
+        });
+    }
+    if (toonIndoor) {
+        groepen.push({ type: "Indoorscherm", lijst: data.indoorSchermen || [] });
+    }
+
+    for (const groep of groepen) {
+        for (let i = 0; i < groep.lijst.length; i++) {
+            const p = groep.lijst[i];
+            if ((p.fotoUrl || "").trim()) continue;
+            const titel =
+                groep.type === "Indoorscherm"
+                    ? plusIndoorLocatieLabel(p.locatieKey, p.locatieAnders)
+                      || `Indoorscherm ${i + 1}`
+                    : `${groep.type} ${i + 1}`;
+            return {
+                field: `plus-foto-locatie-${p.id || titel}`,
+                message: `Foto locatie ${titel} is verplicht.`,
+            };
+        }
+    }
+    return null;
+}

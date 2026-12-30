@@ -6,6 +6,7 @@ import {
     toonChecklist,
     type OpleverModule,
 } from "@/lib/workorders/opleverModules";
+import { plusIntakeOntbrekendeLocatiefoto } from "@/lib/workorders/plusIntakePlaatsbepaling";
 import { ontbrekendeVideowallPanelen } from "@/lib/workorders/videowallPanelen";
 import {
     ontbrekendeKioskKenmerken,
@@ -155,6 +156,10 @@ export function eersteOntbrekendeOpleverVeld(
                 field: "plus-foto-entree",
                 message: "Foto winkel - Entree is verplicht.",
             };
+        }
+        const locatiefoto = plusIntakeOntbrekendeLocatiefoto(data.plusIntake);
+        if (locatiefoto) {
+            return locatiefoto;
         }
         return null;
     }

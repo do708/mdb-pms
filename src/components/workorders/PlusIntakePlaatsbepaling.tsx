@@ -285,7 +285,7 @@ function FotoVeld({
             ) : null}
             {verplicht && !url ? (
                 <p className="text-xs font-medium text-red-600">
-                    Foto winkel - Entree is verplicht.
+                    {caption} is verplicht.
                 </p>
             ) : null}
         </Veld>
@@ -835,6 +835,8 @@ function SchermKaart({
                 workorderId={workorderId}
                 caption={`Foto locatie ${titel}`}
                 url={positie.fotoUrl}
+                verplicht
+                fieldId={`plus-foto-locatie-${positie.id || titel}`}
                 onUrl={(fotoUrl) => patch({ fotoUrl })}
             />
         </div>
