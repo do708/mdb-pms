@@ -17,6 +17,16 @@ type StockRow = {
     quantity: number;
 };
 
+type ProjectKeuze = {
+    id: string;
+    number: string;
+    name: string;
+};
+
+function projectLabel(project: ProjectKeuze): string {
+    return `${project.number} · ${project.name}`;
+}
+
 function artikelNaam(item: {
     brand?: string;
     type?: string;
@@ -123,6 +133,9 @@ export default function MateriaalRij({
     const [laden, setLaden] = useState(false);
     const [fout, setFout] = useState("");
     const [klant, setKlant] = useState<string | null>(null);
+    const [project, setProject] = useState<ProjectKeuze | null>(null);
+    const [projecten, setProjecten] = useState<ProjectKeuze[]>([]);
+    const [projectId, setProjectId] = useState("");
     const [items, setItems] = useState<StockRow[]>([]);
     const [qtyById, setQtyById] = useState<Record<string, string>>({});
     const [bezigId, setBezigId] = useState<string | null>(null);
@@ -176,6 +189,16 @@ export default function MateriaalRij({
                 return;
             }
             setKlant(data.customerName || null);
+            const gekoppeld =
+                data.project && typeof data.project.id === "string"
+                    ? (data.project as ProjectKeuze)
+                    : null;
+            const keuzes = Array.isArray(data.projects)
+                ? (data.projects as ProjectKeuze[])
+                : [];
+            setProject(gekoppeld);
+            setProjecten(keuzes);
+            setProjectId(gekoppeld?.id || (keuzes.length === 1 ? keuzes[0].id : ""));
             const rows = Array.isArray(data.items) ? data.items : [];
             setItems(
                 rows.map((row: StockRow) => ({
@@ -206,6 +229,10 @@ export default function MateriaalRij({
             setFout(`Er zijn maar ${item.quantity} op voorraad`);
             return;
         }
+        if (!project && projecten.length > 0 && !projectId) {
+            setFout("Kies een project om dit daar te boeken en te loggen.");
+            return;
+        }
         setBezigId(item.id);
         setFout("");
         try {
@@ -218,6 +245,7 @@ export default function MateriaalRij({
                         itemId: item.id,
                         quantity,
                         soort,
+                        projectId: project?.id || projectId || undefined,
                     }),
                 }
             );
@@ -228,6 +256,10 @@ export default function MateriaalRij({
             }
             if (data.klaarzetMateriaal) {
                 onKlaarzetMateriaal(data.klaarzetMateriaal);
+            }
+            if (data.project && typeof data.project.id === "string") {
+                setProject(data.project as ProjectKeuze);
+                setProjectId(data.project.id);
             }
             setItems((prev) =>
                 prev.map((row) =>
@@ -419,6 +451,9 @@ export default function MateriaalRij({
                         >
                             <span className="min-w-0 flex-1">
                                 {pick.quantity}× {pick.label} uit voorraad
+                                {pick.projectLabel
+                                    ? ` · geboekt op ${pick.projectLabel}`
+                                    : ""}
                             </span>
                             <button
                                 type="button"
@@ -455,6 +490,32 @@ export default function MateriaalRij({
                             Sluiten
                         </button>
                     </div>
+                    {project ? (
+                        <p className="text-[11px] text-sky-900">
+                            Wordt geboekt en gelogd op {projectLabel(project)}.
+                        </p>
+                    ) : projecten.length > 0 ? (
+                        <label className="block text-[11px] text-sky-900">
+                            Boek op project
+                            <select
+                                value={projectId}
+                                onChange={(e) => setProjectId(e.target.value)}
+                                className="mt-0.5 w-full rounded border border-sky-200 bg-white px-2 py-1 text-[11px]"
+                            >
+                                <option value="">Kies project</option>
+                                {projecten.map((p) => (
+                                    <option key={p.id} value={p.id}>
+                                        {projectLabel(p)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    ) : !laden ? (
+                        <p className="text-[11px] text-gray-500">
+                            Geen project van deze opdrachtgever. De afboeking
+                            wordt alleen op de voorraad gelogd.
+                        </p>
+                    ) : null}
                     {laden ? (
                         <p className="text-[11px] text-gray-500">Laden…</p>
                     ) : null}
@@ -525,7 +586,8 @@ export default function MateriaalRij({
                     </ul>
                     <p className="text-[10px] text-gray-500">
                         Klik op een artikel om het direct van de voorraad af te
-                        boeken. Bij een serienummer gaat het om dat ene stuk.
+                        boeken en op het project te loggen. Bij een serienummer
+                        gaat het om dat ene stuk.
                     </p>
                 </div>
             ) : null}

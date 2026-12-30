@@ -41,9 +41,13 @@ export async function GET(
             where: { id },
             select: {
                 customerId: true,
+                projectId: true,
                 customer: { select: { id: true, name: true } },
                 project: {
                     select: {
+                        id: true,
+                        number: true,
+                        name: true,
                         customerId: true,
                         customer: { select: { id: true, name: true } },
                     },
@@ -67,18 +71,38 @@ export async function GET(
             return NextResponse.json({
                 customerId: null,
                 customerName,
+                project: null,
+                projects: [],
                 items: [],
             });
         }
 
-        const rows = await prisma.customerStockItem.findMany({
-            where: { customerId },
-            orderBy: [{ brand: "asc" }, { type: "asc" }, { name: "asc" }],
-        });
+        const [rows, projects] = await Promise.all([
+            prisma.customerStockItem.findMany({
+                where: { customerId },
+                orderBy: [{ brand: "asc" }, { type: "asc" }, { name: "asc" }],
+            }),
+            prisma.project.findMany({
+                where: {
+                    customerId,
+                    status: { in: ["actief", "new"] },
+                },
+                select: { id: true, number: true, name: true },
+                orderBy: { name: "asc" },
+            }),
+        ]);
 
         return NextResponse.json({
             customerId,
             customerName,
+            project: workorder.project
+                ? {
+                    id: workorder.project.id,
+                    number: workorder.project.number,
+                    name: workorder.project.name,
+                }
+                : null,
+            projects,
             items: rows.map((row) => serializeStockItem({ ...row, movements: [] })),
         });
     } catch (error) {
@@ -104,6 +128,7 @@ export async function POST(
             itemId?: unknown;
             quantity?: unknown;
             soort?: unknown;
+            projectId?: unknown;
         };
         const itemId = typeof body.itemId === "string" ? body.itemId : "";
         const quantity = Math.round(Number(body.quantity));
@@ -146,9 +171,13 @@ export async function POST(
                 location: true,
                 formData: true,
                 customerId: true,
+                projectId: true,
                 customer: { select: { name: true } },
                 project: {
                     select: {
+                        id: true,
+                        number: true,
+                        name: true,
                         customerId: true,
                         customer: { select: { name: true } },
                     },
@@ -170,7 +199,37 @@ export async function POST(
             );
         }
 
+        const gekozenProjectId =
+            typeof body.projectId === "string" ? body.projectId.trim() : "";
+        let project = workorder.project;
+        if (!project && gekozenProjectId) {
+            project = await prisma.project.findFirst({
+                where: {
+                    id: gekozenProjectId,
+                    customerId,
+                    status: { in: ["actief", "new"] },
+                },
+                select: {
+                    id: true,
+                    number: true,
+                    name: true,
+                    customerId: true,
+                    customer: { select: { name: true } },
+                },
+            });
+            if (!project) {
+                return NextResponse.json(
+                    { error: "Project niet gevonden" },
+                    { status: 400 }
+                );
+            }
+        }
+
+        const projectLabel = project
+            ? `${project.number} · ${project.name}`
+            : "";
         const destination = [
+            projectLabel ? `Project ${projectLabel}` : "",
             `Werkbon ${workorder.number}`,
             workorder.title,
             workorder.location,
@@ -197,16 +256,36 @@ export async function POST(
         const pickLabel = serialNumber
             ? `${stockItemLabel(stock)} · S/N ${serialNumber}`
             : stockItemLabel(stock);
+
+        let projectMateriaalId = "";
+        if (project) {
+            const materiaal = await prisma.projectMateriaal.create({
+                data: {
+                    projectId: project.id,
+                    omschrijving: `${boekAantal}× ${pickLabel} uit voorraad · ${workorder.number}`,
+                    leverancier: "Uit voorraad",
+                    kosten: 0,
+                    ingekochtOp: new Date(),
+                },
+            });
+            projectMateriaalId = materiaal.id;
+        }
+
         const nextKm = appendVoorraadPick(merged.klaarzetMateriaal, soort, {
             itemId: stock.id,
             label: pickLabel,
             quantity: boekAantal,
             ...(serialNumber ? { serialNumber } : {}),
+            ...(projectMateriaalId ? { projectMateriaalId } : {}),
+            ...(projectLabel ? { projectLabel } : {}),
         });
 
         await prisma.workorder.update({
             where: { id },
             data: {
+                ...(!workorder.projectId && project
+                    ? { projectId: project.id }
+                    : {}),
                 formData: JSON.parse(
                     JSON.stringify({
                         ...merged,
@@ -219,6 +298,13 @@ export async function POST(
         return NextResponse.json({
             item: stock,
             klaarzetMateriaal: nextKm,
+            project: project
+                ? {
+                    id: project.id,
+                    number: project.number,
+                    name: project.name,
+                }
+                : null,
         });
     } catch (error) {
         console.error("WO VOORRAAD POST", error);
@@ -261,6 +347,7 @@ export async function DELETE(
                 title: true,
                 formData: true,
                 customerId: true,
+                projectId: true,
                 project: { select: { customerId: true } },
             },
         });
@@ -303,6 +390,17 @@ export async function DELETE(
                 { error: result.error },
                 { status: result.status }
             );
+        }
+
+        if (removed.removed.projectMateriaalId) {
+            await prisma.projectMateriaal.deleteMany({
+                where: {
+                    id: removed.removed.projectMateriaalId,
+                    ...(workorder.projectId
+                        ? { projectId: workorder.projectId }
+                        : {}),
+                },
+            });
         }
 
         await prisma.workorder.update({
