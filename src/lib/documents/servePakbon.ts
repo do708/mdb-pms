@@ -50,6 +50,7 @@ export type PakbonListDto = {
     originalName: string | null;
     filename: string | null;
     createdAt: string;
+    project: string;
     viewUrl: string;
 };
 
@@ -59,6 +60,7 @@ export function serializePakbonListItem(
         originalName: string | null;
         filename: string | null;
         createdAt: Date;
+        project?: string | null;
     },
     viewUrl: string
 ): PakbonListDto {
@@ -67,6 +69,7 @@ export function serializePakbonListItem(
         originalName: pakbon.originalName,
         filename: pakbon.filename,
         createdAt: pakbon.createdAt.toISOString(),
+        project: (pakbon.project || "").trim(),
         viewUrl,
     };
 }

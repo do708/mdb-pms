@@ -1,0 +1,293 @@
+export type ScannedArtikel = {
+    brand: string;
+    type: string;
+    articleCode: string;
+    serialNumber: string;
+    quantity: number;
+    description: string;
+};
+
+const KNOWN_BRANDS = [
+    "Samsung",
+    "LG",
+    "Philips",
+    "Sony",
+    "NEC",
+    "Sharp",
+    "Panasonic",
+    "Iiyama",
+    "BenQ",
+    "Dell",
+    "HP",
+    "Lenovo",
+    "Apple",
+    "Vogel's",
+    "Vogels",
+    "Neomounts",
+    "Chief",
+    "Peerless",
+    "Biamp",
+    "Apart",
+    "Connect-IT",
+    "IAdea",
+    "Virupa",
+    "Vivolink",
+    "Manhattan",
+    "ELO",
+    "eValue8",
+    "ProTouch",
+    "QPC",
+    "NWS",
+    "SCP",
+    "Yealink",
+    "Logitech",
+    "Barco",
+    "Christie",
+    "Optoma",
+    "Epson",
+    "iiyama",
+];
+
+const SERIAL_LABEL =
+    /\b(?:s\s*\/\s*n|serial(?:\s*(?:no|nr|number|#))?|serienummer|serie(?:\s*nr)?|sn)\b\s*[:.#]\s*([A-Z0-9][A-Z0-9\-\/]{4,31})/gi;
+
+const ARTICLE_CODE = /\b(A\d{5})\b/i;
+
+type ProductContext = {
+    brand: string;
+    type: string;
+    articleCode: string;
+    quantity: number;
+    description: string;
+};
+
+function escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function normalizeBrand(brand: string): string {
+    if (/^vogels$/i.test(brand)) return "Vogel's";
+    if (/^iiyama$/i.test(brand)) return "Iiyama";
+    return brand;
+}
+
+function findBrand(line: string): string {
+    for (const brand of KNOWN_BRANDS) {
+        const re = new RegExp(`\\b${escapeRegExp(brand)}\\b`, "i");
+        if (re.test(line)) return normalizeBrand(brand);
+    }
+    return "";
+}
+
+function looksLikeSerial(token: string): boolean {
+    const value = token.trim();
+    if (value.length < 6 || value.length > 32) return false;
+    if (!/\d/.test(value)) return false;
+    if (/^A\d{5}$/i.test(value)) return false;
+    if (/^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$/.test(value)) return false;
+    if (/^\d+$/.test(value) && value.length < 8) return false;
+    if (/^(19|20)\d{2}$/.test(value)) return false;
+    return /^[A-Z0-9][A-Z0-9\-\/]{5,31}$/i.test(value);
+}
+
+function labeledSerials(line: string): string[] {
+    const out: string[] = [];
+    SERIAL_LABEL.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = SERIAL_LABEL.exec(line))) {
+        const sn = match[1]?.trim();
+        if (sn && looksLikeSerial(sn)) out.push(sn);
+    }
+    return out;
+}
+
+function quantityFromLine(line: string): number {
+    const times = line.match(/\b(\d{1,3})\s*[x×]\b/i);
+    if (times) return Math.max(1, Number(times[1]));
+    const aantal = line.match(/\b(?:aantal|qty|quantity|stuks?)\s*[:.]?\s*(\d{1,3})\b/i);
+    if (aantal) return Math.max(1, Number(aantal[1]));
+    return 0;
+}
+
+function typeFromLine(line: string, brand: string): string {
+    let rest = line;
+    if (brand) {
+        rest = rest.replace(new RegExp(escapeRegExp(brand), "ig"), " ");
+        if (brand === "Vogel's") {
+            rest = rest.replace(/\bvogels\b/ig, " ");
+        }
+    }
+    rest = rest
+        .replace(SERIAL_LABEL, " ")
+        .replace(/\b\d{1,3}\s*[x×]\b/gi, " ")
+        .replace(/\b(?:aantal|qty|quantity|stuks?)\s*[:.]?\s*\d{1,3}\b/gi, " ")
+        .replace(ARTICLE_CODE, " ")
+        .replace(/[^A-Za-z0-9+"'\-\/\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    if (rest.length < 2) return "";
+    if (looksLikeSerial(rest.replace(/\s+/g, ""))) return "";
+    return rest.slice(0, 80);
+}
+
+function isSerialSectionHeader(line: string): boolean {
+    return /^(serienummers?|serial(?:\s*numbers?)?|s\/n'?s?)\s*:?\s*$/i.test(
+        line.trim()
+    );
+}
+
+function isNoiseLine(line: string): boolean {
+    return /^(pakbon|packing\s*slip|afleverbon|leveringsbon|pagina|page|datum|date|klant|customer|adres|address|totaal|total)\b/i.test(
+        line.trim()
+    );
+}
+
+function emptyContext(): ProductContext {
+    return {
+        brand: "",
+        type: "",
+        articleCode: "",
+        quantity: 0,
+        description: "",
+    };
+}
+
+function hasProduct(ctx: ProductContext): boolean {
+    return Boolean(ctx.brand || ctx.type || ctx.articleCode);
+}
+
+function flushProduct(
+    ctx: ProductContext,
+    serials: string[],
+    out: ScannedArtikel[]
+) {
+    const unique: string[] = [];
+    const seen = new Set<string>();
+    for (const sn of serials) {
+        const key = sn.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        unique.push(sn);
+    }
+
+    if (unique.length > 0) {
+        for (const serialNumber of unique) {
+            out.push({
+                brand: ctx.brand,
+                type: ctx.type,
+                articleCode: ctx.articleCode,
+                serialNumber,
+                quantity: 1,
+                description: ctx.description,
+            });
+        }
+        return;
+    }
+
+    if (!hasProduct(ctx)) return;
+    out.push({
+        brand: ctx.brand,
+        type: ctx.type,
+        articleCode: ctx.articleCode,
+        serialNumber: "",
+        quantity: ctx.quantity > 0 ? ctx.quantity : 1,
+        description: ctx.description,
+    });
+}
+
+export function parsePakbonText(raw: string): ScannedArtikel[] {
+    const lines = raw
+        .replace(/\r/g, "\n")
+        .split("\n")
+        .map((line) => line.replace(/\s+/g, " ").trim())
+        .filter(Boolean);
+
+    const items: ScannedArtikel[] = [];
+    let ctx = emptyContext();
+    let serials: string[] = [];
+    let inSerialSection = false;
+
+    const startProduct = (line: string) => {
+        flushProduct(ctx, serials, items);
+        const brand = findBrand(line);
+        const article = line.match(ARTICLE_CODE)?.[1]?.toUpperCase() || "";
+        ctx = {
+            brand,
+            type: typeFromLine(line, brand),
+            articleCode: article,
+            quantity: quantityFromLine(line),
+            description: "",
+        };
+        serials = [];
+        inSerialSection = false;
+    };
+
+    for (const line of lines) {
+        if (isNoiseLine(line)) continue;
+
+        if (isSerialSectionHeader(line)) {
+            inSerialSection = true;
+            continue;
+        }
+
+        const labeled = labeledSerials(line);
+        if (labeled.length > 0) {
+            serials.push(...labeled);
+            const brand = findBrand(line);
+            if (brand && !ctx.brand) ctx.brand = brand;
+            const article = line.match(ARTICLE_CODE)?.[1]?.toUpperCase();
+            if (article && !ctx.articleCode) ctx.articleCode = article;
+            continue;
+        }
+
+        const tokens = line.split(/[\s,;|]+/).filter(Boolean);
+        const serialTokens = tokens.filter(looksLikeSerial);
+        const brand = findBrand(line);
+        const article = line.match(ARTICLE_CODE)?.[1]?.toUpperCase() || "";
+        const qty = quantityFromLine(line);
+        const productLike =
+            Boolean(brand || article || qty)
+            || /\b(scherm|display|monitor|beeldscherm|player|beugel|bracket)\b/i.test(
+                line
+            );
+
+        if (productLike && (brand || article || qty || serialTokens.length === 0)) {
+            startProduct(line);
+            continue;
+        }
+
+        const wholeLineSerial =
+            tokens.length === 1 && looksLikeSerial(tokens[0] || "");
+        if (
+            serialTokens.length > 0
+            && (inSerialSection || wholeLineSerial || hasProduct(ctx))
+        ) {
+            serials.push(...serialTokens.filter(looksLikeSerial));
+            continue;
+        }
+
+        if (hasProduct(ctx) && !ctx.type && line.length > 2 && line.length < 60) {
+            ctx.type = line;
+        }
+    }
+
+    flushProduct(ctx, serials, items);
+
+    const seenSerial = new Set<string>();
+    return items.filter((item) => {
+        if (!item.serialNumber) {
+            return Boolean(item.brand || item.type || item.articleCode);
+        }
+        const key = item.serialNumber.toLowerCase();
+        if (seenSerial.has(key)) return false;
+        seenSerial.add(key);
+        return true;
+    });
+}
+
+export function extractProjectHint(raw: string): string {
+    const match = raw.match(
+        /(?:project(?:naam)?|opmerking|referentie|ref\.?|uw\s*ref)\s*[:.#]\s*(.+)/i
+    );
+    return (match?.[1] || "").trim().slice(0, 120);
+}

@@ -4,7 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { ensurePakbonTables } from "@/lib/prismaEnsure";
 import { linkPakbonToWorkorders } from "@/lib/documents/attachPakbon";
+import { scanStoredPakbon } from "@/lib/pakbon/scanPakbon";
 import { VOORRAAD_EDIT_ROLES } from "@/lib/voorraad/roles";
+
+export const runtime = "nodejs";
+export const maxDuration = 180;
 
 export async function PATCH(
     request: NextRequest,
@@ -23,6 +27,8 @@ export async function PATCH(
         const body = (await request.json()) as {
             workorderIds?: unknown;
             customerId?: unknown;
+            project?: unknown;
+            scan?: unknown;
         };
         const idsRaw = Array.isArray(body.workorderIds)
             ? body.workorderIds.filter((value): value is string =>
@@ -32,8 +38,11 @@ export async function PATCH(
         const workorderIds = [...new Set(idsRaw)];
         const customerId =
             typeof body.customerId === "string" ? body.customerId.trim() : "";
+        const project =
+            typeof body.project === "string" ? body.project.trim() : "";
+        const scan = body.scan === true;
 
-        if (!customerId && workorderIds.length === 0) {
+        if (!customerId && workorderIds.length === 0 && !project && !scan) {
             return NextResponse.json(
                 { error: "Kies een opdrachtgever of minstens één klus" },
                 { status: 400 }
@@ -66,9 +75,17 @@ export async function PATCH(
             }
             await prisma.pakbon.update({
                 where: { id },
-                data: { customerId },
+                data: {
+                    customerId,
+                    ...(project ? { project } : {}),
+                },
             });
             nextCustomerId = customerId;
+        } else if (project) {
+            await prisma.pakbon.update({
+                where: { id },
+                data: { project },
+            });
         }
 
         if (workorderIds.length > 0) {
@@ -98,12 +115,22 @@ export async function PATCH(
             await linkPakbonToWorkorders(id, workorderIds);
         }
 
+        const scanResult =
+            scan && nextCustomerId
+                ? await scanStoredPakbon({
+                      pakbonId: id,
+                      customerId: nextCustomerId,
+                      userId: guard.user.id,
+                  })
+                : null;
+
         return NextResponse.json({
             success: true,
             pakbonId: id,
             customerId: nextCustomerId,
             workorderIds,
             count: workorderIds.length,
+            scan: scanResult,
         });
     } catch (error) {
         console.error("PAKBON KOPPELEN ERROR", error);

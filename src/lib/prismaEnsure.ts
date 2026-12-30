@@ -144,6 +144,9 @@ export async function ensurePakbonTables(): Promise<void> {
             `ALTER TABLE "Pakbon" ADD COLUMN IF NOT EXISTS "customerId" TEXT`
         );
         await prisma.$executeRawUnsafe(
+            `ALTER TABLE "Pakbon" ADD COLUMN IF NOT EXISTS "project" TEXT`
+        );
+        await prisma.$executeRawUnsafe(
             `CREATE INDEX IF NOT EXISTS "Pakbon_customerId_idx" ON "Pakbon"("customerId")`
         );
         try {

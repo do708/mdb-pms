@@ -6,6 +6,7 @@ export type VoorraadPakbonDto = {
     filename: string | null;
     createdAt: string;
     viewUrl: string;
+    project?: string;
 };
 
 function nlDate(iso: string) {
@@ -46,6 +47,11 @@ export default function PakbonnenBlok({
                         {pakbon.createdAt ? (
                             <span className="ml-2 text-xs text-slate-400">
                                 {nlDate(pakbon.createdAt)}
+                            </span>
+                        ) : null}
+                        {pakbon.project ? (
+                            <span className="ml-2 text-xs text-slate-500">
+                                · {pakbon.project}
                             </span>
                         ) : null}
                     </li>

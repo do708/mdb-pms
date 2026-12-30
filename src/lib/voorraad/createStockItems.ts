@@ -14,6 +14,7 @@ export type CreateStockInput = {
     name?: string;
     quantity?: unknown;
     pakbonId?: string | null;
+    skipExistingSerials?: boolean;
 };
 
 function trim(value: unknown): string {
@@ -28,6 +29,7 @@ export async function createCustomerStockItems(input: CreateStockInput) {
     const serials = parseSerialNumbers(
         input.serialNumbers ?? input.serialNumber ?? ""
     );
+    const skippedSerials: string[] = [];
     const name =
         [brand, type].filter(Boolean).join(" ")
         || articleCode
@@ -49,7 +51,12 @@ export async function createCustomerStockItems(input: CreateStockInput) {
                 id: input.pakbonId,
                 customerId: input.customerId,
             },
-            select: { id: true, originalName: true, filename: true },
+            select: {
+                id: true,
+                originalName: true,
+                filename: true,
+                project: true,
+            },
         });
         if (!pakbon) {
             return {
@@ -58,7 +65,11 @@ export async function createCustomerStockItems(input: CreateStockInput) {
             };
         }
         pakbonId = pakbon.id;
-        destination = `Pakbon ${pakbon.originalName || pakbon.filename || ""}`.trim();
+        const pakbonNaam = pakbon.originalName || pakbon.filename || "";
+        const project = (pakbon.project || "").trim();
+        destination = ["Pakbon", pakbonNaam, project]
+            .filter(Boolean)
+            .join(" · ");
     }
 
     if (serials.length > 0) {
@@ -73,11 +84,19 @@ export async function createCustomerStockItems(input: CreateStockInput) {
             existing.map((row) => serialKey(row.serialNumber)).filter(Boolean)
         );
         const dubbel = serials.filter((sn) => taken.has(serialKey(sn)));
-        if (dubbel.length > 0) {
+        if (dubbel.length > 0 && !input.skipExistingSerials) {
             return {
                 error: `Serienummer al op de lijst: ${dubbel.join(", ")}`,
                 status: 400 as const,
             };
+        }
+        if (input.skipExistingSerials) {
+            skippedSerials.push(...dubbel);
+            const nieuw = serials.filter((sn) => !taken.has(serialKey(sn)));
+            if (nieuw.length === 0) {
+                return { items: [], skippedSerials };
+            }
+            serials.splice(0, serials.length, ...nieuw);
         }
     }
 
@@ -144,5 +163,5 @@ export async function createCustomerStockItems(input: CreateStockInput) {
         orderBy: { sortOrder: "asc" },
     });
 
-    return { items: items.map(serializeStockItem) };
+    return { items: items.map(serializeStockItem), skippedSerials };
 }

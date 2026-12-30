@@ -29306,6 +29306,7 @@ export namespace Prisma {
     contentType: string | null
     createdAt: Date | null
     customerId: string | null
+    project: string | null
   }
 
   export type PakbonMaxAggregateOutputType = {
@@ -29316,6 +29317,7 @@ export namespace Prisma {
     contentType: string | null
     createdAt: Date | null
     customerId: string | null
+    project: string | null
   }
 
   export type PakbonCountAggregateOutputType = {
@@ -29326,6 +29328,7 @@ export namespace Prisma {
     contentType: number
     createdAt: number
     customerId: number
+    project: number
     _all: number
   }
 
@@ -29338,6 +29341,7 @@ export namespace Prisma {
     contentType?: true
     createdAt?: true
     customerId?: true
+    project?: true
   }
 
   export type PakbonMaxAggregateInputType = {
@@ -29348,6 +29352,7 @@ export namespace Prisma {
     contentType?: true
     createdAt?: true
     customerId?: true
+    project?: true
   }
 
   export type PakbonCountAggregateInputType = {
@@ -29358,6 +29363,7 @@ export namespace Prisma {
     contentType?: true
     createdAt?: true
     customerId?: true
+    project?: true
     _all?: true
   }
 
@@ -29441,6 +29447,7 @@ export namespace Prisma {
     contentType: string | null
     createdAt: Date
     customerId: string | null
+    project: string | null
     _count: PakbonCountAggregateOutputType | null
     _min: PakbonMinAggregateOutputType | null
     _max: PakbonMaxAggregateOutputType | null
@@ -29468,6 +29475,7 @@ export namespace Prisma {
     contentType?: boolean
     createdAt?: boolean
     customerId?: boolean
+    project?: boolean
     customer?: boolean | Pakbon$customerArgs<ExtArgs>
     workorders?: boolean | Pakbon$workordersArgs<ExtArgs>
     stockItems?: boolean | Pakbon$stockItemsArgs<ExtArgs>
@@ -29482,6 +29490,7 @@ export namespace Prisma {
     contentType?: boolean
     createdAt?: boolean
     customerId?: boolean
+    project?: boolean
     customer?: boolean | Pakbon$customerArgs<ExtArgs>
   }, ExtArgs["result"]["pakbon"]>
 
@@ -29493,6 +29502,7 @@ export namespace Prisma {
     contentType?: boolean
     createdAt?: boolean
     customerId?: boolean
+    project?: boolean
     customer?: boolean | Pakbon$customerArgs<ExtArgs>
   }, ExtArgs["result"]["pakbon"]>
 
@@ -29504,9 +29514,10 @@ export namespace Prisma {
     contentType?: boolean
     createdAt?: boolean
     customerId?: boolean
+    project?: boolean
   }
 
-  export type PakbonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "filename" | "originalName" | "contentType" | "createdAt" | "customerId", ExtArgs["result"]["pakbon"]>
+  export type PakbonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "filename" | "originalName" | "contentType" | "createdAt" | "customerId" | "project", ExtArgs["result"]["pakbon"]>
   export type PakbonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | Pakbon$customerArgs<ExtArgs>
     workorders?: boolean | Pakbon$workordersArgs<ExtArgs>
@@ -29535,6 +29546,7 @@ export namespace Prisma {
       contentType: string | null
       createdAt: Date
       customerId: string | null
+      project: string | null
     }, ExtArgs["result"]["pakbon"]>
     composites: {}
   }
@@ -29968,6 +29980,7 @@ export namespace Prisma {
     readonly contentType: FieldRef<"Pakbon", 'String'>
     readonly createdAt: FieldRef<"Pakbon", 'DateTime'>
     readonly customerId: FieldRef<"Pakbon", 'String'>
+    readonly project: FieldRef<"Pakbon", 'String'>
   }
     
 
@@ -52171,7 +52184,8 @@ export namespace Prisma {
     originalName: 'originalName',
     contentType: 'contentType',
     createdAt: 'createdAt',
-    customerId: 'customerId'
+    customerId: 'customerId',
+    project: 'project'
   };
 
   export type PakbonScalarFieldEnum = (typeof PakbonScalarFieldEnum)[keyof typeof PakbonScalarFieldEnum]
@@ -54628,6 +54642,7 @@ export namespace Prisma {
     contentType?: StringNullableFilter<"Pakbon"> | string | null
     createdAt?: DateTimeFilter<"Pakbon"> | Date | string
     customerId?: StringNullableFilter<"Pakbon"> | string | null
+    project?: StringNullableFilter<"Pakbon"> | string | null
     customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
     workorders?: PakbonWorkorderListRelationFilter
     stockItems?: CustomerStockItemListRelationFilter
@@ -54641,6 +54656,7 @@ export namespace Prisma {
     contentType?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     customerId?: SortOrderInput | SortOrder
+    project?: SortOrderInput | SortOrder
     customer?: CustomerOrderByWithRelationInput
     workorders?: PakbonWorkorderOrderByRelationAggregateInput
     stockItems?: CustomerStockItemOrderByRelationAggregateInput
@@ -54657,6 +54673,7 @@ export namespace Prisma {
     contentType?: StringNullableFilter<"Pakbon"> | string | null
     createdAt?: DateTimeFilter<"Pakbon"> | Date | string
     customerId?: StringNullableFilter<"Pakbon"> | string | null
+    project?: StringNullableFilter<"Pakbon"> | string | null
     customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
     workorders?: PakbonWorkorderListRelationFilter
     stockItems?: CustomerStockItemListRelationFilter
@@ -54670,6 +54687,7 @@ export namespace Prisma {
     contentType?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     customerId?: SortOrderInput | SortOrder
+    project?: SortOrderInput | SortOrder
     _count?: PakbonCountOrderByAggregateInput
     _max?: PakbonMaxOrderByAggregateInput
     _min?: PakbonMinOrderByAggregateInput
@@ -54686,6 +54704,7 @@ export namespace Prisma {
     contentType?: StringNullableWithAggregatesFilter<"Pakbon"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Pakbon"> | Date | string
     customerId?: StringNullableWithAggregatesFilter<"Pakbon"> | string | null
+    project?: StringNullableWithAggregatesFilter<"Pakbon"> | string | null
   }
 
   export type PakbonWorkorderWhereInput = {
@@ -58380,6 +58399,7 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    project?: string | null
     customer?: CustomerCreateNestedOneWithoutPakbonnenInput
     workorders?: PakbonWorkorderCreateNestedManyWithoutPakbonInput
     stockItems?: CustomerStockItemCreateNestedManyWithoutPakbonInput
@@ -58393,6 +58413,7 @@ export namespace Prisma {
     contentType?: string | null
     createdAt?: Date | string
     customerId?: string | null
+    project?: string | null
     workorders?: PakbonWorkorderUncheckedCreateNestedManyWithoutPakbonInput
     stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutPakbonInput
   }
@@ -58404,6 +58425,7 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: NullableStringFieldUpdateOperationsInput | string | null
     customer?: CustomerUpdateOneWithoutPakbonnenNestedInput
     workorders?: PakbonWorkorderUpdateManyWithoutPakbonNestedInput
     stockItems?: CustomerStockItemUpdateManyWithoutPakbonNestedInput
@@ -58417,6 +58439,7 @@ export namespace Prisma {
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    project?: NullableStringFieldUpdateOperationsInput | string | null
     workorders?: PakbonWorkorderUncheckedUpdateManyWithoutPakbonNestedInput
     stockItems?: CustomerStockItemUncheckedUpdateManyWithoutPakbonNestedInput
   }
@@ -58429,6 +58452,7 @@ export namespace Prisma {
     contentType?: string | null
     createdAt?: Date | string
     customerId?: string | null
+    project?: string | null
   }
 
   export type PakbonUpdateManyMutationInput = {
@@ -58438,6 +58462,7 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PakbonUncheckedUpdateManyInput = {
@@ -58448,6 +58473,7 @@ export namespace Prisma {
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    project?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PakbonWorkorderCreateInput = {
@@ -61681,6 +61707,7 @@ export namespace Prisma {
     contentType?: SortOrder
     createdAt?: SortOrder
     customerId?: SortOrder
+    project?: SortOrder
   }
 
   export type PakbonMaxOrderByAggregateInput = {
@@ -61691,6 +61718,7 @@ export namespace Prisma {
     contentType?: SortOrder
     createdAt?: SortOrder
     customerId?: SortOrder
+    project?: SortOrder
   }
 
   export type PakbonMinOrderByAggregateInput = {
@@ -61701,6 +61729,7 @@ export namespace Prisma {
     contentType?: SortOrder
     createdAt?: SortOrder
     customerId?: SortOrder
+    project?: SortOrder
   }
 
   export type PakbonScalarRelationFilter = {
@@ -67726,6 +67755,7 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    project?: string | null
     workorders?: PakbonWorkorderCreateNestedManyWithoutPakbonInput
     stockItems?: CustomerStockItemCreateNestedManyWithoutPakbonInput
   }
@@ -67737,6 +67767,7 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    project?: string | null
     workorders?: PakbonWorkorderUncheckedCreateNestedManyWithoutPakbonInput
     stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutPakbonInput
   }
@@ -67993,6 +68024,7 @@ export namespace Prisma {
     contentType?: StringNullableFilter<"Pakbon"> | string | null
     createdAt?: DateTimeFilter<"Pakbon"> | Date | string
     customerId?: StringNullableFilter<"Pakbon"> | string | null
+    project?: StringNullableFilter<"Pakbon"> | string | null
   }
 
   export type CustomerCreateWithoutStockItemsInput = {
@@ -68075,6 +68107,7 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    project?: string | null
     customer?: CustomerCreateNestedOneWithoutPakbonnenInput
     workorders?: PakbonWorkorderCreateNestedManyWithoutPakbonInput
   }
@@ -68087,6 +68120,7 @@ export namespace Prisma {
     contentType?: string | null
     createdAt?: Date | string
     customerId?: string | null
+    project?: string | null
     workorders?: PakbonWorkorderUncheckedCreateNestedManyWithoutPakbonInput
   }
 
@@ -68180,6 +68214,7 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: NullableStringFieldUpdateOperationsInput | string | null
     customer?: CustomerUpdateOneWithoutPakbonnenNestedInput
     workorders?: PakbonWorkorderUpdateManyWithoutPakbonNestedInput
   }
@@ -68192,6 +68227,7 @@ export namespace Prisma {
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    project?: NullableStringFieldUpdateOperationsInput | string | null
     workorders?: PakbonWorkorderUncheckedUpdateManyWithoutPakbonNestedInput
   }
 
@@ -73076,6 +73112,7 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    project?: string | null
     customer?: CustomerCreateNestedOneWithoutPakbonnenInput
     stockItems?: CustomerStockItemCreateNestedManyWithoutPakbonInput
   }
@@ -73088,6 +73125,7 @@ export namespace Prisma {
     contentType?: string | null
     createdAt?: Date | string
     customerId?: string | null
+    project?: string | null
     stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutPakbonInput
   }
 
@@ -73237,6 +73275,7 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: NullableStringFieldUpdateOperationsInput | string | null
     customer?: CustomerUpdateOneWithoutPakbonnenNestedInput
     stockItems?: CustomerStockItemUpdateManyWithoutPakbonNestedInput
   }
@@ -73249,6 +73288,7 @@ export namespace Prisma {
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    project?: NullableStringFieldUpdateOperationsInput | string | null
     stockItems?: CustomerStockItemUncheckedUpdateManyWithoutPakbonNestedInput
   }
 
@@ -78407,6 +78447,7 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    project?: string | null
   }
 
   export type AssignmentUpdateWithoutCustomerInput = {
@@ -78901,6 +78942,7 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: NullableStringFieldUpdateOperationsInput | string | null
     workorders?: PakbonWorkorderUpdateManyWithoutPakbonNestedInput
     stockItems?: CustomerStockItemUpdateManyWithoutPakbonNestedInput
   }
@@ -78912,6 +78954,7 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: NullableStringFieldUpdateOperationsInput | string | null
     workorders?: PakbonWorkorderUncheckedUpdateManyWithoutPakbonNestedInput
     stockItems?: CustomerStockItemUncheckedUpdateManyWithoutPakbonNestedInput
   }
@@ -78923,6 +78966,7 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    project?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type CustomerStockMovementCreateManyItemInput = {

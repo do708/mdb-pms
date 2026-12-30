@@ -49,6 +49,7 @@ interface RecentePakbon {
     customerId: string | null;
     customerName: string | null;
     artikelCount: number;
+    project?: string;
 }
 
 export default function PakbonnenPage() {
@@ -65,6 +66,7 @@ export default function PakbonnenPage() {
     const [teKoppelen, setTeKoppelen] = useState<TeKoppelenPakbon[]>([]);
     const [recent, setRecent] = useState<RecentePakbon[]>([]);
     const [customerId, setCustomerId] = useState("");
+    const [project, setProject] = useState("");
     const [klantZoek, setKlantZoek] = useState("");
     const [actievePakbonId, setActievePakbonId] = useState<string | null>(null);
     const [laatstePakbonId, setLaatstePakbonId] = useState<string | null>(null);
@@ -183,6 +185,8 @@ export default function PakbonnenPage() {
                 body: JSON.stringify({
                     customerId,
                     workorderIds: gekozen,
+                    project,
+                    scan: true,
                 }),
             });
             const data = await response.json().catch(() => ({}));
@@ -192,9 +196,13 @@ export default function PakbonnenPage() {
                 return;
             }
 
+            const added = Number(data.scan?.added) || 0;
             setOk(
-                `Pakbon gekoppeld aan ${gekozenKlant?.name || "de opdrachtgever"}. Voeg hieronder de artikelen en serienummers toe.`
+                added > 0
+                    ? `Pakbon gekoppeld aan ${gekozenKlant?.name || "de opdrachtgever"}. ${added} artikel${added === 1 ? "" : "en"} op de voorraadlijst gezet.`
+                    : `Pakbon gekoppeld aan ${gekozenKlant?.name || "de opdrachtgever"}. ${data.scan?.warning || "Voeg de artikelen hieronder toe."}`
             );
+            setProject("");
             setLaatstePakbonId(actievePakbonId);
             setActievePakbonId(null);
             setSelected({});
@@ -225,6 +233,7 @@ export default function PakbonnenPage() {
             const body = new FormData();
             body.append("file", file);
             body.append("customerId", customerId);
+            body.append("project", project);
             for (const id of gekozen) {
                 body.append("workorderIds", id);
             }
@@ -240,10 +249,14 @@ export default function PakbonnenPage() {
                 return;
             }
 
+            const added = Number(data.scan?.added) || 0;
             setOk(
-                `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. Voeg hieronder de artikelen en serienummers van de pakbon toe.`
+                added > 0
+                    ? `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. ${added} artikel${added === 1 ? "" : "en"} automatisch op de voorraadlijst gezet.`
+                    : `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. ${data.scan?.warning || "Voeg de artikelen hieronder toe."}`
             );
             setFile(null);
+            setProject("");
             setSelected({});
             setLaatstePakbonId(data.pakbonId || null);
             await laadLijst();
@@ -326,7 +339,7 @@ export default function PakbonnenPage() {
         <PageShell>
             <PageHeader
                 title="Pakbon uploaden"
-                subtitle="Kies de opdrachtgever, upload de pakbon en zet de artikelen met serienummers direct op de voorraadlijst. De opdrachtgever ziet die lijst via de voorraadlink."
+                subtitle="Koppel de pakbon aan een opdrachtgever en een project. De scanner zet merk, type en serienummers automatisch op de voorraadlijst."
             />
 
             <SpecPanel title="Opdrachtgever" tone="slate">
@@ -400,8 +413,8 @@ export default function PakbonnenPage() {
                         Sleep de pakbon hierheen of klik om te kiezen
                     </p>
                     <p className="text-xs text-slate-500 mt-1">
-                        PDF of foto. Eerst de opdrachtgever kiezen, daarna
-                        uploaden.
+                        PDF of foto. Daarna vraag je de opdrachtgever en het
+                        project, en scant het systeem de artikelen.
                     </p>
                     {file ? (
                         <p className="text-sm text-sky-800 mt-3 font-medium">
@@ -471,6 +484,25 @@ export default function PakbonnenPage() {
                         </button>
                     ) : null}
                 </SpecPageCard>
+            ) : null}
+
+            {file || actievePakbonId ? (
+                <SpecPanel title="Aan welke opdrachtgever koppel je deze pakbon?" tone="slate">
+                    <p className="text-sm text-slate-600">
+                        {gekozenKlant
+                            ? `Gekozen: ${gekozenKlant.name}. Vul het project of de opmerking in.`
+                            : "Kies eerst de opdrachtgever hierboven."}
+                    </p>
+                    <label className="block max-w-xl">
+                        <SpecFieldLabel>Project / opmerking</SpecFieldLabel>
+                        <input
+                            value={project}
+                            onChange={(e) => setProject(e.target.value)}
+                            placeholder="Bijvoorbeeld PLUS Capelle of opmerking van de levering"
+                            className={specInputClassName}
+                        />
+                    </label>
+                </SpecPanel>
             ) : null}
 
             <SpecPageCard>
@@ -554,7 +586,9 @@ export default function PakbonnenPage() {
                     disabled={busy}
                     className="bg-[#d6007e] text-white rounded-xl px-5 py-2.5 font-semibold disabled:opacity-50"
                 >
-                    {busy ? "Bezig…" : "Uploaden en koppelen"}
+                    {busy
+                        ? "Scannen…"
+                        : "Uploaden, scannen en op voorraad zetten"}
                 </button>
             </SpecPageCard>
 
@@ -613,6 +647,12 @@ export default function PakbonnenPage() {
                                     </p>
                                     <p className="truncate text-xs text-gray-500">
                                         {pakbon.customerName || "—"}
+                                        {pakbon.project
+                                            ? ` · ${pakbon.project}`
+                                            : ""}
+                                        {` · ${new Date(
+                                            pakbon.createdAt
+                                        ).toLocaleDateString("nl-NL")}`}
                                         {` · ${pakbon.artikelCount} artikel${
                                             pakbon.artikelCount === 1 ? "" : "en"
                                         }`}

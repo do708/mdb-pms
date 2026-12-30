@@ -76,6 +76,7 @@ export async function GET(
                     originalName: true,
                     filename: true,
                     createdAt: true,
+                    project: true,
                 },
             }),
         ]);

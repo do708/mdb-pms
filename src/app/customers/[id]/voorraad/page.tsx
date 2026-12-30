@@ -4,13 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PageHeader, PageShell } from "@/components/ui/SpecLayout";
-import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
 import VoorraadAfdruk from "@/components/voorraad/VoorraadAfdruk";
+import VoorraadKlantShell from "@/components/voorraad/VoorraadKlantShell";
 import { printVoorraadlijst } from "@/lib/voorraad/print";
 import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
-import PakbonnenBlok, {
-    type VoorraadPakbonDto,
-} from "@/components/voorraad/PakbonnenBlok";
+import type { VoorraadPakbonDto } from "@/components/voorraad/PakbonnenBlok";
 
 export default function CustomerVoorraadPage() {
     const params = useParams();
@@ -193,9 +191,9 @@ export default function CustomerVoorraadPage() {
                 <p className="text-sm text-slate-500">Voorraad laden…</p>
             ) : (
                 <>
-                <PakbonnenBlok pakbonnen={pakbonnen} />
-                <VoorraadLijst
+                <VoorraadKlantShell
                     items={items}
+                    pakbonnen={pakbonnen}
                     canEdit
                     busy={busy}
                     onAdd={add}

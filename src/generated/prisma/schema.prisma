@@ -474,6 +474,7 @@ model Pakbon {
   createdAt    DateTime            @default(now())
   customerId   String?
   customer     Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  project      String?
   workorders   PakbonWorkorder[]
   stockItems   CustomerStockItem[]
 

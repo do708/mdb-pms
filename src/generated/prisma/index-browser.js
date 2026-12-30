@@ -438,7 +438,8 @@ exports.Prisma.PakbonScalarFieldEnum = {
   originalName: 'originalName',
   contentType: 'contentType',
   createdAt: 'createdAt',
-  customerId: 'customerId'
+  customerId: 'customerId',
+  project: 'project'
 };
 
 exports.Prisma.PakbonWorkorderScalarFieldEnum = {

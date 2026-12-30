@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
         "puppeteer-core",
         "puppeteer",
         "sharp",
+        "unpdf",
+        "tesseract.js",
+        "@napi-rs/canvas",
     ],
     experimental: {
         proxyClientMaxBodySize: "25mb",

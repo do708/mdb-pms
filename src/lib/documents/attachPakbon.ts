@@ -48,6 +48,7 @@ export type PakbonRecordInput = {
     originalName?: string | null;
     filename?: string | null;
     contentType?: string | null;
+    project?: string | null;
 };
 
 export async function createPakbonForWorkorders(
@@ -64,6 +65,7 @@ export async function createPakbonForWorkorders(
             filename: file.filename || null,
             contentType: file.contentType || null,
             customerId: customerId || null,
+            project: (file.project || "").trim() || null,
             workorders: uniqueIds.length
                 ? {
                       create: uniqueIds.map((workorderId) => ({ workorderId })),

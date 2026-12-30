@@ -6,11 +6,12 @@ import { ensurePakbonTables } from "@/lib/prismaEnsure";
 import { contentTypeForFilename } from "@/lib/attachments/contentType";
 import { createPakbonForCustomer } from "@/lib/documents/attachPakbon";
 import { uploadPakbonToNas } from "@/lib/documents/pakbonStorage";
+import { applyPakbonScanToStock } from "@/lib/pakbon/scanPakbon";
 import { isNasConfigured } from "@/lib/nas/synologyConfig";
 import { VOORRAAD_EDIT_ROLES } from "@/lib/voorraad/roles";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 const workorderSelect = {
     id: true,
@@ -55,6 +56,7 @@ export async function GET() {
                     originalName: true,
                     filename: true,
                     createdAt: true,
+                    project: true,
                 },
             }),
             prisma.customer.findMany({
@@ -70,6 +72,7 @@ export async function GET() {
                     originalName: true,
                     filename: true,
                     createdAt: true,
+                    project: true,
                     customerId: true,
                     customer: { select: { id: true, name: true } },
                     _count: { select: { stockItems: true } },
@@ -86,6 +89,7 @@ export async function GET() {
                 originalName: row.originalName,
                 filename: row.filename,
                 createdAt: row.createdAt,
+                project: row.project || "",
                 customerId: row.customerId,
                 customerName: row.customer?.name ?? null,
                 artikelCount: row._count.stockItems,
@@ -132,6 +136,9 @@ export async function POST(request: NextRequest) {
         const customerIdRaw = form.get("customerId");
         const customerId =
             typeof customerIdRaw === "string" ? customerIdRaw.trim() : "";
+        const projectRaw = form.get("project");
+        const project =
+            typeof projectRaw === "string" ? projectRaw.trim() : "";
         const idsRaw = form.getAll("workorderIds").flatMap((value) =>
             typeof value === "string"
                 ? value.split(",").map((part) => part.trim()).filter(Boolean)
@@ -200,9 +207,19 @@ export async function POST(request: NextRequest) {
                 originalName: file.name,
                 filename: file.name,
                 contentType: file.type || contentTypeForFilename(file.name),
+                project,
             },
             workorderIds
         );
+
+        const scan = await applyPakbonScanToStock({
+            pakbonId: pakbon.id,
+            customerId,
+            userId: guard.user.id,
+            buffer,
+            contentType: file.type || contentTypeForFilename(file.name),
+            filename: file.name,
+        });
 
         return NextResponse.json({
             success: true,
@@ -211,6 +228,7 @@ export async function POST(request: NextRequest) {
             customerId,
             workorderIds,
             count: workorderIds.length,
+            scan,
         });
     } catch (error) {
         console.error("PAKBONNEN UPLOAD ERROR", error);

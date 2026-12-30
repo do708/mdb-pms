@@ -18,6 +18,7 @@ export type VoorraadItemDto = {
     quantity: number;
     countedAt: string | null;
     updatedAt: string;
+    pakbonId: string;
     movements: VoorraadMovementDto[];
 };
 
@@ -64,6 +65,7 @@ export function serializeStockItem(row: {
     quantity: number;
     countedAt?: Date | null;
     updatedAt: Date;
+    pakbonId?: string | null;
     movements?: {
         id: string;
         delta: number;
@@ -95,6 +97,7 @@ export function serializeStockItem(row: {
         quantity: row.quantity,
         countedAt: row.countedAt ? row.countedAt.toISOString() : null,
         updatedAt: row.updatedAt.toISOString(),
+        pakbonId: (row.pakbonId || "").trim(),
         movements: (row.movements ?? []).map((m) => ({
             id: m.id,
             delta: m.delta,

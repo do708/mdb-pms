@@ -17,6 +17,7 @@
   "dependencies": {
     "@kenjiuno/decompressrtf": "^0.1.4",
     "@kenjiuno/msgreader": "^1.28.0",
+    "@napi-rs/canvas": "^1.2.1",
     "@prisma/adapter-pg": "^7.9.0",
     "@prisma/client": "^7.9.0",
     "@sparticuz/chromium": "^131.0.1",
@@ -42,7 +43,9 @@
     "react-dom": "latest",
     "react-signature-canvas": "^1.1.0-alpha.2",
     "resend": "^6.18.0",
-    "sharp": "^0.35.3"
+    "sharp": "^0.35.3",
+    "tesseract.js": "^7.0.0",
+    "unpdf": "^3.1.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
