@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-    CHIP_SELECTED_TONE,
-    chipIdleClassName,
     nestedCardClassName,
     pastelInputClassName,
+    specSelectClassName,
 } from "@/components/ui/SpecLayout";
 import { fileViewSrc } from "@/lib/attachments/fileViewSrc";
 import {
@@ -26,6 +25,7 @@ import {
     PLUS_TOURNIQUET_NIEUWE,
     PLUS_VLOER_MATERIAAL,
     amsterdamDatumInput,
+    isPlusAnders,
     nieuwPlusScherm,
     plusIndoorLocatieLabel,
     plusIntakeAantallen,
@@ -36,54 +36,69 @@ import {
 
 type Variant = "etalage" | "tourniquet" | "indoor";
 
-function Chip({
+function keuzeWaarde(
+    value: string,
+    options: readonly string[]
+): string {
+    const gevonden = options.find(
+        (optie) => optie.toLowerCase() === value.trim().toLowerCase()
+    );
+    return gevonden || value;
+}
+
+function Keuze({
     value,
     options,
     onChange,
+    placeholder = "Kies…",
     tone,
 }: {
     value: string;
     options: readonly string[];
     onChange: (next: string) => void;
-    tone?: Partial<Record<string, keyof typeof CHIP_SELECTED_TONE>>;
+    placeholder?: string;
+    tone?: "jaNee" | "jaNeeOnbekend" | "jaNeeOranje";
 }) {
+    const canonical = keuzeWaarde(value, options);
+    const extra =
+        value && !options.some(
+            (optie) => optie.toLowerCase() === value.trim().toLowerCase()
+        )
+            ? value
+            : "";
+
+    let kleur = "";
+    if (tone && canonical === "Ja") {
+        kleur = "border-emerald-500 bg-emerald-50 text-emerald-900";
+    } else if (tone === "jaNeeOnbekend" && canonical === "Nee") {
+        kleur = "border-red-500 bg-red-50 text-red-900";
+    } else if (
+        (tone === "jaNeeOranje" || tone === "jaNee")
+        && canonical === "Nee"
+    ) {
+        kleur = tone === "jaNeeOranje"
+            ? "border-amber-500 bg-amber-50 text-amber-900"
+            : "border-red-500 bg-red-50 text-red-900";
+    } else if (canonical === "Onbekend") {
+        kleur = "border-amber-500 bg-amber-50 text-amber-900";
+    }
+
     return (
-        <div className="flex flex-wrap gap-2">
-            {options.map((optie) => {
-                const selected = value === optie;
-                const selectedClass = selected
-                    ? (tone?.[optie]
-                        ? CHIP_SELECTED_TONE[tone[optie]!]
-                        : "bg-[#0066FF] text-white border-[#0066FF] shadow-sm")
-                    : chipIdleClassName;
-                return (
-                    <button
-                        key={optie}
-                        type="button"
-                        onClick={() => onChange(value === optie ? "" : optie)}
-                        className={
-                            "rounded-lg px-3 py-1.5 border-2 text-sm font-medium "
-                            + selectedClass
-                        }
-                    >
-                        {optie}
-                    </button>
-                );
-            })}
-        </div>
+        <select
+            value={canonical || extra}
+            onChange={(e) => onChange(e.target.value)}
+            className={`${specSelectClassName} ${pastelInputClassName} ${kleur}`.trim()}
+        >
+            <option value="">{placeholder}</option>
+            {extra ? <option value={extra}>{extra}</option> : null}
+            {options.map((optie) => (
+                <option key={optie} value={optie}>
+                    {optie}
+                </option>
+            ))}
+        </select>
     );
 }
-
-const JA_NEE_ONBEKEND_TONE = {
-    Ja: "green",
-    Nee: "red",
-    Onbekend: "orange",
-} as const;
-
-const JA_NEE_ORANJE_TONE = {
-    Ja: "green",
-    Nee: "orange",
-} as const;
 
 function Veld({
     label,
@@ -96,7 +111,9 @@ function Veld({
 }) {
     return (
         <div className="space-y-1.5">
-            <p className="text-xs font-medium text-slate-700">{label}</p>
+            <p className="text-xs font-medium text-slate-700">
+                {/[?:.]$/.test(label.trim()) ? label : `${label}:`}
+            </p>
             {hint ? (
                 <p className="text-xs text-slate-500">{hint}</p>
             ) : null}
@@ -330,14 +347,14 @@ function OutdoorPlafondVloer({
     return (
         <>
             <WitRegel />
-            <Header>Plafond / vloer</Header>
+            <Header>Plafond / vloer:</Header>
             <Veld label="Materiaal vloer">
-                <Chip
+                <Keuze
                     value={positie.materiaalVloer}
                     options={PLUS_VLOER_MATERIAAL}
                     onChange={(materiaalVloer) => patch({ materiaalVloer })}
                 />
-                {positie.materiaalVloer === "anders" ? (
+                {isPlusAnders(positie.materiaalVloer) ? (
                     <input
                         value={positie.materiaalVloerAnders}
                         onChange={(e) =>
@@ -349,23 +366,23 @@ function OutdoorPlafondVloer({
                 ) : null}
             </Veld>
             <Veld label="Boren in vloer toegestaan?">
-                <Chip
+                <Keuze
                     value={positie.borenVloer}
                     options={PLUS_JA_NEE_ONBEKEND}
-                    tone={JA_NEE_ONBEKEND_TONE}
+                    tone="jaNeeOnbekend"
                     onChange={(borenVloer) => patch({ borenVloer })}
                 />
             </Veld>
             <Veld label="Vloerverwarming aanwezig?">
-                <Chip
+                <Keuze
                     value={positie.vloerverwarming}
                     options={PLUS_JA_NEE_ONBEKEND}
-                    tone={JA_NEE_ONBEKEND_TONE}
+                    tone="jaNeeOnbekend"
                     onChange={(vloerverwarming) => patch({ vloerverwarming })}
                 />
             </Veld>
             <WitRegel />
-            <Veld label="Hoogte tot systeemplafond (cm)">
+            <Veld label="Hoogte tot systeemplafond" hint="In centimeters.">
                 <input
                     inputMode="numeric"
                     value={positie.hoogteSysteemPlafond}
@@ -375,7 +392,7 @@ function OutdoorPlafondVloer({
                     className={`w-full border rounded-lg p-2 ${pastelInputClassName}`}
                 />
             </Veld>
-            <Veld label="Hoogte tot bouwkundig plafond (cm)">
+            <Veld label="Hoogte tot bouwkundig plafond" hint="In centimeters.">
                 <input
                     inputMode="numeric"
                     value={positie.hoogteBouwkundigPlafond}
@@ -386,12 +403,12 @@ function OutdoorPlafondVloer({
                 />
             </Veld>
             <Veld label="Materiaal bouwkundig plafond">
-                <Chip
+                <Keuze
                     value={positie.materiaalPlafond}
                     options={PLUS_PLAFOND_MATERIAAL}
                     onChange={(materiaalPlafond) => patch({ materiaalPlafond })}
                 />
-                {positie.materiaalPlafond === "anders" ? (
+                {isPlusAnders(positie.materiaalPlafond) ? (
                     <input
                         value={positie.materiaalPlafondAnders}
                         onChange={(e) =>
@@ -403,12 +420,12 @@ function OutdoorPlafondVloer({
                 ) : null}
             </Veld>
             <Veld label="Meerwerk">
-                <Chip
+                <Keuze
                     value={positie.meerwerkPlafond}
                     options={PLUS_PLAFOND_MEERWERK}
                     onChange={(meerwerkPlafond) => patch({ meerwerkPlafond })}
                 />
-                {positie.meerwerkPlafond === "anders" ? (
+                {isPlusAnders(positie.meerwerkPlafond) ? (
                     <input
                         value={positie.meerwerkPlafondAnders}
                         onChange={(e) =>
@@ -437,7 +454,7 @@ function OutdoorVoorziening({
     return (
         <>
             <WitRegel />
-            <Header>Voorziening</Header>
+            <Header>Voorziening:</Header>
             <Veld
                 label="Vrije WCD aanwezig (binnen 3 meter)?"
                 hint={
@@ -446,10 +463,10 @@ function OutdoorVoorziening({
                         : undefined
                 }
             >
-                <Chip
+                <Keuze
                     value={positie.wcd}
                     options={PLUS_JA_NEE_ONBEKEND}
-                    tone={JA_NEE_ONBEKEND_TONE}
+                    tone="jaNeeOnbekend"
                     onChange={(wcd) => patch({ wcd })}
                 />
             </Veld>
@@ -469,10 +486,10 @@ function OutdoorVoorziening({
                         : undefined
                 }
             >
-                <Chip
+                <Keuze
                     value={positie.netwerk}
                     options={PLUS_JA_NEE_ONBEKEND}
-                    tone={JA_NEE_ONBEKEND_TONE}
+                    tone="jaNeeOnbekend"
                     onChange={(netwerk) => patch({ netwerk })}
                 />
             </Veld>
@@ -486,9 +503,10 @@ function OutdoorVoorziening({
             ) : null}
             <WitRegel />
             <Veld label="Obstakels aanwezig op plaats van scherm?">
-                <Chip
+                <Keuze
                     value={positie.obstakels}
                     options={PLUS_JA_NEE}
+                    tone="jaNee"
                     onChange={(obstakels) => patch({ obstakels })}
                 />
             </Veld>
@@ -571,9 +589,9 @@ function SchermKaart({
                 </Veld>
             ) : null}
 
-            <Header>Situatie</Header>
+            <Header>Situatie:</Header>
             <Veld label="Bestaande situatie (is er al een scherm aanwezig?)">
-                <Chip
+                <Keuze
                     value={positie.bestaande}
                     options={
                         outdoor
@@ -582,7 +600,7 @@ function SchermKaart({
                     }
                     onChange={(bestaande) => patch({ bestaande })}
                 />
-                {positie.bestaande === "anders" ? (
+                {isPlusAnders(positie.bestaande) ? (
                     <input
                         value={positie.bestaandeAnders}
                         onChange={(e) =>
@@ -596,16 +614,17 @@ function SchermKaart({
 
             {variant === "tourniquet" ? (
                 <Veld label="Lexaan-element aanwezig?">
-                    <Chip
+                    <Keuze
                         value={positie.lexaan}
                         options={PLUS_JA_NEE}
+                        tone="jaNee"
                         onChange={(lexaan) => patch({ lexaan })}
                     />
                 </Veld>
             ) : null}
 
             <Veld label="Nieuwe situatie">
-                <Chip
+                <Keuze
                     value={positie.nieuwe}
                     options={
                         variant === "etalage"
@@ -621,25 +640,26 @@ function SchermKaart({
             {variant === "etalage" ? (
                 <Veld
                     label='Is het eventueel mogelijk om een 75" scherm in behuizing te monteren?'
-                    hint="Formaat ca. 178 × 104 × 18 cm"
+                    hint="Formaat ca. 178 × 104 × 18 cm."
                 >
-                    <Chip
+                    <Keuze
                         value={positie.mogelijk75}
                         options={PLUS_JA_NEE}
+                        tone="jaNee"
                         onChange={(mogelijk75) => patch({ mogelijk75 })}
                     />
                 </Veld>
             ) : null}
 
             <Veld label="Nieuwe beugel nodig?">
-                <Chip
+                <Keuze
                     value={positie.beugel}
                     options={
                         outdoor ? PLUS_OUTDOOR_BEUGEL : PLUS_INDOOR_BEUGEL
                     }
                     onChange={(beugel) => patch({ beugel })}
                 />
-                {positie.beugel === "anders" ? (
+                {isPlusAnders(positie.beugel) ? (
                     <input
                         value={positie.beugelAnders}
                         onChange={(e) =>
@@ -664,23 +684,24 @@ function SchermKaart({
             ) : (
                 <>
                     <Veld label="Demontage gewenst?">
-                        <Chip
+                        <Keuze
                             value={positie.demontage}
                             options={PLUS_DEMONTAGE_INDOOR}
                             onChange={(demontage) => patch({ demontage })}
                         />
                     </Veld>
                     <Veld label="Afvoeren bestaande schermen gewenst?">
-                        <Chip
+                        <Keuze
                             value={positie.afvoeren}
                             options={PLUS_AFVOER_INDOOR}
                             onChange={(afvoeren) => patch({ afvoeren })}
                         />
                     </Veld>
                     <Veld label="Meerwerk?">
-                        <Chip
+                        <Keuze
                             value={positie.meerwerk}
                             options={PLUS_JA_NEE}
+                            tone="jaNee"
                             onChange={(meerwerk) => patch({ meerwerk })}
                         />
                         {positie.meerwerk === "Ja" ? (
@@ -705,10 +726,10 @@ function SchermKaart({
                                 : undefined
                         }
                     >
-                        <Chip
+                        <Keuze
                             value={positie.stroom}
                             options={PLUS_JA_NEE}
-                            tone={JA_NEE_ORANJE_TONE}
+                            tone="jaNeeOranje"
                             onChange={(stroom) => patch({ stroom })}
                         />
                     </Veld>
@@ -728,10 +749,10 @@ function SchermKaart({
                                 : undefined
                         }
                     >
-                        <Chip
+                        <Keuze
                             value={positie.netwerk}
                             options={PLUS_JA_NEE}
-                            tone={JA_NEE_ORANJE_TONE}
+                            tone="jaNeeOranje"
                             onChange={(netwerk) => patch({ netwerk })}
                         />
                     </Veld>
@@ -783,9 +804,9 @@ function SchermGroep({
 }) {
     const label =
         variant === "etalage"
-            ? "etalage scherm"
+            ? "etalagescherm"
             : variant === "tourniquet"
-                ? "tourniquet scherm"
+                ? "tourniquetscherm"
                 : "indoor scherm";
 
     return (
@@ -881,7 +902,7 @@ export default function PlusIntakePlaatsbepaling({
     return (
         <div className="space-y-4">
             <label className="text-xs text-slate-600 block">
-                Winkelnummer
+                Winkelnummer:
                 <input
                     value={data.winkelnummer}
                     onChange={(e) => set("winkelnummer", e.target.value)}
@@ -889,7 +910,7 @@ export default function PlusIntakePlaatsbepaling({
                 />
             </label>
             <label className="text-xs text-slate-600 block">
-                Winkelnaam
+                Winkelnaam:
                 <input
                     value={data.winkelnaam}
                     onChange={(e) => set("winkelnaam", e.target.value)}
@@ -898,7 +919,7 @@ export default function PlusIntakePlaatsbepaling({
             </label>
             <WitRegel />
             <label className="text-xs text-slate-600 block">
-                Adres
+                Adres:
                 <input
                     value={data.adres}
                     onChange={(e) => set("adres", e.target.value)}
@@ -907,7 +928,7 @@ export default function PlusIntakePlaatsbepaling({
             </label>
             <WitRegel />
             <Veld label="Locatie object">
-                <Chip
+                <Keuze
                     value={data.locatieObject}
                     options={PLUS_LOCATIE_OBJECT}
                     onChange={(locatieObject) =>
@@ -917,7 +938,7 @@ export default function PlusIntakePlaatsbepaling({
             </Veld>
             <WitRegel />
             <label className="text-xs text-slate-600 block">
-                Intake uitgevoerd door
+                Intake uitgevoerd door:
                 <input
                     value={data.uitgevoerdDoor}
                     onChange={(e) => set("uitgevoerdDoor", e.target.value)}
@@ -925,7 +946,7 @@ export default function PlusIntakePlaatsbepaling({
                 />
             </label>
             <label className="text-xs text-slate-600 block">
-                Contactpersoon tijdens intake
+                Contactpersoon tijdens intake:
                 <input
                     value={data.contactpersoon}
                     onChange={(e) => set("contactpersoon", e.target.value)}
@@ -933,7 +954,7 @@ export default function PlusIntakePlaatsbepaling({
                 />
             </label>
             <label className="text-xs text-slate-600 block">
-                Datum intake
+                Datum intake:
                 <input
                     type="date"
                     value={data.datumIntake}
@@ -944,13 +965,13 @@ export default function PlusIntakePlaatsbepaling({
             <WitRegel groot />
             <FotoVeld
                 workorderId={workorderId}
-                caption="Foto winkel — Entree"
+                caption="Foto winkel — entree"
                 url={data.fotoEntreeUrl}
                 onUrl={(fotoEntreeUrl) => set("fotoEntreeUrl", fotoEntreeUrl)}
             />
 
             <SchermGroep
-                kop="1. Etalage scherm"
+                kop="1. Etalagescherm"
                 variant="etalage"
                 schermen={data.etalageSchermen}
                 workorderId={workorderId}
@@ -978,17 +999,17 @@ export default function PlusIntakePlaatsbepaling({
             />
 
             <section className="space-y-2">
-                <Header>Plattegrond</Header>
+                <Header>Plattegrond:</Header>
                 <FotoVeld
                     workorderId={workorderId}
-                    caption="Foto plattegrond"
+                    caption="Foto plattegrond:"
                     url={data.plattegrondUrl}
                     onUrl={(plattegrondUrl) => set("plattegrondUrl", plattegrondUrl)}
                 />
             </section>
 
             <section className={`${nestedCardClassName} p-3 space-y-2 overflow-x-auto`}>
-                <Header>Totaal</Header>
+                <Header>Totaal:</Header>
                 <p className="text-sm">
                     Ingevulde schermen:{" "}
                     <strong>{aantallen.totaal}</strong>
@@ -1029,9 +1050,9 @@ export default function PlusIntakePlaatsbepaling({
             </section>
 
             <section className="space-y-2">
-                <Header>Ondertekend door</Header>
+                <Header>Ondertekend door:</Header>
                 <label className="text-xs text-slate-600 block">
-                    Naam CP
+                    Naam CP:
                     <input
                         value={data.naamCp}
                         onChange={(e) => set("naamCp", e.target.value)}

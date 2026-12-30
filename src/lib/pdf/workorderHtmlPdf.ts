@@ -594,11 +594,10 @@ function plusFotoRij(label:string, url:string):string {
 
 function plusKeuze(
     value:string,
-    anders:string,
-    trigger = "anders"
+    anders:string
 ):string {
-    if(value === trigger){
-        return anders || trigger;
+    if((value || "").trim().toLowerCase() === "anders"){
+        return anders || "Anders";
     }
     return value;
 }
@@ -617,18 +616,18 @@ function plusPositieRows(p:PlusSchermPositie, outdoor:boolean):string {
             ? (p.meerwerkToelichting || "Ja")
             : p.meerwerk;
     return [
-        bestaande ? row("Bestaande situatie", textAnswer(bestaande)) : "",
+        bestaande ? row("Bestaande situatie:", textAnswer(bestaande)) : "",
         p.lexaan ? row("Lexaan-element aanwezig?", textAnswer(p.lexaan)) : "",
-        p.nieuwe ? row("Nieuwe situatie", textAnswer(p.nieuwe)) : "",
+        p.nieuwe ? row("Nieuwe situatie:", textAnswer(p.nieuwe)) : "",
         p.mogelijk75 ? row('75" in behuizing mogelijk?', textAnswer(p.mogelijk75)) : "",
         beugel ? row("Nieuwe beugel nodig?", textAnswer(beugel)) : "",
-        outdoor && vloer ? row("Materiaal vloer", textAnswer(vloer)) : "",
+        outdoor && vloer ? row("Materiaal vloer:", textAnswer(vloer)) : "",
         outdoor && p.borenVloer ? row("Boren in vloer toegestaan?", textAnswer(p.borenVloer)) : "",
         outdoor && p.vloerverwarming ? row("Vloerverwarming aanwezig?", textAnswer(p.vloerverwarming)) : "",
-        outdoor && p.hoogteSysteemPlafond ? row("Hoogte tot systeemplafond", textAnswer(`${p.hoogteSysteemPlafond} cm`)) : "",
-        outdoor && p.hoogteBouwkundigPlafond ? row("Hoogte tot bouwkundig plafond", textAnswer(`${p.hoogteBouwkundigPlafond} cm`)) : "",
-        outdoor && plafond ? row("Materiaal bouwkundig plafond", textAnswer(plafond)) : "",
-        outdoor && meerwerkPlafond ? row("Meerwerk (plafond)", textAnswer(meerwerkPlafond)) : "",
+        outdoor && p.hoogteSysteemPlafond ? row("Hoogte tot systeemplafond:", textAnswer(`${p.hoogteSysteemPlafond} cm`)) : "",
+        outdoor && p.hoogteBouwkundigPlafond ? row("Hoogte tot bouwkundig plafond:", textAnswer(`${p.hoogteBouwkundigPlafond} cm`)) : "",
+        outdoor && plafond ? row("Materiaal bouwkundig plafond:", textAnswer(plafond)) : "",
+        outdoor && meerwerkPlafond ? row("Meerwerk:", textAnswer(meerwerkPlafond)) : "",
         outdoor && p.wcd ? row("Vrije WCD binnen 3 m?", textAnswer(p.wcd)) : "",
         outdoor ? plusFotoRij("Foto markering WCD", p.wcdFotoUrl) : "",
         outdoor && p.netwerk ? row("Vrije netwerkaansluiting binnen 3 m?", textAnswer(p.netwerk)) : "",
@@ -642,7 +641,7 @@ function plusPositieRows(p:PlusSchermPositie, outdoor:boolean):string {
         !outdoor ? plusFotoRij("Foto geen stroom", p.stroomFotoUrl) : "",
         !outdoor && p.netwerk ? row("1× netwerk aanwezig?", textAnswer(p.netwerk)) : "",
         !outdoor ? plusFotoRij("Foto geen netwerk", p.netwerkFotoUrl) : "",
-        p.bijzonderheden ? row("Opmerkingen", textAnswer(p.bijzonderheden)) : "",
+        p.bijzonderheden ? row("Opmerkingen:", textAnswer(p.bijzonderheden)) : "",
         plusFotoRij("Foto locatie", p.fotoUrl),
     ].join("");
 }
@@ -671,18 +670,18 @@ function plusIntakePdf(data:PlusIntakeData):string {
     const a = plusIntakeAantallen(data);
     const samenvatting = plusIntakeSamenvatting(data);
     const algemeen = [
-        data.winkelnummer ? row("Winkelnummer", textAnswer(data.winkelnummer)) : "",
-        data.winkelnaam ? row("Winkelnaam", textAnswer(data.winkelnaam)) : "",
-        data.adres ? row("Adres", textAnswer(data.adres)) : "",
-        data.locatieObject ? row("Locatie object", textAnswer(data.locatieObject)) : "",
-        data.uitgevoerdDoor ? row("Intake uitgevoerd door", textAnswer(data.uitgevoerdDoor)) : "",
-        data.contactpersoon ? row("Contactpersoon tijdens intake", textAnswer(data.contactpersoon)) : "",
-        data.datumIntake ? row("Datum intake", textAnswer(data.datumIntake)) : "",
-        plusFotoRij("Foto winkel — Entree", data.fotoEntreeUrl),
+        data.winkelnummer ? row("Winkelnummer:", textAnswer(data.winkelnummer)) : "",
+        data.winkelnaam ? row("Winkelnaam:", textAnswer(data.winkelnaam)) : "",
+        data.adres ? row("Adres:", textAnswer(data.adres)) : "",
+        data.locatieObject ? row("Locatie object:", textAnswer(data.locatieObject)) : "",
+        data.uitgevoerdDoor ? row("Intake uitgevoerd door:", textAnswer(data.uitgevoerdDoor)) : "",
+        data.contactpersoon ? row("Contactpersoon tijdens intake:", textAnswer(data.contactpersoon)) : "",
+        data.datumIntake ? row("Datum intake:", textAnswer(data.datumIntake)) : "",
+        plusFotoRij("Foto winkel — entree", data.fotoEntreeUrl),
     ].join("");
 
     const etalage = plusSchermBlokken(
-        "Etalage scherm",
+        "Etalagescherm",
         data.etalageSchermen || [],
         true
     );
@@ -722,19 +721,19 @@ function plusIntakePdf(data:PlusIntakeData):string {
     <div class="section-title">PLUS intake werkbon</div>
     ${algemeen ? `<table class="qa">${algemeen}</table>` : ""}
   </div>
-  ${etalage ? `<div class="page-break"></div><div class="section-title">1. Etalage scherm</div>${etalage}` : ""}
+  ${etalage ? `<div class="page-break"></div><div class="section-title">1. Etalagescherm</div>${etalage}` : ""}
   ${tourniquet ? `<div class="section-title">2. Tourniquetscherm</div>${tourniquet}` : ""}
   ${indoor ? `<div class="section-title">3. Indoor schermen</div>${indoor}` : ""}
   ${data.plattegrondUrl ? `<div class="section"><div class="section-title">Plattegrond</div><img src="${esc(data.plattegrondUrl)}" alt="Plattegrond" style="max-width:100%;border-radius:8px" /></div>` : ""}
   ${qaBlock("Totaal", `
-      ${row("Ingevulde schermen", textAnswer(String(a.totaal)))}
+      ${row("Ingevulde schermen:", textAnswer(String(a.totaal)))}
       ${row("Etalage", textAnswer(String(a.etalage)))}
       ${row("Tourniquet", textAnswer(String(a.tourniquet)))}
       ${row("Indoor", textAnswer(String(a.indoor)))}
   `)}
   ${tabel ? `<div class="section">${tabel}</div>` : ""}
   ${qaBlock("Ondertekend door", `
-      ${data.naamCp ? row("Naam CP", textAnswer(data.naamCp)) : ""}
+      ${data.naamCp ? row("Naam CP:", textAnswer(data.naamCp)) : ""}
       ${data.handtekening
           ? `<tr><td colspan="2"><img src="${esc(data.handtekening)}" alt="Handtekening" style="max-height:90px" /></td></tr>`
           : ""}

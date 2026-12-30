@@ -3,9 +3,9 @@
 import { getAmsterdamParts } from "@/lib/datetime/amsterdam";
 
 export const PLUS_INDOOR_LOCATIES = [
-    { key: "agf_tomaten", label: "1. AGF Tomaten" },
-    { key: "agf_bananen", label: "2. AGF Bananen" },
-    { key: "agf_gekoeld", label: "3. AGF Gekoelde groenten" },
+    { key: "agf_tomaten", label: "1. AGF tomaten" },
+    { key: "agf_bananen", label: "2. AGF bananen" },
+    { key: "agf_gekoeld", label: "3. AGF gekoelde groenten" },
     { key: "vleeswaren", label: "4. Vleeswaren" },
     { key: "vlees", label: "5. Vlees" },
     { key: "kaas", label: "6. Kaas" },
@@ -30,89 +30,93 @@ export const PLUS_LOCATIE_OBJECT = [
 ] as const;
 
 export const PLUS_ETALAGE_BESTAANDE = [
-    "geen scherm",
-    "Ja, scherm in PLUS behuizing",
+    "Geen scherm",
+    "Ja, scherm in PLUS-behuizing",
     "Ja, bestaand eigen scherm",
-    "anders",
+    "Anders",
 ] as const;
 
 export const PLUS_ETALAGE_NIEUWE = [
     'Nieuw 55" scherm met behuizing monteren',
     "Speler achter bestaand scherm plaatsen",
     "Bestaand scherm verplaatsen/kantelen",
-    "geen scherm gewenst",
+    "Geen scherm gewenst",
 ] as const;
 
 export const PLUS_TOURNIQUET_NIEUWE = [
     'Nieuw 50" scherm met behuizing monteren',
     "Speler achter bestaand scherm plaatsen",
     "Bestaand scherm verplaatsen/kantelen",
-    "geen scherm gewenst",
+    "Geen scherm gewenst",
 ] as const;
 
 export const PLUS_INDOOR_BESTAANDE = [
-    "bestaand scherm",
-    "geen scherm",
+    "Bestaand scherm",
+    "Geen scherm",
 ] as const;
 
 export const PLUS_INDOOR_NIEUWE = [
-    'nieuw 50" scherm monteren',
-    "speler achter bestaand scherm",
-    "bestaand scherm verplaatsen/kantelen",
-    "geen scherm gewenst",
-    "geen actie nodig (al een speler of SOC scherm van M-Cube)",
+    'Nieuw 50" scherm monteren',
+    "Speler achter bestaand scherm",
+    "Bestaand scherm verplaatsen/kantelen",
+    "Geen scherm gewenst",
+    "Geen actie nodig (al een speler of SOC-scherm van M-Cube)",
 ] as const;
 
 export const PLUS_OUTDOOR_BEUGEL = [
-    "vloer plafondbuis (als onderdeel van behuizing)",
-    "bestaande hergebruiken (bij eigen scherm)",
-    "anders",
+    "Vloer-plafondbuis (als onderdeel van behuizing)",
+    "Bestaande hergebruiken (bij eigen scherm)",
+    "Anders",
 ] as const;
 
 export const PLUS_INDOOR_BEUGEL = [
-    "nee",
-    "bestaande hergebruiken",
-    "wandbeugel (PFW4500)",
-    "anders",
+    "Nee",
+    "Bestaande hergebruiken",
+    "Wandbeugel (PFW 4500)",
+    "Anders",
 ] as const;
 
 export const PLUS_VLOER_MATERIAAL = [
-    "beton",
-    "tegels",
-    "hout",
-    "anders",
+    "Beton",
+    "Tegels",
+    "Hout",
+    "Anders",
 ] as const;
 
 export const PLUS_PLAFOND_MATERIAAL = [
-    "beton",
-    "hout",
-    "gips",
-    "wafelplaat",
-    "anders",
+    "Beton",
+    "Hout",
+    "Gips",
+    "Wafelplaat",
+    "Anders",
 ] as const;
 
 export const PLUS_PLAFOND_MEERWERK = [
-    "geen",
-    "verlegging tot 450cm",
-    "verlegging tot 600cm",
-    "sprong naar de wand tot 150cm",
-    "anders",
+    "Geen",
+    "Verlegging tot 450 cm",
+    "Verlegging tot 600 cm",
+    "Sprong naar de wand tot 150 cm",
+    "Anders",
 ] as const;
 
 export const PLUS_JA_NEE_ONBEKEND = ["Ja", "Nee", "Onbekend"] as const;
 export const PLUS_JA_NEE = ["Ja", "Nee"] as const;
 
 export const PLUS_DEMONTAGE_INDOOR = [
-    "demontage gewenst",
-    "ondernemer demonteert zelf",
-    "n.v.t.",
+    "Demontage gewenst",
+    "Ondernemer demonteert zelf",
+    "N.v.t.",
 ] as const;
 
 export const PLUS_AFVOER_INDOOR = [
-    "afvoeren gewenst",
-    "ondernemer voert zelf de schermen af",
-    "n.v.t.",
+    "Afvoeren gewenst",
+    "Ondernemer voert zelf de schermen af",
+    "N.v.t.",
 ] as const;
+
+export function isPlusAnders(value: string | null | undefined): boolean {
+    return (value || "").trim().toLowerCase() === "anders";
+}
 
 /** Oude labels — nog in merge/PDF. */
 export const PLUS_BESTAANDE = [
@@ -453,8 +457,8 @@ export type PlusIntakeSamenvattingRij = {
 };
 
 function beugelTekst(p: PlusSchermPositie): string {
-    if (p.beugel === "anders") {
-        return p.beugelAnders || "anders";
+    if (isPlusAnders(p.beugel)) {
+        return p.beugelAnders || "Anders";
     }
     return p.beugel;
 }
@@ -469,10 +473,9 @@ export function plusIntakeSamenvatting(
         rijen.push({
             type: "Etalage",
             locatie: `Etalage ${i + 1}`,
-            bestaande:
-                p.bestaande === "anders"
-                    ? p.bestaandeAnders || "anders"
-                    : p.bestaande,
+            bestaande: isPlusAnders(p.bestaande)
+                ? p.bestaandeAnders || "Anders"
+                : p.bestaande,
             nieuwe: p.nieuwe,
             beugel: beugelTekst(p),
             stroom: p.wcd,
@@ -485,10 +488,9 @@ export function plusIntakeSamenvatting(
         rijen.push({
             type: "Tourniquet",
             locatie: `Tourniquet ${i + 1}`,
-            bestaande:
-                p.bestaande === "anders"
-                    ? p.bestaandeAnders || "anders"
-                    : p.bestaande,
+            bestaande: isPlusAnders(p.bestaande)
+                ? p.bestaandeAnders || "Anders"
+                : p.bestaande,
             nieuwe: p.nieuwe,
             beugel: beugelTekst(p),
             stroom: p.wcd,
