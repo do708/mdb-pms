@@ -95,8 +95,57 @@ export async function applyPakbonScanToStock(input: {
         };
     }
 
+    const existing = await prisma.customerStockItem.findMany({
+        where: { pakbonId: input.pakbonId, customerId: input.customerId },
+        select: {
+            articleCode: true,
+            brand: true,
+            type: true,
+            serialNumber: true,
+        },
+    });
+    const existingSerials = new Set(
+        existing
+            .map((row) => (row.serialNumber || "").trim().toLowerCase())
+            .filter(Boolean)
+    );
+    const existingBulk = new Set(
+        existing
+            .filter((row) => !(row.serialNumber || "").trim())
+            .map((row) =>
+                [
+                    (row.brand || "").toLowerCase(),
+                    (row.type || "").toLowerCase(),
+                    (row.articleCode || "").toLowerCase(),
+                ].join("|")
+            )
+    );
+
+    const pending = scanned.items.filter((item) => {
+        if (item.serialNumber) {
+            return !existingSerials.has(item.serialNumber.trim().toLowerCase());
+        }
+        const key = [
+            item.brand.toLowerCase(),
+            item.type.toLowerCase(),
+            item.articleCode.toLowerCase(),
+        ].join("|");
+        return !existingBulk.has(key);
+    });
+
+    if (pending.length === 0) {
+        return {
+            added: 0,
+            skipped: scanned.items.length,
+            found: scanned.items.length,
+            projectHint: scanned.projectHint,
+            items: scanned.items,
+            warning: "Artikelen van deze pakbon stonden al op de lijst.",
+        };
+    }
+
     const groups = new Map<string, ScannedArtikel[]>();
-    for (const item of scanned.items) {
+    for (const item of pending) {
         const key = groupKey(item);
         const list = groups.get(key) ?? [];
         list.push(item);

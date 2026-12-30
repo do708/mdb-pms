@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { extractImages, extractText, getDocumentProxy, renderPageAsImage } from "unpdf";
 
@@ -6,8 +6,6 @@ const MIN_TEXT = 40;
 const OCR_PAGE_LIMIT = 4;
 const STEP_TIMEOUT_MS = 25_000;
 const MIN_OCR_SIDE = 40;
-
-const require = createRequire(import.meta.url);
 
 function isPdf(contentType: string, filename: string): boolean {
     return (
@@ -43,9 +41,49 @@ async function withTimeout<T>(
     }
 }
 
+function firstExisting(paths: string[]): string {
+    for (const candidate of paths) {
+        if (existsSync(candidate)) return candidate;
+    }
+    throw new Error("OCR-bestanden niet gevonden");
+}
+
 function tesseractWorkerPath(): string {
-    const pkg = path.dirname(require.resolve("tesseract.js/package.json"));
-    return path.join(pkg, "src", "worker-script", "node", "index.js");
+    return firstExisting([
+        path.join(
+            process.cwd(),
+            "node_modules",
+            "tesseract.js",
+            "src",
+            "worker-script",
+            "node",
+            "index.js"
+        ),
+        path.join(
+            process.cwd(),
+            ".next",
+            "server",
+            "node_modules",
+            "tesseract.js",
+            "src",
+            "worker-script",
+            "node",
+            "index.js"
+        ),
+    ]);
+}
+
+function tesseractCorePath(): string {
+    return firstExisting([
+        path.join(process.cwd(), "node_modules", "tesseract.js-core"),
+        path.join(
+            process.cwd(),
+            ".next",
+            "server",
+            "node_modules",
+            "tesseract.js-core"
+        ),
+    ]);
 }
 
 async function createOcrWorker() {
@@ -53,6 +91,7 @@ async function createOcrWorker() {
     return withTimeout(
         createWorker("nld+eng", 1, {
             workerPath: tesseractWorkerPath(),
+            corePath: tesseractCorePath(),
             cachePath: "/tmp/mdb-tesseract",
             logger: () => undefined,
         }),
