@@ -12,6 +12,7 @@ import {
     supabaseStoragePathFromUrl,
 } from "@/lib/documents/documentenboxStorage";
 import { nasPathFromStored } from "@/lib/nas/synologyConfig";
+import { listGeneratedWorkorderPdfs } from "@/lib/workorders/removeGeneratedPdfs";
 
 
 
@@ -31,9 +32,27 @@ export async function GET(
 
     try {
         const { id } = await context.params;
-        const document = await prisma.document.findUnique({
+        let document = await prisma.document.findUnique({
             where: { id },
         });
+
+        if (!document) {
+            const workorder = await prisma.workorder.findUnique({
+                where: { id },
+                select: { id: true, number: true },
+            });
+            if (workorder) {
+                const generated = await listGeneratedWorkorderPdfs(
+                    workorder.id,
+                    workorder.number
+                );
+                if (generated[0]) {
+                    document = await prisma.document.findUnique({
+                        where: { id: generated[0].id },
+                    });
+                }
+            }
+        }
 
         if (!document) {
             return NextResponse.json(

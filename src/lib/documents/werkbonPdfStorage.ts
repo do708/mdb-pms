@@ -8,7 +8,10 @@ import {
 import { synologyUploadFile } from "@/lib/nas/synologyClient";
 import { supabase } from "@/lib/supabase/admin";
 import { prisma } from "@/lib/prisma";
-import { removeGeneratedWorkorderPdfs } from "@/lib/workorders/removeGeneratedPdfs";
+import {
+    listGeneratedWorkorderPdfs,
+    removeGeneratedWorkorderPdfs,
+} from "@/lib/workorders/removeGeneratedPdfs";
 
 export function werkbonPdfNasFolder(workorderNumber: string): string {
     const archive = synologyArchiveRoot();
@@ -63,31 +66,62 @@ async function uploadWerkbonPdfToSupabase(
         .getPublicUrl(filename).data.publicUrl;
 }
 
-/** Wis oude gegenereerde PDF's en sla alleen de nieuwste op (NAS, anders Supabase). */
+async function storeWerkbonPdf(
+    workorderNumber: string,
+    buffer: Buffer
+): Promise<string> {
+    if (isNasConfigured()) {
+        try {
+            return await uploadWerkbonPdfToNas(workorderNumber, buffer);
+        } catch (error) {
+            console.error(
+                "WERKBON PDF NAS UPLOAD MISLUKT, fallback Supabase",
+                error
+            );
+        }
+    }
+
+    return uploadWerkbonPdfToSupabase(workorderNumber, buffer);
+}
+
+/** Sla de nieuwste PDF op (NAS, anders Supabase) en houd één documentregel. */
 export async function replaceGeneratedWorkorderPdf(args: {
     workorderId: string;
     workorderNumber: string;
     displayName: string;
     buffer: Buffer;
 }): Promise<{ id: string; name: string; url: string; type: string }> {
-    await removeGeneratedWorkorderPdfs(args.workorderId, args.workorderNumber);
+    const url = await storeWerkbonPdf(args.workorderNumber, args.buffer);
 
-    let url: string;
-    if (isNasConfigured()) {
-        url = await uploadWerkbonPdfToNas(args.workorderNumber, args.buffer);
-    } else {
-        url = await uploadWerkbonPdfToSupabase(
-            args.workorderNumber,
-            args.buffer
-        );
-    }
+    const generated = await listGeneratedWorkorderPdfs(
+        args.workorderId,
+        args.workorderNumber
+    );
+    const keep = generated[0];
 
-    return prisma.document.create({
-        data: {
-            name: args.displayName,
-            type: "WORKORDER_PDF",
-            url,
-            workorderId: args.workorderId,
-        },
-    });
+    const document = keep
+        ? await prisma.document.update({
+            where: { id: keep.id },
+            data: {
+                name: args.displayName,
+                type: "WORKORDER_PDF",
+                url,
+            },
+        })
+        : await prisma.document.create({
+            data: {
+                name: args.displayName,
+                type: "WORKORDER_PDF",
+                url,
+                workorderId: args.workorderId,
+            },
+        });
+
+    await removeGeneratedWorkorderPdfs(
+        args.workorderId,
+        args.workorderNumber,
+        { keepId: document.id, keepUrl: url }
+    );
+
+    return document;
 }

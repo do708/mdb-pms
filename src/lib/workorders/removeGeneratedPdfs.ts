@@ -50,22 +50,42 @@ export function isGeneratedWorkorderPdf(
     );
 }
 
-export async function removeGeneratedWorkorderPdfs(
+export async function listGeneratedWorkorderPdfs(
     workorderId: string,
     workorderNumber: string
-): Promise<number> {
+) {
     const documents = await prisma.document.findMany({
         where: { workorderId },
-        select: { id: true, name: true, url: true, type: true },
+        select: { id: true, name: true, url: true, type: true, createdAt: true },
+        orderBy: { createdAt: "desc" },
     });
 
-    const generated = documents.filter((doc) =>
+    return documents.filter((doc) =>
         isGeneratedWorkorderPdf(doc.name, doc.url, workorderNumber, doc.type)
+    );
+}
+
+export async function removeGeneratedWorkorderPdfs(
+    workorderId: string,
+    workorderNumber: string,
+    options?: { keepId?: string; keepUrl?: string }
+): Promise<number> {
+    const generated = await listGeneratedWorkorderPdfs(
+        workorderId,
+        workorderNumber
     );
 
     for (const doc of generated) {
+        if (options?.keepId && doc.id === options.keepId) {
+            continue;
+        }
         try {
-            if (nasPathFromStored(doc.url)) {
+            if (
+                options?.keepUrl
+                && options.keepUrl === doc.url
+            ) {
+                // zelfde bestand zojuist overschreven — niet wissen
+            } else if (nasPathFromStored(doc.url)) {
                 await deleteDocumentenboxFromNas(doc.url);
             } else {
                 const path = supabaseStoragePathFromUrl(doc.url);
