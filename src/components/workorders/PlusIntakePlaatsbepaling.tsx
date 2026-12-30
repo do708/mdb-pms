@@ -184,7 +184,6 @@ function FotoVeld({
     fieldId?: string;
 }) {
     const [busy, setBusy] = useState(false);
-    const cameraRef = useRef<HTMLInputElement>(null);
     const fileRef = useRef<HTMLInputElement>(null);
 
     async function upload(file: File) {
@@ -238,19 +237,6 @@ function FotoVeld({
             ) : (
                 <div className="flex flex-wrap gap-2">
                     <input
-                        ref={cameraRef}
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        className="hidden"
-                        disabled={!workorderId || busy}
-                        onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) void upload(file);
-                            e.target.value = "";
-                        }}
-                    />
-                    <input
                         ref={fileRef}
                         type="file"
                         accept="image/*"
@@ -262,14 +248,6 @@ function FotoVeld({
                             e.target.value = "";
                         }}
                     />
-                    <button
-                        type="button"
-                        disabled={!workorderId || busy}
-                        onClick={() => cameraRef.current?.click()}
-                        className="rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm font-medium"
-                    >
-                        Camera
-                    </button>
                     <button
                         type="button"
                         disabled={!workorderId || busy}
