@@ -81,13 +81,14 @@ function findBrand(line: string): string {
 
 function looksLikeSerial(token: string): boolean {
     const value = token.trim();
-    if (value.length < 6 || value.length > 32) return false;
+    if (value.length < 8 || value.length > 32) return false;
     if (!/\d/.test(value)) return false;
+    if (/^\d+$/.test(value) && value.length < 9) return false;
     if (/^A\d{5}$/i.test(value)) return false;
     if (/^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$/.test(value)) return false;
-    if (/^\d+$/.test(value) && value.length < 8) return false;
     if (/^(19|20)\d{2}$/.test(value)) return false;
-    return /^[A-Z0-9][A-Z0-9\-\/]{5,31}$/i.test(value);
+    if (/^(NL|BE)\d{2}[A-Z]{4}/i.test(value)) return false;
+    return /^[A-Z0-9][A-Z0-9\-\/]{7,31}$/i.test(value);
 }
 
 function labeledSerials(line: string): string[] {
@@ -106,6 +107,13 @@ function quantityFromLine(line: string): number {
     if (times) return Math.max(1, Number(times[1]));
     const aantal = line.match(/\b(?:aantal|qty|quantity|stuks?)\s*[:.]?\s*(\d{1,3})\b/i);
     if (aantal) return Math.max(1, Number(aantal[1]));
+    const delivered = line.match(/\b(\d{1,3})\s+(\d{1,3})\s*$/);
+    if (
+        delivered
+        && (findBrand(line) || modelCodeFromLine(line) || ARTICLE_CODE.test(line))
+    ) {
+        return Math.max(1, Number(delivered[2]));
+    }
     return 0;
 }
 
@@ -137,9 +145,22 @@ function isSerialSectionHeader(line: string): boolean {
 }
 
 function isNoiseLine(line: string): boolean {
+    const value = line.trim();
     return /^(pakbon|packing\s*slip|afleverbon|leveringsbon|pagina|page|datum|date|klant|customer|adres|address|totaal|total)\b/i.test(
-        line.trim()
-    );
+        value
+    )
+        || /@/.test(value)
+        || /\+\d{2}/.test(value);
+}
+
+function isFooterLine(line: string): boolean {
+    return /\b(iban|bic|kvk|btw|bank|rekening)\b/i.test(line)
+        || /\bNL\d{2}[A-Z]{4}\b/i.test(line);
+}
+
+function modelCodeFromLine(line: string): string {
+    const match = line.match(/\b([A-Z]{2}\d{2}[A-Z0-9]{6,}|PFW\s*\d{3,5}|QM\d{2}[A-Z0-9]*)\b/i);
+    return match?.[1]?.replace(/\s+/g, " ").trim() || "";
 }
 
 function emptyContext(): ProductContext {
@@ -213,16 +234,17 @@ export function parsePakbonText(raw: string): ScannedArtikel[] {
         const article = line.match(ARTICLE_CODE)?.[1]?.toUpperCase() || "";
         ctx = {
             brand,
-            type: typeFromLine(line, brand),
+            type: modelCodeFromLine(line) || typeFromLine(line, brand),
             articleCode: article,
             quantity: quantityFromLine(line),
-            description: "",
+            description: line,
         };
         serials = [];
         inSerialSection = false;
     };
 
     for (const line of lines) {
+        if (isFooterLine(line)) break;
         if (isNoiseLine(line)) continue;
 
         if (isSerialSectionHeader(line)) {

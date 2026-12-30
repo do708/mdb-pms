@@ -186,10 +186,14 @@ export default function PakbonnenPage() {
             body.append("customerId", customerId);
             body.append("project", project);
 
+            const controller = new AbortController();
+            const timer = window.setTimeout(() => controller.abort(), 70_000);
             const response = await fetch("/api/pakbonnen", {
                 method: "POST",
                 body,
+                signal: controller.signal,
             });
+            window.clearTimeout(timer);
             const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
@@ -208,8 +212,16 @@ export default function PakbonnenPage() {
             setLaatstePakbonId(data.pakbonId || null);
             await laadLijst();
             await laadVoorraad(customerId);
-        } catch {
-            setError("Uploaden mislukt");
+        } catch (err) {
+            const aborted =
+                err instanceof DOMException && err.name === "AbortError";
+            setError(
+                aborted
+                    ? "Scannen duurde te lang. Als de pakbon al in de lijst staat, voeg de artikelen handmatig toe."
+                    : "Uploaden mislukt"
+            );
+            await laadLijst();
+            if (customerId) await laadVoorraad(customerId);
         } finally {
             setBusy(false);
         }

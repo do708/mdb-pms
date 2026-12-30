@@ -36,4 +36,30 @@ describe("parsePakbonText", () => {
         assert.equal(items[0].brand, "LG");
         assert.equal(items[1].serialNumber, "ABC123457");
     });
+
+    it("leest een Lydis-pakbon en negeert de bankfooter", () => {
+        const items = parsePakbonText(
+            [
+                "Artikel EAN-code Omschrijving / Serienummer Besteld Backorder Levering",
+                "LH65QMCEBGCXEN 8806094973945 Samsung LH65QMCEBGCXEN 2 2",
+                "OQR4HNEL800789",
+                "OOR4HNEL800786",
+                "LH43QMCEPGCXEN 8806095205014 Samsung LH43QMCEPGCXEN 1 1",
+                "OS6DHNDLA01093",
+                "7045000 Vogels PFW 4500 Muurbeugel vesa 400x400 full 2 2",
+                "Ridderkerk Wommelgem | ABNAMRO Bank | BTWNederland",
+                "IBAN: NL81INGB 0682756342",
+                "BIC: INGBNL2A",
+            ].join("\n")
+        );
+        assert.equal(items.length, 4);
+        assert.equal(items[0].brand, "Samsung");
+        assert.equal(items[0].type, "LH65QMCEBGCXEN");
+        assert.equal(items[0].serialNumber, "OQR4HNEL800789");
+        assert.equal(items[2].serialNumber, "OS6DHNDLA01093");
+        assert.equal(items[3].brand, "Vogel's");
+        assert.match(items[3].type, /PFW 4500/);
+        assert.equal(items[3].quantity, 2);
+        assert.equal(items[3].serialNumber, "");
+    });
 });

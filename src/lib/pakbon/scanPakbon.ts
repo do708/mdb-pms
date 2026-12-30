@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { downloadPakbonFromNas } from "@/lib/documents/pakbonStorage";
-import { extractPakbonText } from "@/lib/pakbon/extractPakbonText";
+import { extractPakbonText, withTimeout } from "@/lib/pakbon/extractPakbonText";
 import {
     extractProjectHint,
     parsePakbonText,
@@ -49,10 +49,14 @@ export async function applyPakbonScanToStock(input: {
 }): Promise<PakbonScanResult> {
     let scanned: { text: string; items: ScannedArtikel[]; projectHint: string };
     try {
-        scanned = await scanPakbonBuffer(
-            input.buffer,
-            input.contentType,
-            input.filename
+        scanned = await withTimeout(
+            scanPakbonBuffer(
+                input.buffer,
+                input.contentType,
+                input.filename
+            ),
+            50_000,
+            "Pakbon scannen"
         );
     } catch (error) {
         console.error("PAKBON SCAN", error);

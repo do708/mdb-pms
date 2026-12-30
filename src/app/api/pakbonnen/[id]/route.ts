@@ -115,14 +115,27 @@ export async function PATCH(
             await linkPakbonToWorkorders(id, workorderIds);
         }
 
-        const scanResult =
-            scan && nextCustomerId
-                ? await scanStoredPakbon({
-                      pakbonId: id,
-                      customerId: nextCustomerId,
-                      userId: guard.user.id,
-                  })
-                : null;
+        let scanResult = null;
+        if (scan && nextCustomerId) {
+            try {
+                scanResult = await scanStoredPakbon({
+                    pakbonId: id,
+                    customerId: nextCustomerId,
+                    userId: guard.user.id,
+                });
+            } catch (error) {
+                console.error("PAKBON KOPPELEN SCAN", error);
+                scanResult = {
+                    added: 0,
+                    skipped: 0,
+                    found: 0,
+                    projectHint: "",
+                    items: [],
+                    warning:
+                        "Pakbon is gekoppeld. Scannen lukte niet; voeg de artikelen handmatig toe.",
+                };
+            }
+        }
 
         return NextResponse.json({
             success: true,

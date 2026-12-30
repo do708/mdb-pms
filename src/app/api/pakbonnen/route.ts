@@ -212,14 +212,28 @@ export async function POST(request: NextRequest) {
             workorderIds
         );
 
-        const scan = await applyPakbonScanToStock({
-            pakbonId: pakbon.id,
-            customerId,
-            userId: guard.user.id,
-            buffer,
-            contentType: file.type || contentTypeForFilename(file.name),
-            filename: file.name,
-        });
+        let scan;
+        try {
+            scan = await applyPakbonScanToStock({
+                pakbonId: pakbon.id,
+                customerId,
+                userId: guard.user.id,
+                buffer,
+                contentType: file.type || contentTypeForFilename(file.name),
+                filename: file.name,
+            });
+        } catch (error) {
+            console.error("PAKBONNEN SCAN ERROR", error);
+            scan = {
+                added: 0,
+                skipped: 0,
+                found: 0,
+                projectHint: "",
+                items: [],
+                warning:
+                    "Pakbon is opgeslagen. Scannen lukte niet; voeg de artikelen handmatig toe.",
+            };
+        }
 
         return NextResponse.json({
             success: true,

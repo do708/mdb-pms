@@ -1,6 +1,8 @@
 import { extractImages, extractText, getDocumentProxy, renderPageAsImage } from "unpdf";
 
 const MIN_TEXT = 40;
+const OCR_PAGE_LIMIT = 4;
+const STEP_TIMEOUT_MS = 20_000;
 
 function isPdf(contentType: string, filename: string): boolean {
     return (
@@ -16,30 +18,71 @@ function isImage(contentType: string, filename: string): boolean {
     );
 }
 
+async function withTimeout<T>(
+    promise: Promise<T>,
+    ms: number,
+    label: string
+): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            promise,
+            new Promise<T>((_, reject) => {
+                timer = setTimeout(() => {
+                    reject(new Error(`${label} duurde te lang`));
+                }, ms);
+            }),
+        ]);
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
 async function ocrImage(buffer: Buffer): Promise<string> {
     const { createWorker } = await import("tesseract.js");
-    const worker = await createWorker("nld+eng");
+    const worker = await withTimeout(
+        createWorker("nld+eng", 1, {
+            cachePath: "/tmp/mdb-tesseract",
+            logger: () => undefined,
+        }),
+        STEP_TIMEOUT_MS,
+        "OCR starten"
+    );
     try {
-        const result = await worker.recognize(buffer);
+        const result = await withTimeout(
+            worker.recognize(buffer),
+            STEP_TIMEOUT_MS,
+            "OCR lezen"
+        );
         return result.data.text || "";
     } finally {
-        await worker.terminate();
+        await withTimeout(worker.terminate(), 5_000, "OCR stoppen").catch(
+            () => undefined
+        );
     }
 }
 
 async function ocrPdfPages(data: Uint8Array): Promise<string> {
-    const pdf = await getDocumentProxy(data);
-    const pages = Math.min(pdf.numPages || 1, 8);
+    const pdf = await withTimeout(
+        getDocumentProxy(data),
+        STEP_TIMEOUT_MS,
+        "PDF openen"
+    );
+    const pages = Math.min(pdf.numPages || 1, OCR_PAGE_LIMIT);
     const chunks: string[] = [];
 
     try {
         for (let page = 1; page <= pages; page += 1) {
             try {
-                const rendered = await renderPageAsImage(pdf, page, {
-                    canvasImport: () => import("@napi-rs/canvas"),
-                    scale: 2,
-                    format: "png",
-                });
+                const rendered = await withTimeout(
+                    renderPageAsImage(pdf, page, {
+                        canvasImport: () => import("@napi-rs/canvas"),
+                        scale: 2,
+                        format: "png",
+                    }),
+                    STEP_TIMEOUT_MS,
+                    "PDF pagina renderen"
+                );
                 chunks.push(await ocrImage(Buffer.from(rendered)));
                 continue;
             } catch (error) {
@@ -47,7 +90,11 @@ async function ocrPdfPages(data: Uint8Array): Promise<string> {
             }
 
             try {
-                const images = await extractImages(pdf, page, { format: "png" });
+                const images = await withTimeout(
+                    extractImages(pdf, page, { format: "png" }),
+                    STEP_TIMEOUT_MS,
+                    "PDF afbeeldingen lezen"
+                );
                 for (const image of images) {
                     chunks.push(await ocrImage(Buffer.from(image.data)));
                 }
@@ -56,7 +103,11 @@ async function ocrPdfPages(data: Uint8Array): Promise<string> {
             }
         }
     } finally {
-        await pdf.loadingTask.destroy();
+        await withTimeout(
+            pdf.loadingTask.destroy(),
+            5_000,
+            "PDF sluiten"
+        ).catch(() => undefined);
     }
 
     return chunks.join("\n");
@@ -73,9 +124,13 @@ export async function extractPakbonText(
     if (isPdf(type, name)) {
         let text = "";
         try {
-            const extracted = await extractText(new Uint8Array(buffer), {
-                mergePages: true,
-            });
+            const extracted = await withTimeout(
+                extractText(new Uint8Array(buffer), {
+                    mergePages: true,
+                }),
+                STEP_TIMEOUT_MS,
+                "PDF tekst lezen"
+            );
             text = Array.isArray(extracted.text)
                 ? extracted.text.join("\n")
                 : String(extracted.text || "");
@@ -97,3 +152,5 @@ export async function extractPakbonText(
 
     return buffer.toString("utf8");
 }
+
+export { withTimeout };
