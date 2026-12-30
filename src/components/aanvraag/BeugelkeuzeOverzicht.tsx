@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Copy } from "lucide-react";
 import {
     beugelArtikelenTekst,
     beugelTypeWeergave,
@@ -55,14 +56,92 @@ export function naarBeugelkeuzeSchermRij(
     };
 }
 
+function beugelTekst(rij: BeugelkeuzeSchermRij): string {
+    if (rij.override !== null) return rij.override;
+    return rij.advies;
+}
+
+function tabelAlsTekst(schermen: BeugelkeuzeSchermRij[]): string {
+    const kop = [
+        "Scherm",
+        "Formaat",
+        "Installatie",
+        "Geadviseerde beugels",
+        "Type",
+        "Plaatsing",
+    ];
+    const rijen = schermen.map((s) =>
+        [
+            s.scherm,
+            s.formaat || "—",
+            s.installatie || "—",
+            beugelTekst(s) || "—",
+            s.typeLabel || "—",
+            s.plaatsing || "—",
+        ].join("\t")
+    );
+    return [kop.join("\t"), ...rijen].join("\n");
+}
+
+function tabelAlsHtml(schermen: BeugelkeuzeSchermRij[]): string {
+    const cell = (value: string) =>
+        value
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    const kop = [
+        "Scherm",
+        "Formaat",
+        "Installatie",
+        "Geadviseerde beugels",
+        "Type",
+        "Plaatsing",
+    ]
+        .map((k) => `<th>${cell(k)}</th>`)
+        .join("");
+    const rijen = schermen
+        .map(
+            (s) =>
+                `<tr>${[
+                    s.scherm,
+                    s.formaat || "—",
+                    s.installatie || "—",
+                    beugelTekst(s) || "—",
+                    s.typeLabel || "—",
+                    s.plaatsing || "—",
+                ]
+                    .map((v) => `<td>${cell(v)}</td>`)
+                    .join("")}</tr>`
+        )
+        .join("");
+    return `<table><thead><tr>${kop}</tr></thead><tbody>${rijen}</tbody></table>`;
+}
+
+async function kopieerTabel(schermen: BeugelkeuzeSchermRij[]) {
+    const tekst = tabelAlsTekst(schermen);
+    const html = tabelAlsHtml(schermen);
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard.write) {
+        await navigator.clipboard.write([
+            new ClipboardItem({
+                "text/plain": new Blob([tekst], { type: "text/plain" }),
+                "text/html": new Blob([html], { type: "text/html" }),
+            }),
+        ]);
+        return;
+    }
+    await navigator.clipboard.writeText(tekst);
+}
+
 function ExcelTabel({
     titel,
     kolommen,
     children,
+    actie,
 }: {
     titel: string;
     kolommen: string[];
     children: ReactNode;
+    actie?: ReactNode;
 }) {
     const kopKleuren = [
         "bg-[#DCEAF7] text-[#244968]",
@@ -76,11 +155,26 @@ function ExcelTabel({
 
     return (
         <div className="min-w-0 overflow-hidden rounded-sm border border-[#9BB7D4] bg-white shadow-sm">
-            <p className="bg-[#D6007E] px-2 py-1.5 text-center text-xs font-bold tracking-wide text-white">
-                {titel}
-            </p>
+            <div className="relative flex items-center bg-[#D6007E] px-2 py-1.5">
+                <p className="w-full text-center text-xs font-bold tracking-wide text-white">
+                    {titel}
+                </p>
+                {actie ? (
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                        {actie}
+                    </div>
+                ) : null}
+            </div>
             <div className="overflow-x-auto">
                 <table className="w-full min-w-[860px] table-fixed border-collapse text-xs lg:min-w-0">
+                    <colgroup>
+                        <col className="w-[9%]" />
+                        <col className="w-[8%]" />
+                        <col className="w-[16%]" />
+                        <col className="w-[39%]" />
+                        <col className="w-[9%]" />
+                        <col className="w-[19%]" />
+                    </colgroup>
                     <thead>
                         <tr>
                             {kolommen.map((k, i) => (
@@ -121,10 +215,33 @@ function GeadviseerdeBeugelsVeld({
 }) {
     const eigenTekst = override !== null;
     const waarde = eigenTekst ? override : advies;
+    const veldRef = useRef<HTMLTextAreaElement | null>(null);
+
+    useLayoutEffect(() => {
+        const veld = veldRef.current;
+        if (!veld) return;
+
+        function pasHoogteAan() {
+            const el = veldRef.current;
+            if (!el) return;
+            el.style.height = "0px";
+            const rand = el.offsetHeight - el.clientHeight;
+            el.style.height = `${Math.max(el.scrollHeight + rand, 28)}px`;
+        }
+
+        pasHoogteAan();
+        const parent = veld.parentElement;
+        if (!parent) return;
+        const observer = new ResizeObserver(pasHoogteAan);
+        observer.observe(parent);
+        return () => observer.disconnect();
+    }, [waarde]);
 
     if (!onChange) {
         return waarde ? (
-            <p className="leading-tight">{waarde}</p>
+            <p className="whitespace-pre-wrap break-words leading-snug">
+                {waarde}
+            </p>
         ) : (
             <span className="text-gray-400">—</span>
         );
@@ -133,24 +250,25 @@ function GeadviseerdeBeugelsVeld({
     const toonKruis = eigenTekst || Boolean(waarde);
 
     return (
-        <div className="relative min-w-0 pt-3">
+        <div className="relative min-w-0">
             {toonKruis ? (
                 <button
                     type="button"
                     onClick={() => onChange(eigenTekst ? null : "")}
                     title={eigenTekst ? "Terug naar advies" : "Wissen"}
                     aria-label={eigenTekst ? "Terug naar advies" : "Wissen"}
-                    className="absolute top-0 right-0 z-10 text-slate-400 hover:text-red-500 text-base leading-none px-0.5"
+                    className="absolute top-0.5 right-0.5 z-10 text-slate-400 hover:text-red-500 text-base leading-none px-0.5"
                 >
                     ×
                 </button>
             ) : null}
             <textarea
+                ref={veldRef}
                 value={waarde}
-                rows={2}
+                rows={1}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={advies || "Geen advies — zelf invullen"}
-                className="w-full min-h-[2.5rem] resize-y rounded border border-[#C5D4E8] bg-white px-1.5 py-1 text-xs text-gray-900 leading-tight"
+                className="w-full resize-none overflow-hidden rounded border border-[#C5D4E8] bg-white px-1.5 py-1 pr-5 text-xs text-gray-900 leading-snug whitespace-pre-wrap break-words"
             />
         </div>
     );
@@ -163,7 +281,19 @@ export default function BeugelkeuzeOverzicht({
     schermen: BeugelkeuzeSchermRij[];
     onBeugelAdviesChange?: (key: string, value: string | null) => void;
 }) {
+    const [gekopieerd, setGekopieerd] = useState(false);
+
     if (schermen.length === 0) return null;
+
+    async function kopieer() {
+        try {
+            await kopieerTabel(schermen);
+            setGekopieerd(true);
+            window.setTimeout(() => setGekopieerd(false), 2000);
+        } catch {
+            setGekopieerd(false);
+        }
+    }
 
     return (
         <div className="min-w-0">
@@ -177,6 +307,25 @@ export default function BeugelkeuzeOverzicht({
                     "Type",
                     "Plaatsing",
                 ]}
+                actie={
+                    <button
+                        type="button"
+                        onClick={() => void kopieer()}
+                        title={
+                            gekopieerd
+                                ? "Tabel gekopieerd"
+                                : "Kopieer tabel"
+                        }
+                        aria-label={
+                            gekopieerd
+                                ? "Tabel gekopieerd"
+                                : "Kopieer tabel"
+                        }
+                        className="inline-flex h-6 w-6 items-center justify-center rounded text-white hover:bg-white/15"
+                    >
+                        <Copy className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                }
             >
                 {schermen.map((s, i) => (
                     <tr key={s.key} className={rijKleur(i)}>
