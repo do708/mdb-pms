@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type {
     KlaarzetMateriaal,
     MateriaalSoortKey,
@@ -127,6 +127,18 @@ export default function MateriaalRij({
     const [qtyById, setQtyById] = useState<Record<string, string>>({});
     const [bezigId, setBezigId] = useState<string | null>(null);
     const [bezigPick, setBezigPick] = useState<number | null>(null);
+    const geleverdVoorUitVoorraad = useRef<boolean | null>(null);
+
+    function herstelGeleverdNaUitVoorraad() {
+        const eerder = geleverdVoorUitVoorraad.current;
+        geleverdVoorUitVoorraad.current = null;
+        if (klaargezet || Boolean(geprepareerd)) {
+            return;
+        }
+        if (eerder !== true) {
+            onGeleverd(false);
+        }
+    }
 
     async function openPicker() {
         setPickerOpen(true);
@@ -252,6 +264,7 @@ export default function MateriaalRij({
             ] as unknown[]) ?? [];
             if (Array.isArray(leftover) && leftover.length === 0) {
                 onUitVoorraad(false);
+                herstelGeleverdNaUitVoorraad();
             }
         } catch {
             setFout("Terugboeken mislukt");
@@ -312,10 +325,12 @@ export default function MateriaalRij({
                             const next = !uitVoorraad;
                             onUitVoorraad(next);
                             if (next) {
+                                geleverdVoorUitVoorraad.current = geleverd;
                                 onGeleverd(true);
                                 void openPicker();
                             } else {
                                 setPickerOpen(false);
+                                herstelGeleverdNaUitVoorraad();
                             }
                         }}
                     >

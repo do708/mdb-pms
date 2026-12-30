@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
     PageHeader,
@@ -10,24 +10,13 @@ import {
     SpecPageCard,
     SpecPanel,
     specInputClassName,
+    specSelectClassName,
 } from "@/components/ui/SpecLayout";
 import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
 import PakbonnenBlok, {
     type VoorraadPakbonDto,
 } from "@/components/voorraad/PakbonnenBlok";
 import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
-
-interface Klus {
-    id: string;
-    number: string;
-    title: string;
-    status: string;
-    plannedDate: string | null;
-    city: string | null;
-    customerId: string | null;
-    customer: { id: string; name: string } | null;
-    assignedUser: { name: string | null } | null;
-}
 
 interface TeKoppelenPakbon {
     id: string;
@@ -61,17 +50,13 @@ export default function PakbonnenPage() {
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [dragging, setDragging] = useState(false);
     const [file, setFile] = useState<File | null>(null);
-    const [klussen, setKlussen] = useState<Klus[]>([]);
     const [customers, setCustomers] = useState<Klant[]>([]);
     const [teKoppelen, setTeKoppelen] = useState<TeKoppelenPakbon[]>([]);
     const [recent, setRecent] = useState<RecentePakbon[]>([]);
     const [customerId, setCustomerId] = useState("");
     const [project, setProject] = useState("");
-    const [klantZoek, setKlantZoek] = useState("");
     const [actievePakbonId, setActievePakbonId] = useState<string | null>(null);
     const [laatstePakbonId, setLaatstePakbonId] = useState<string | null>(null);
-    const [selected, setSelected] = useState<Record<string, boolean>>({});
-    const [q, setQ] = useState("");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const [ok, setOk] = useState("");
@@ -85,7 +70,6 @@ export default function PakbonnenPage() {
             return;
         }
         const data = await response.json();
-        setKlussen(data.workorders ?? []);
         setTeKoppelen(data.teKoppelen ?? []);
         setCustomers(data.customers ?? []);
         setRecent(data.pakbonnen ?? []);
@@ -124,37 +108,6 @@ export default function PakbonnenPage() {
 
     const gekozenKlant = customers.find((c) => c.id === customerId) || null;
 
-    const klantenGefilterd = useMemo(() => {
-        const needle = klantZoek.trim().toLowerCase();
-        if (!needle) return customers;
-        return customers.filter((c) => c.name.toLowerCase().includes(needle));
-    }, [customers, klantZoek]);
-
-    const gefilterd = useMemo(() => {
-        const needle = q.trim().toLowerCase();
-        return klussen.filter((klus) => {
-            if (customerId && klus.customerId && klus.customerId !== customerId) {
-                return false;
-            }
-            if (!needle) return true;
-            return [
-                klus.number,
-                klus.title,
-                klus.city,
-                klus.customer?.name,
-                klus.assignedUser?.name,
-            ]
-                .filter(Boolean)
-                .join(" ")
-                .toLowerCase()
-                .includes(needle);
-        });
-    }, [klussen, q, customerId]);
-
-    const gekozen = Object.entries(selected)
-        .filter(([, on]) => on)
-        .map(([id]) => id);
-
     function takeFiles(list: FileList | File[] | null) {
         const next = list ? Array.from(list)[0] : null;
         if (next) {
@@ -184,7 +137,6 @@ export default function PakbonnenPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     customerId,
-                    workorderIds: gekozen,
                     project,
                     scan: true,
                 }),
@@ -205,7 +157,6 @@ export default function PakbonnenPage() {
             setProject("");
             setLaatstePakbonId(actievePakbonId);
             setActievePakbonId(null);
-            setSelected({});
             await laadLijst();
             await laadVoorraad(customerId);
         } catch {
@@ -234,9 +185,6 @@ export default function PakbonnenPage() {
             body.append("file", file);
             body.append("customerId", customerId);
             body.append("project", project);
-            for (const id of gekozen) {
-                body.append("workorderIds", id);
-            }
 
             const response = await fetch("/api/pakbonnen", {
                 method: "POST",
@@ -257,7 +205,6 @@ export default function PakbonnenPage() {
             );
             setFile(null);
             setProject("");
-            setSelected({});
             setLaatstePakbonId(data.pakbonId || null);
             await laadLijst();
             await laadVoorraad(customerId);
@@ -344,46 +291,24 @@ export default function PakbonnenPage() {
 
             <SpecPanel title="Opdrachtgever" tone="slate">
                 <label className="block max-w-md">
-                    <SpecFieldLabel>Zoeken</SpecFieldLabel>
-                    <input
-                        value={klantZoek}
-                        onChange={(e) => setKlantZoek(e.target.value)}
-                        placeholder="Naam opdrachtgever"
-                        className={specInputClassName}
-                    />
-                </label>
-                <div className="max-h-48 space-y-1 overflow-y-auto">
-                    {klantenGefilterd.map((klant) => {
-                        const active = customerId === klant.id;
-                        return (
-                            <button
-                                key={klant.id}
-                                type="button"
-                                onClick={() => {
-                                    setCustomerId(klant.id);
-                                    setSelected({});
-                                    setOk("");
-                                    setError("");
-                                }}
-                                className={`
-                                    w-full rounded-xl border px-3 py-2 text-left text-sm
-                                    ${
-                                        active
-                                            ? "border-sky-400 bg-sky-50"
-                                            : "border-slate-200 bg-white"
-                                    }
-                                `}
-                            >
+                    <SpecFieldLabel>Naam opdrachtgever</SpecFieldLabel>
+                    <select
+                        value={customerId}
+                        onChange={(e) => {
+                            setCustomerId(e.target.value);
+                            setOk("");
+                            setError("");
+                        }}
+                        className={specSelectClassName}
+                    >
+                        <option value="">Kies een opdrachtgever</option>
+                        {customers.map((klant) => (
+                            <option key={klant.id} value={klant.id}>
                                 {klant.name}
-                            </button>
-                        );
-                    })}
-                    {klantenGefilterd.length === 0 ? (
-                        <p className="px-1 text-sm text-gray-400">
-                            Geen opdrachtgever gevonden.
-                        </p>
-                    ) : null}
-                </div>
+                            </option>
+                        ))}
+                    </select>
+                </label>
             </SpecPanel>
 
             <SpecPanel title="Pakbon" tone="slate">
@@ -413,8 +338,8 @@ export default function PakbonnenPage() {
                         Sleep de pakbon hierheen of klik om te kiezen
                     </p>
                     <p className="text-xs text-slate-500 mt-1">
-                        PDF of foto. Daarna vraag je de opdrachtgever en het
-                        project, en scant het systeem de artikelen.
+                        PDF of foto. Kies de opdrachtgever, vul het project in
+                        en het systeem scant de artikelen.
                     </p>
                     {file ? (
                         <p className="text-sm text-sky-800 mt-3 font-medium">
@@ -506,80 +431,12 @@ export default function PakbonnenPage() {
             ) : null}
 
             <SpecPageCard>
-                <h2 className="font-semibold text-sm text-gray-800">
-                    Optioneel: koppelen aan klus(sen)
-                </h2>
-                <p className="text-xs text-gray-500">
-                    Niet verplicht. Als je klussen aanvinkt, blijft de pakbon
-                    ook zichtbaar op die werkbon.
-                </p>
-                <label className="block max-w-md">
-                    <SpecFieldLabel>Zoeken</SpecFieldLabel>
-                    <input
-                        value={q}
-                        onChange={(e) => setQ(e.target.value)}
-                        placeholder="Nummer, locatie, opdrachtgever, monteur"
-                        className={specInputClassName}
-                    />
-                </label>
-
-                <div className="space-y-1 max-h-[280px] overflow-y-auto">
-                    {gefilterd.map((klus) => {
-                        const checked = Boolean(selected[klus.id]);
-                        return (
-                            <label key={klus.id} className="block">
-                                <SpecListRow
-                                    className={`
-                                        flex items-center gap-3 cursor-pointer
-                                        ${checked ? "bg-sky-50" : ""}
-                                    `}
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={checked}
-                                        onChange={(e) =>
-                                            setSelected((prev) => ({
-                                                ...prev,
-                                                [klus.id]: e.target.checked,
-                                            }))
-                                        }
-                                        className="h-4 w-4 accent-sky-600"
-                                    />
-                                    <div className="min-w-0">
-                                        <p className="text-sm font-medium truncate">
-                                            {klus.number} — {klus.title}
-                                        </p>
-                                        <p className="text-xs text-gray-500 truncate">
-                                            {klus.customer?.name ?? "—"}
-                                            {klus.city ? ` · ${klus.city}` : ""}
-                                            {klus.assignedUser?.name
-                                                ? ` · ${klus.assignedUser.name}`
-                                                : ""}
-                                            {klus.plannedDate
-                                                ? ` · ${new Date(
-                                                      klus.plannedDate
-                                                  ).toLocaleDateString("nl-NL")}`
-                                                : ""}
-                                        </p>
-                                    </div>
-                                </SpecListRow>
-                            </label>
-                        );
-                    })}
-                    {gefilterd.length === 0 ? (
-                        <p className="text-sm text-gray-400 px-1">
-                            Geen klussen zonder pakbon gevonden.
-                        </p>
-                    ) : null}
-                </div>
-
                 {error ? (
                     <p className="text-sm text-red-600">{error}</p>
                 ) : null}
                 {ok ? (
                     <p className="text-sm text-emerald-700">{ok}</p>
                 ) : null}
-
                 <button
                     type="button"
                     onClick={() => void opslaan()}

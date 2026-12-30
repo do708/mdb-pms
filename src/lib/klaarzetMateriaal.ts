@@ -179,6 +179,20 @@ export function removeVoorraadPick(
         [UIT_VOORRAAD_KEY[soort]]:remaining.length > 0,
     };
 
+    if(remaining.length === 0){
+        const klaargezetKey = klaarzetStatusDbKey(soort, "klaargezet");
+        const geprepareerdKey = klaarzetStatusDbKey(soort, "geprepareerd");
+        const geleverdKey = klaarzetStatusDbKey(soort, "geleverd");
+        const nogKlaargezet = Boolean(klaargezetKey && km[klaargezetKey]);
+        const nogGeprepareerd = Boolean(geprepareerdKey && km[geprepareerdKey]);
+        if(geleverdKey && !nogKlaargezet && !nogGeprepareerd){
+            return {
+                next: { ...next, [geleverdKey]: false },
+                removed,
+            };
+        }
+    }
+
     return { next, removed };
 }
 
