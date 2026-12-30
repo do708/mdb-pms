@@ -848,21 +848,27 @@ function SchermGroep({
             ? "border-amber-400 bg-amber-100/80 text-amber-950"
             : "border-pink-300 bg-pink-50/80 text-pink-900";
 
+    const toevoegKnop = (
+        <button
+            type="button"
+            onClick={() => onChange([...schermen, nieuwPlusScherm()])}
+            className={`w-full rounded-lg border-2 border-dashed px-3 py-3 text-sm font-semibold ${knopKleur}`}
+        >
+            + Voeg {label} toe
+        </button>
+    );
+
     return (
         <Sectie kleur={kleur}>
         <section className="space-y-3 break-before-page">
             <p className="text-base font-bold text-slate-900">{kop}</p>
-            <button
-                type="button"
-                onClick={() => onChange([...schermen, nieuwPlusScherm()])}
-                className={`w-full rounded-lg border-2 border-dashed px-3 py-3 text-sm font-semibold ${knopKleur}`}
-            >
-                + Voeg {label} toe
-            </button>
             {schermen.length === 0 ? (
-                <p className="text-sm text-slate-600">
-                    Nog geen {label.toLowerCase()} toegevoegd. Alleen toevoegen als dit scherm van toepassing is.
-                </p>
+                <>
+                    {toevoegKnop}
+                    <p className="text-sm text-slate-600">
+                        Nog geen {label.toLowerCase()} toegevoegd. Alleen toevoegen als dit scherm van toepassing is.
+                    </p>
+                </>
             ) : null}
             {schermen.map((scherm, index) => (
                 <SchermKaart
@@ -891,6 +897,7 @@ function SchermGroep({
                     }
                 />
             ))}
+            {schermen.length > 0 ? toevoegKnop : null}
         </section>
         </Sectie>
     );
