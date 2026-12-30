@@ -252,3 +252,83 @@ export function werkzaamhedenOverzichtRijen(
 
     return rijen;
 }
+
+function aantalVan(rij: WerkzaamheidOverzichtRij): number {
+    const n = parseAantal(rij.aantal);
+    return n > 0 ? n : 1;
+}
+
+function categorieLabel(categorie: string, n: number): string {
+    if (categorie === "Schermen") {
+        return n === 1 ? "1 scherm" : `${n} schermen`;
+    }
+    if (categorie === "Kiosk") {
+        return n === 1 ? "1 kiosk" : `${n} kiosken`;
+    }
+    if (categorie === "Mediaplayers") {
+        return n === 1 ? "1 mediaplayer" : `${n} mediaplayers`;
+    }
+    if (categorie === "Audio") {
+        return "complete audio-installatie";
+    }
+    if (categorie === "LCD videowall" || categorie === "LED videowall") {
+        return n === 1 ? `1 ${categorie}` : `${n} ${categorie}s`;
+    }
+    if (categorie === "eValue8") {
+        return n === 1 ? "1 eValue8-onderdeel" : `${n} eValue8-onderdelen`;
+    }
+    return n === 1 ? categorie : `${n}× ${categorie}`;
+}
+
+function werkVoorvoegsel(werkzaamheid: string): string {
+    if (werkzaamheid === "Demontage") {
+        return "Demontage van";
+    }
+    if (werkzaamheid === "Hermontage") {
+        return "Hermontage van";
+    }
+    return "Installatie van";
+}
+
+/** Korte zin onder locatiegegevens, bijv. "Installatie van 3 schermen, complete audio-installatie". */
+export function uitgevoerdeWerkzaamhedenSamenvatting(
+    data: OpleverData
+): string {
+    const rijen = werkzaamhedenOverzichtRijen(data).filter(
+        (rij) => rij.categorie !== "Extra kosten"
+    );
+    if (rijen.length === 0) {
+        return "";
+    }
+
+    const groepen = new Map<string, Map<string, number>>();
+    for (const rij of rijen) {
+        const werk = rij.werkzaamheid || "Montage";
+        const perCat = groepen.get(werk) ?? new Map<string, number>();
+        perCat.set(
+            rij.categorie,
+            (perCat.get(rij.categorie) || 0) + aantalVan(rij)
+        );
+        groepen.set(werk, perCat);
+    }
+
+    const zinnen: string[] = [];
+    for (const [werk, perCat] of groepen) {
+        const delen = [...perCat.entries()].map(([cat, n]) =>
+            categorieLabel(cat, n)
+        );
+        if (delen.length === 1 && delen[0].startsWith("complete ")) {
+            zinnen.push(
+                werk === "Demontage"
+                    ? "Complete audio-demontage"
+                    : werk === "Hermontage"
+                      ? "Complete audio-hermontage"
+                      : "Complete audio-installatie"
+            );
+            continue;
+        }
+        zinnen.push(`${werkVoorvoegsel(werk)} ${delen.join(", ")}`);
+    }
+
+    return zinnen.join("; ");
+}

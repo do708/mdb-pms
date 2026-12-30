@@ -11,6 +11,7 @@ import WerkInstructieVeld from "@/components/workorders/WerkInstructieVeld";
 import OpleverModulesPicker from "@/components/workorders/OpleverModulesPicker";
 import type { OpleverModule } from "@/lib/workorders/opleverModules";
 import { ontbrekendeVerplichteLocatieVelden, splitStreetAddress } from "@/lib/workorders/address";
+import { ontbrekendeKlantWerkzaamheden } from "@/lib/aanvraag/klantWerkzaamheden";
 
 
 
@@ -314,6 +315,16 @@ function NewWorkorderInner(){
 
             return;
 
+        }
+
+        if(!isEngineer){
+            const werkzaamhedenFout =
+                ontbrekendeKlantWerkzaamheden(description);
+            if(werkzaamhedenFout){
+                setError(werkzaamhedenFout);
+                window.scrollTo({ top:0, behavior:"smooth" });
+                return;
+            }
         }
 
 
@@ -930,12 +941,16 @@ function NewWorkorderInner(){
                     bg-white p-3 space-y-2
                 ">
                     <h2 className="font-semibold text-sm text-gray-800">
-                        Werkzaamheden (voor de klant)
+                        Werkzaamheden (voor de klant){" "}
+                        <span className="text-red-500">*</span>
                     </h2>
                     <p className="text-xs text-gray-500 leading-snug">
-                        Deze tekst komt in de afspraakmail naar de klant.
+                        Deze tekst komt in de afspraakmail naar de klant
+                        en op de werkbon-PDF.
                     </p>
                     <textarea
+                        required
+                        aria-required="true"
                         value={description}
                         onChange={(e)=>
                             setDescription(e.target.value)

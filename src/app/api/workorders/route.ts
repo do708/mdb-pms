@@ -14,6 +14,7 @@ import { ENGINEER_OPDRACHT_STATUS_KEYS } from "@/constants/workorderStatus";
 import { syncEngineerDayKilometers } from "@/lib/travel/syncEngineerDayKilometers";
 import { amsterdamCalendarYear, parsePlanningDateInput } from "@/lib/datetime/amsterdam";
 import { ontbrekendeVerplichteLocatieVelden } from "@/lib/workorders/address";
+import { ontbrekendeKlantWerkzaamheden } from "@/lib/aanvraag/klantWerkzaamheden";
 import { ensureWorkorderOpdrachtnummerKolom } from "@/lib/prismaEnsure";
 import { parseOpleverModules } from "@/lib/workorders/opleverModules";
 import { syncWorkorderForms } from "@/lib/workorders/syncForms";
@@ -304,6 +305,17 @@ export async function POST(
                 { error: locatieFout },
                 { status: 400 }
             );
+        }
+
+        if(session.user.role !== "engineer"){
+            const werkzaamhedenFout =
+                ontbrekendeKlantWerkzaamheden(body.description);
+            if(werkzaamhedenFout){
+                return NextResponse.json(
+                    { error: werkzaamhedenFout },
+                    { status: 400 }
+                );
+            }
         }
 
         if(body.customerId){

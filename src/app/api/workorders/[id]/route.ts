@@ -15,6 +15,7 @@ import { mergeOpleverData, applyPlannedTravelToFormData } from "@/types/oplever"
 import { syncEngineerDayKilometers } from "@/lib/travel/syncEngineerDayKilometers";
 import { parsePlanningDateInput } from "@/lib/datetime/amsterdam";
 import { ontbrekendeVerplichteLocatieVelden } from "@/lib/workorders/address";
+import { ontbrekendeKlantWerkzaamheden } from "@/lib/aanvraag/klantWerkzaamheden";
 import { ensureWorkorderOpdrachtnummerKolom } from "@/lib/prismaEnsure";
 import { parseOpleverModules } from "@/lib/workorders/opleverModules";
 import { syncWorkorderForms } from "@/lib/workorders/syncForms";
@@ -499,6 +500,17 @@ export async function PUT(
                 if(locatieFout){
                     return NextResponse.json(
                         { error: locatieFout },
+                        { status: 400 }
+                    );
+                }
+            }
+
+            if(body.description !== undefined){
+                const werkzaamhedenFout =
+                    ontbrekendeKlantWerkzaamheden(body.description);
+                if(werkzaamhedenFout){
+                    return NextResponse.json(
+                        { error: werkzaamhedenFout },
                         { status: 400 }
                     );
                 }

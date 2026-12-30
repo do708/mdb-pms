@@ -1320,7 +1320,7 @@ export async function generateOpleverPdf(
 
 
         const photoWidth =
-            (CONTENT_WIDTH - 20) / 2;
+            (CONTENT_WIDTH - 8) / 2;
 
         let column = 0;
 
@@ -1366,7 +1366,7 @@ export async function generateOpleverPdf(
             const height =
                 Math.min(
                     image.height * scale,
-                    240
+                    280
                 );
 
             const width =
@@ -1401,7 +1401,7 @@ export async function generateOpleverPdf(
             page.drawImage(image,{
                 x:
                     MARGIN +
-                    column * (photoWidth + 20) +
+                    column * (photoWidth + 8) +
                     (photoWidth - width) / 2,
                 y:y - height,
                 width,
@@ -1413,7 +1413,7 @@ export async function generateOpleverPdf(
                 page.drawText(line,{
                     x:
                         MARGIN +
-                        column * (photoWidth + 20) +
+                        column * (photoWidth + 8) +
                         Math.max(0, (photoWidth - lineWidth) / 2),
                     y:y - height - 11 - index * 10,
                     size:8,

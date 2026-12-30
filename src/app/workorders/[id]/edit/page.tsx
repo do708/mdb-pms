@@ -10,7 +10,10 @@ import AanvraagSpecificatiesOverzicht, {
     parseAanvraagSnapshot,
     type AanvraagOverzichtSnapshot,
 } from "@/components/aanvraag/AanvraagSpecificatiesOverzicht";
-import { bouwKlantWerkzaamheden } from "@/lib/aanvraag/klantWerkzaamheden";
+import {
+    bouwKlantWerkzaamheden,
+    ontbrekendeKlantWerkzaamheden,
+} from "@/lib/aanvraag/klantWerkzaamheden";
 import { setPendingSchedule } from "@/lib/planning/pendingSchedule";
 import { ontbrekendeVerplichteLocatieVelden, combineStreetAddress, splitStreetAddress } from "@/lib/workorders/address";
 import WerkInstructieVeld from "@/components/workorders/WerkInstructieVeld";
@@ -467,6 +470,14 @@ export default function EditWorkorderPage(){
 
             return false;
 
+        }
+
+        const werkzaamhedenFout =
+            ontbrekendeKlantWerkzaamheden(description);
+        if(werkzaamhedenFout){
+            setError(werkzaamhedenFout);
+            window.scrollTo({ top:0, behavior:"smooth" });
+            return false;
         }
 
         setSaving(true);
@@ -1057,15 +1068,17 @@ export default function EditWorkorderPage(){
                     bg-white p-3 space-y-2
                 ">
                     <h2 className="font-semibold text-sm text-gray-800">
-                        Werkzaamheden (voor de klant)
+                        Werkzaamheden (voor de klant){" "}
+                        <span className="text-red-500">*</span>
                     </h2>
                     <p className="text-xs text-gray-500 leading-snug">
-                        Korte samenvatting voor de afspraakmail
-                        (bijv. aantal × formaat + locatie). Pas aan
-                        indien nodig; het overzicht hierboven blijft
-                        leidend voor de uitvoering.
+                        Verplicht. Korte samenvatting voor de
+                        afspraakmail en de werkbon-PDF
+                        (bijv. aantal × formaat + locatie).
                     </p>
                     <textarea
+                        required
+                        aria-required="true"
                         value={description}
                         onChange={(e)=>setDescription(e.target.value)}
                         placeholder='Bijv. 2× 50" schermen in de kantine, 1× kiosk in de entree'

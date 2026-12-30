@@ -49,7 +49,10 @@ import {
     bevestigingDetailWeergave,
     bevestigingSoortWeergave,
 } from "@/lib/aanvraag/installatieTypes";
-import { werkzaamhedenOverzichtRijen } from "@/lib/pdf/werkzaamhedenOverzicht";
+import {
+    uitgevoerdeWerkzaamhedenSamenvatting,
+    werkzaamhedenOverzichtRijen,
+} from "@/lib/pdf/werkzaamhedenOverzicht";
 import { alleOpleverSerienummers } from "@/lib/pdf/opleverSerienummers";
 import {
     PLUS_INDOOR_LOCATIES,
@@ -1600,12 +1603,12 @@ function generateHtml(
   /* Beschrijving / meerwerk */
   .description-box { background: #f8fafc; border-left: 4px solid #0066ff; padding: 9px 11px; border-radius: 0 6px 6px 0; font-size: 9.5px; color: #334155; line-height: 1.55; }
   /* Foto's */
-  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-  .photo-item { break-inside: avoid; page-break-inside: avoid; border: 1px solid #e6ebf2; border-radius: 8px; overflow: hidden; }
-  .photo-link { display: block; text-decoration: none; }
-  .photo-item img { width: 100%; max-height: 220px; height: auto; object-fit: contain; object-position: center; border: 1px solid #e6ebf2; border-radius: 8px; background: #f8fafc; }
-  .photo-caption { font-size: 9px; color: #334155; padding: 6px 8px; background: #f4f7fb; text-align: center; }
-  .photo-original { font-size: 7.5px; color: #64748b; padding: 0 8px 6px; background: #f4f7fb; text-align: center; }
+  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .photo-item { break-inside: avoid; page-break-inside: avoid; border: 1px solid #e6ebf2; border-radius: 6px; overflow: hidden; }
+  .photo-link { display: block; text-decoration: none; line-height: 0; }
+  .photo-item img { width: 100%; height: 268px; object-fit: cover; object-position: center; display: block; background: #f8fafc; }
+  .photo-caption { font-size: 8.5px; color: #334155; padding: 4px 6px 2px; background: #f4f7fb; text-align: center; }
+  .photo-original { font-size: 7px; color: #64748b; padding: 0 6px 4px; background: #f4f7fb; text-align: center; }
   /* Handtekeningen */
   .sig-box { position: relative; min-height: 90px; width: 100%; background: transparent; border: none; padding: 0; }
   .sig-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1692,22 +1695,26 @@ function generateHtml(
               <div class="info-value">${esc(adres)}</div>
             </div>`
             : "";
+        const klantTekst = (data.description || "").trim();
+        const samenvatting = uitgevoerdeWerkzaamhedenSamenvatting(oplever);
+        const werkzaamhedenBlok =
+            klantTekst || samenvatting
+            ? `<div class="description-box" style="margin-top:10px">
+                <div class="info-label" style="margin-bottom:4px">Werkzaamheden</div>
+                ${klantTekst ? `<div class="info-value" style="margin-bottom:${samenvatting ? "6px" : "0"}">${esc(klantTekst)}</div>` : ""}
+                ${samenvatting ? `<div class="info-value">${esc(samenvatting)}</div>` : ""}
+              </div>`
+            : "";
         return `<div class="section">
     <div class="section-title">Project- en werkbongegevens</div>
     <table class="meta-grid">
       ${metaRows.join("")}
     </table>
     ${adresBlok}
+    ${werkzaamhedenBlok}
     ${monteurRow}
   </div>`;
     })()}
-
-  <!-- OMSCHRIJVING -->
-  ${data.description ? `
-  <div class="section">
-    <div class="section-title">Omschrijving werkzaamheden</div>
-    <div class="description-box">${esc(data.description)}</div>
-  </div>` : ""}
 
   ${(()=>{
         const overzicht = werkzaamhedenOverzichtRijen(oplever);

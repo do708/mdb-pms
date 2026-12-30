@@ -128,6 +128,15 @@ function evalue8Samenvatting(value: unknown): string[] {
     return regels;
 }
 
+export function ontbrekendeKlantWerkzaamheden(
+    description: unknown
+): string | null {
+    if (typeof description !== "string" || !description.trim()) {
+        return "Vul werkzaamheden voor de klant in.";
+    }
+    return null;
+}
+
 /**
  * Bouwt de klantgerichte werkzaamhedentekst uit aanvraag-specificaties.
  */
