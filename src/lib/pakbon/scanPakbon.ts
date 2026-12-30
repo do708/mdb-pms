@@ -55,7 +55,7 @@ export async function applyPakbonScanToStock(input: {
                 input.contentType,
                 input.filename
             ),
-            70_000,
+            100_000,
             "Pakbon scannen"
         );
     } catch (error) {

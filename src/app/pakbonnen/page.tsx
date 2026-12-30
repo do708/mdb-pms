@@ -126,7 +126,7 @@ export default function PakbonnenPage() {
 
     async function scanPakbon(pakbonId: string, klantId: string) {
         const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 90_000);
+        const timer = window.setTimeout(() => controller.abort(), 110_000);
         try {
             const response = await fetch(`/api/pakbonnen/${pakbonId}`, {
                 method: "PATCH",

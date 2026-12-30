@@ -5,6 +5,8 @@ import { extractImages, extractText, getDocumentProxy, renderPageAsImage } from 
 const MIN_TEXT = 40;
 const OCR_PAGE_LIMIT = 4;
 const STEP_TIMEOUT_MS = 25_000;
+const OCR_START_TIMEOUT_MS = 50_000;
+const OCR_READ_TIMEOUT_MS = 35_000;
 const MIN_OCR_SIDE = 40;
 
 function isPdf(contentType: string, filename: string): boolean {
@@ -95,7 +97,7 @@ async function createOcrWorker() {
             cachePath: "/tmp/mdb-tesseract",
             logger: () => undefined,
         }),
-        STEP_TIMEOUT_MS,
+        OCR_START_TIMEOUT_MS,
         "OCR starten"
     );
 }
@@ -106,7 +108,7 @@ async function ocrWithWorker(
 ): Promise<string> {
     const result = await withTimeout(
         worker.recognize(buffer),
-        STEP_TIMEOUT_MS,
+        OCR_READ_TIMEOUT_MS,
         "OCR lezen"
     );
     return result.data.text || "";
