@@ -969,7 +969,6 @@ export default function PlusIntakePlaatsbepaling({
                     className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
                 />
             </label>
-            <WitRegel />
             <label className="text-xs text-slate-600 block">
                 Adres:
                 <input
