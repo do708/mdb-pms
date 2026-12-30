@@ -96,6 +96,7 @@ export const META_KEYS = new Set([
     "projectHardwareBesteld",
     "projectHardwareStatus",
     "projectHardwareLevering",
+    "mdbVoorraadKeuzes",
     "evalue8Producten",
     "intake",
     "intakeWens",

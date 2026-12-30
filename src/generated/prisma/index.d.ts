@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model VacationCarryover
+ * Dagen die kantoor (Linda) meeneemt van het vorige jaar naar `year`.
+ */
+export type VacationCarryover = $Result.DefaultSelection<Prisma.$VacationCarryoverPayload>
+/**
  * Model UserDocument
  * Persoonsdocumenten (ID, rijbewijs, certificaat, VOG, …) bij een gebruiker.
  */
@@ -28,6 +33,16 @@ export type UserDocument = $Result.DefaultSelection<Prisma.$UserDocumentPayload>
  * 
  */
 export type Customer = $Result.DefaultSelection<Prisma.$CustomerPayload>
+/**
+ * Model CustomerStockItem
+ * Voorraad per opdrachtgever (beeldschermen, players, …).
+ */
+export type CustomerStockItem = $Result.DefaultSelection<Prisma.$CustomerStockItemPayload>
+/**
+ * Model CustomerStockMovement
+ * Mutatie: inkomend of gebruikt, met bestemming bij afboeking.
+ */
+export type CustomerStockMovement = $Result.DefaultSelection<Prisma.$CustomerStockMovementPayload>
 /**
  * Model ArchiveFile
  * 
@@ -95,7 +110,7 @@ export type WorkorderPhoto = $Result.DefaultSelection<Prisma.$WorkorderPhotoPayl
 export type WorkorderAttachment = $Result.DefaultSelection<Prisma.$WorkorderAttachmentPayload>
 /**
  * Model Pakbon
- * Magazijn-pakbon; één bestand kan bij meerdere klussen horen.
+ * Magazijn-pakbon; gekoppeld aan een opdrachtgever, optioneel ook aan klussen.
  */
 export type Pakbon = $Result.DefaultSelection<Prisma.$PakbonPayload>
 /**
@@ -170,7 +185,7 @@ export type TravelGeocodeCache = $Result.DefaultSelection<Prisma.$TravelGeocodeC
 export type TravelRouteCache = $Result.DefaultSelection<Prisma.$TravelRouteCachePayload>
 /**
  * Model ToolAsset
- * Digitaal gereedschap / veiligheidsmiddel (MDB-G/L/T/E/M)
+ * Digitaal gereedschap / veiligheidsmiddel (MDB-G/L/T/E/M/B)
  */
 export type ToolAsset = $Result.DefaultSelection<Prisma.$ToolAssetPayload>
 /**
@@ -183,6 +198,16 @@ export type ToolInspection = $Result.DefaultSelection<Prisma.$ToolInspectionPayl
  * Sequentiële nummers per categorieprefix (G/L/T/E/M)
  */
 export type ToolIdSequence = $Result.DefaultSelection<Prisma.$ToolIdSequencePayload>
+/**
+ * Model SickLeave
+ * Ziekmelding (geen medische gegevens, alleen administratieve afwezigheid).
+ */
+export type SickLeave = $Result.DefaultSelection<Prisma.$SickLeavePayload>
+/**
+ * Model SickLeaveHistory
+ * 
+ */
+export type SickLeaveHistory = $Result.DefaultSelection<Prisma.$SickLeaveHistoryPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -316,6 +341,16 @@ export class PrismaClient<
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.vacationCarryover`: Exposes CRUD operations for the **VacationCarryover** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more VacationCarryovers
+    * const vacationCarryovers = await prisma.vacationCarryover.findMany()
+    * ```
+    */
+  get vacationCarryover(): Prisma.VacationCarryoverDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.userDocument`: Exposes CRUD operations for the **UserDocument** model.
     * Example usage:
     * ```ts
@@ -334,6 +369,26 @@ export class PrismaClient<
     * ```
     */
   get customer(): Prisma.CustomerDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.customerStockItem`: Exposes CRUD operations for the **CustomerStockItem** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CustomerStockItems
+    * const customerStockItems = await prisma.customerStockItem.findMany()
+    * ```
+    */
+  get customerStockItem(): Prisma.CustomerStockItemDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.customerStockMovement`: Exposes CRUD operations for the **CustomerStockMovement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CustomerStockMovements
+    * const customerStockMovements = await prisma.customerStockMovement.findMany()
+    * ```
+    */
+  get customerStockMovement(): Prisma.CustomerStockMovementDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.archiveFile`: Exposes CRUD operations for the **ArchiveFile** model.
@@ -644,6 +699,26 @@ export class PrismaClient<
     * ```
     */
   get toolIdSequence(): Prisma.ToolIdSequenceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.sickLeave`: Exposes CRUD operations for the **SickLeave** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SickLeaves
+    * const sickLeaves = await prisma.sickLeave.findMany()
+    * ```
+    */
+  get sickLeave(): Prisma.SickLeaveDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.sickLeaveHistory`: Exposes CRUD operations for the **SickLeaveHistory** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SickLeaveHistories
+    * const sickLeaveHistories = await prisma.sickLeaveHistory.findMany()
+    * ```
+    */
+  get sickLeaveHistory(): Prisma.SickLeaveHistoryDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1092,8 +1167,11 @@ export namespace Prisma {
 
   export const ModelName: {
     User: 'User',
+    VacationCarryover: 'VacationCarryover',
     UserDocument: 'UserDocument',
     Customer: 'Customer',
+    CustomerStockItem: 'CustomerStockItem',
+    CustomerStockMovement: 'CustomerStockMovement',
     ArchiveFile: 'ArchiveFile',
     Aanvraag: 'Aanvraag',
     Project: 'Project',
@@ -1124,7 +1202,9 @@ export namespace Prisma {
     TravelRouteCache: 'TravelRouteCache',
     ToolAsset: 'ToolAsset',
     ToolInspection: 'ToolInspection',
-    ToolIdSequence: 'ToolIdSequence'
+    ToolIdSequence: 'ToolIdSequence',
+    SickLeave: 'SickLeave',
+    SickLeaveHistory: 'SickLeaveHistory'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1140,7 +1220,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "userDocument" | "customer" | "archiveFile" | "aanvraag" | "project" | "projectUur" | "projectMateriaal" | "projectAttachment" | "workorder" | "archiveFolder" | "workorderHour" | "workorderMaterial" | "workorderHardware" | "workorderPhoto" | "workorderAttachment" | "pakbon" | "pakbonWorkorder" | "workorderSignature" | "document" | "notification" | "formType" | "workorderForm" | "assignment" | "assignmentUser" | "invoice" | "formSubmission" | "planningEvent" | "workorderEngineer" | "travelGeocodeCache" | "travelRouteCache" | "toolAsset" | "toolInspection" | "toolIdSequence"
+      modelProps: "user" | "vacationCarryover" | "userDocument" | "customer" | "customerStockItem" | "customerStockMovement" | "archiveFile" | "aanvraag" | "project" | "projectUur" | "projectMateriaal" | "projectAttachment" | "workorder" | "archiveFolder" | "workorderHour" | "workorderMaterial" | "workorderHardware" | "workorderPhoto" | "workorderAttachment" | "pakbon" | "pakbonWorkorder" | "workorderSignature" | "document" | "notification" | "formType" | "workorderForm" | "assignment" | "assignmentUser" | "invoice" | "formSubmission" | "planningEvent" | "workorderEngineer" | "travelGeocodeCache" | "travelRouteCache" | "toolAsset" | "toolInspection" | "toolIdSequence" | "sickLeave" | "sickLeaveHistory"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1215,6 +1295,80 @@ export namespace Prisma {
           count: {
             args: Prisma.UserCountArgs<ExtArgs>
             result: $Utils.Optional<UserCountAggregateOutputType> | number
+          }
+        }
+      }
+      VacationCarryover: {
+        payload: Prisma.$VacationCarryoverPayload<ExtArgs>
+        fields: Prisma.VacationCarryoverFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.VacationCarryoverFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.VacationCarryoverFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload>
+          }
+          findFirst: {
+            args: Prisma.VacationCarryoverFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.VacationCarryoverFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload>
+          }
+          findMany: {
+            args: Prisma.VacationCarryoverFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload>[]
+          }
+          create: {
+            args: Prisma.VacationCarryoverCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload>
+          }
+          createMany: {
+            args: Prisma.VacationCarryoverCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.VacationCarryoverCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload>[]
+          }
+          delete: {
+            args: Prisma.VacationCarryoverDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload>
+          }
+          update: {
+            args: Prisma.VacationCarryoverUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload>
+          }
+          deleteMany: {
+            args: Prisma.VacationCarryoverDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.VacationCarryoverUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.VacationCarryoverUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload>[]
+          }
+          upsert: {
+            args: Prisma.VacationCarryoverUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacationCarryoverPayload>
+          }
+          aggregate: {
+            args: Prisma.VacationCarryoverAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateVacationCarryover>
+          }
+          groupBy: {
+            args: Prisma.VacationCarryoverGroupByArgs<ExtArgs>
+            result: $Utils.Optional<VacationCarryoverGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.VacationCarryoverCountArgs<ExtArgs>
+            result: $Utils.Optional<VacationCarryoverCountAggregateOutputType> | number
           }
         }
       }
@@ -1363,6 +1517,154 @@ export namespace Prisma {
           count: {
             args: Prisma.CustomerCountArgs<ExtArgs>
             result: $Utils.Optional<CustomerCountAggregateOutputType> | number
+          }
+        }
+      }
+      CustomerStockItem: {
+        payload: Prisma.$CustomerStockItemPayload<ExtArgs>
+        fields: Prisma.CustomerStockItemFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CustomerStockItemFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CustomerStockItemFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload>
+          }
+          findFirst: {
+            args: Prisma.CustomerStockItemFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CustomerStockItemFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload>
+          }
+          findMany: {
+            args: Prisma.CustomerStockItemFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload>[]
+          }
+          create: {
+            args: Prisma.CustomerStockItemCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload>
+          }
+          createMany: {
+            args: Prisma.CustomerStockItemCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CustomerStockItemCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload>[]
+          }
+          delete: {
+            args: Prisma.CustomerStockItemDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload>
+          }
+          update: {
+            args: Prisma.CustomerStockItemUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload>
+          }
+          deleteMany: {
+            args: Prisma.CustomerStockItemDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CustomerStockItemUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CustomerStockItemUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload>[]
+          }
+          upsert: {
+            args: Prisma.CustomerStockItemUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockItemPayload>
+          }
+          aggregate: {
+            args: Prisma.CustomerStockItemAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCustomerStockItem>
+          }
+          groupBy: {
+            args: Prisma.CustomerStockItemGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CustomerStockItemGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CustomerStockItemCountArgs<ExtArgs>
+            result: $Utils.Optional<CustomerStockItemCountAggregateOutputType> | number
+          }
+        }
+      }
+      CustomerStockMovement: {
+        payload: Prisma.$CustomerStockMovementPayload<ExtArgs>
+        fields: Prisma.CustomerStockMovementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CustomerStockMovementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CustomerStockMovementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload>
+          }
+          findFirst: {
+            args: Prisma.CustomerStockMovementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CustomerStockMovementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload>
+          }
+          findMany: {
+            args: Prisma.CustomerStockMovementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload>[]
+          }
+          create: {
+            args: Prisma.CustomerStockMovementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload>
+          }
+          createMany: {
+            args: Prisma.CustomerStockMovementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CustomerStockMovementCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload>[]
+          }
+          delete: {
+            args: Prisma.CustomerStockMovementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload>
+          }
+          update: {
+            args: Prisma.CustomerStockMovementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload>
+          }
+          deleteMany: {
+            args: Prisma.CustomerStockMovementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CustomerStockMovementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CustomerStockMovementUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload>[]
+          }
+          upsert: {
+            args: Prisma.CustomerStockMovementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CustomerStockMovementPayload>
+          }
+          aggregate: {
+            args: Prisma.CustomerStockMovementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCustomerStockMovement>
+          }
+          groupBy: {
+            args: Prisma.CustomerStockMovementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CustomerStockMovementGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CustomerStockMovementCountArgs<ExtArgs>
+            result: $Utils.Optional<CustomerStockMovementCountAggregateOutputType> | number
           }
         }
       }
@@ -3660,6 +3962,154 @@ export namespace Prisma {
           }
         }
       }
+      SickLeave: {
+        payload: Prisma.$SickLeavePayload<ExtArgs>
+        fields: Prisma.SickLeaveFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SickLeaveFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SickLeaveFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload>
+          }
+          findFirst: {
+            args: Prisma.SickLeaveFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SickLeaveFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload>
+          }
+          findMany: {
+            args: Prisma.SickLeaveFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload>[]
+          }
+          create: {
+            args: Prisma.SickLeaveCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload>
+          }
+          createMany: {
+            args: Prisma.SickLeaveCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SickLeaveCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload>[]
+          }
+          delete: {
+            args: Prisma.SickLeaveDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload>
+          }
+          update: {
+            args: Prisma.SickLeaveUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload>
+          }
+          deleteMany: {
+            args: Prisma.SickLeaveDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SickLeaveUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SickLeaveUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload>[]
+          }
+          upsert: {
+            args: Prisma.SickLeaveUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeavePayload>
+          }
+          aggregate: {
+            args: Prisma.SickLeaveAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSickLeave>
+          }
+          groupBy: {
+            args: Prisma.SickLeaveGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SickLeaveGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SickLeaveCountArgs<ExtArgs>
+            result: $Utils.Optional<SickLeaveCountAggregateOutputType> | number
+          }
+        }
+      }
+      SickLeaveHistory: {
+        payload: Prisma.$SickLeaveHistoryPayload<ExtArgs>
+        fields: Prisma.SickLeaveHistoryFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SickLeaveHistoryFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SickLeaveHistoryFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload>
+          }
+          findFirst: {
+            args: Prisma.SickLeaveHistoryFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SickLeaveHistoryFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload>
+          }
+          findMany: {
+            args: Prisma.SickLeaveHistoryFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload>[]
+          }
+          create: {
+            args: Prisma.SickLeaveHistoryCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload>
+          }
+          createMany: {
+            args: Prisma.SickLeaveHistoryCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SickLeaveHistoryCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload>[]
+          }
+          delete: {
+            args: Prisma.SickLeaveHistoryDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload>
+          }
+          update: {
+            args: Prisma.SickLeaveHistoryUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload>
+          }
+          deleteMany: {
+            args: Prisma.SickLeaveHistoryDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SickLeaveHistoryUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SickLeaveHistoryUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload>[]
+          }
+          upsert: {
+            args: Prisma.SickLeaveHistoryUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SickLeaveHistoryPayload>
+          }
+          aggregate: {
+            args: Prisma.SickLeaveHistoryAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSickLeaveHistory>
+          }
+          groupBy: {
+            args: Prisma.SickLeaveHistoryGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SickLeaveHistoryGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SickLeaveHistoryCountArgs<ExtArgs>
+            result: $Utils.Optional<SickLeaveHistoryCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -3784,8 +4234,11 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     user?: UserOmit
+    vacationCarryover?: VacationCarryoverOmit
     userDocument?: UserDocumentOmit
     customer?: CustomerOmit
+    customerStockItem?: CustomerStockItemOmit
+    customerStockMovement?: CustomerStockMovementOmit
     archiveFile?: ArchiveFileOmit
     aanvraag?: AanvraagOmit
     project?: ProjectOmit
@@ -3817,6 +4270,8 @@ export namespace Prisma {
     toolAsset?: ToolAssetOmit
     toolInspection?: ToolInspectionOmit
     toolIdSequence?: ToolIdSequenceOmit
+    sickLeave?: SickLeaveOmit
+    sickLeaveHistory?: SickLeaveHistoryOmit
   }
 
   /* Types for Logging */
@@ -3909,6 +4364,11 @@ export namespace Prisma {
     toolAssetsCreated: number
     toolInspections: number
     documents: number
+    sickLeaves: number
+    sickLeavesRegistered: number
+    sickLeaveHistoryEdits: number
+    stockMovements: number
+    vacationCarryovers: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3924,6 +4384,11 @@ export namespace Prisma {
     toolAssetsCreated?: boolean | UserCountOutputTypeCountToolAssetsCreatedArgs
     toolInspections?: boolean | UserCountOutputTypeCountToolInspectionsArgs
     documents?: boolean | UserCountOutputTypeCountDocumentsArgs
+    sickLeaves?: boolean | UserCountOutputTypeCountSickLeavesArgs
+    sickLeavesRegistered?: boolean | UserCountOutputTypeCountSickLeavesRegisteredArgs
+    sickLeaveHistoryEdits?: boolean | UserCountOutputTypeCountSickLeaveHistoryEditsArgs
+    stockMovements?: boolean | UserCountOutputTypeCountStockMovementsArgs
+    vacationCarryovers?: boolean | UserCountOutputTypeCountVacationCarryoversArgs
   }
 
   // Custom InputTypes
@@ -4021,6 +4486,41 @@ export namespace Prisma {
     where?: UserDocumentWhereInput
   }
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSickLeavesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SickLeaveWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSickLeavesRegisteredArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SickLeaveWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSickLeaveHistoryEditsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SickLeaveHistoryWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountStockMovementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CustomerStockMovementWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountVacationCarryoversArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VacationCarryoverWhereInput
+  }
+
 
   /**
    * Count Type CustomerCountOutputType
@@ -4032,6 +4532,8 @@ export namespace Prisma {
     workorders: number
     aanvragen: number
     archiveFolders: number
+    stockItems: number
+    pakbonnen: number
   }
 
   export type CustomerCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4040,6 +4542,8 @@ export namespace Prisma {
     workorders?: boolean | CustomerCountOutputTypeCountWorkordersArgs
     aanvragen?: boolean | CustomerCountOutputTypeCountAanvragenArgs
     archiveFolders?: boolean | CustomerCountOutputTypeCountArchiveFoldersArgs
+    stockItems?: boolean | CustomerCountOutputTypeCountStockItemsArgs
+    pakbonnen?: boolean | CustomerCountOutputTypeCountPakbonnenArgs
   }
 
   // Custom InputTypes
@@ -4086,6 +4590,51 @@ export namespace Prisma {
    */
   export type CustomerCountOutputTypeCountArchiveFoldersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ArchiveFolderWhereInput
+  }
+
+  /**
+   * CustomerCountOutputType without action
+   */
+  export type CustomerCountOutputTypeCountStockItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CustomerStockItemWhereInput
+  }
+
+  /**
+   * CustomerCountOutputType without action
+   */
+  export type CustomerCountOutputTypeCountPakbonnenArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PakbonWhereInput
+  }
+
+
+  /**
+   * Count Type CustomerStockItemCountOutputType
+   */
+
+  export type CustomerStockItemCountOutputType = {
+    movements: number
+  }
+
+  export type CustomerStockItemCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    movements?: boolean | CustomerStockItemCountOutputTypeCountMovementsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * CustomerStockItemCountOutputType without action
+   */
+  export type CustomerStockItemCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItemCountOutputType
+     */
+    select?: CustomerStockItemCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * CustomerStockItemCountOutputType without action
+   */
+  export type CustomerStockItemCountOutputTypeCountMovementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CustomerStockMovementWhereInput
   }
 
 
@@ -4305,10 +4854,12 @@ export namespace Prisma {
 
   export type PakbonCountOutputType = {
     workorders: number
+    stockItems: number
   }
 
   export type PakbonCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     workorders?: boolean | PakbonCountOutputTypeCountWorkordersArgs
+    stockItems?: boolean | PakbonCountOutputTypeCountStockItemsArgs
   }
 
   // Custom InputTypes
@@ -4327,6 +4878,13 @@ export namespace Prisma {
    */
   export type PakbonCountOutputTypeCountWorkordersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PakbonWorkorderWhereInput
+  }
+
+  /**
+   * PakbonCountOutputType without action
+   */
+  export type PakbonCountOutputTypeCountStockItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CustomerStockItemWhereInput
   }
 
 
@@ -4442,6 +5000,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type SickLeaveCountOutputType
+   */
+
+  export type SickLeaveCountOutputType = {
+    history: number
+  }
+
+  export type SickLeaveCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    history?: boolean | SickLeaveCountOutputTypeCountHistoryArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SickLeaveCountOutputType without action
+   */
+  export type SickLeaveCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveCountOutputType
+     */
+    select?: SickLeaveCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SickLeaveCountOutputType without action
+   */
+  export type SickLeaveCountOutputTypeCountHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SickLeaveHistoryWhereInput
+  }
+
+
+  /**
    * Models
    */
 
@@ -4451,8 +5040,18 @@ export namespace Prisma {
 
   export type AggregateUser = {
     _count: UserCountAggregateOutputType | null
+    _avg: UserAvgAggregateOutputType | null
+    _sum: UserSumAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
+  }
+
+  export type UserAvgAggregateOutputType = {
+    weekUren: number | null
+  }
+
+  export type UserSumAggregateOutputType = {
+    weekUren: number | null
   }
 
   export type UserMinAggregateOutputType = {
@@ -4463,12 +5062,16 @@ export namespace Prisma {
     role: string | null
     staffKind: string | null
     stagiaireUntil: Date | null
+    stagiaireDays: string | null
     createdAt: Date | null
     updatedAt: Date | null
     active: boolean | null
+    inPlanning: boolean | null
     gereedschapBeheer: boolean | null
     keurmeester: boolean | null
     overzichtAlleAssets: boolean | null
+    kenteken: string | null
+    weekUren: number | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -4479,12 +5082,16 @@ export namespace Prisma {
     role: string | null
     staffKind: string | null
     stagiaireUntil: Date | null
+    stagiaireDays: string | null
     createdAt: Date | null
     updatedAt: Date | null
     active: boolean | null
+    inPlanning: boolean | null
     gereedschapBeheer: boolean | null
     keurmeester: boolean | null
     overzichtAlleAssets: boolean | null
+    kenteken: string | null
+    weekUren: number | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -4495,15 +5102,27 @@ export namespace Prisma {
     role: number
     staffKind: number
     stagiaireUntil: number
+    stagiaireDays: number
     createdAt: number
     updatedAt: number
     active: number
+    inPlanning: number
     gereedschapBeheer: number
     keurmeester: number
     overzichtAlleAssets: number
+    kenteken: number
+    weekUren: number
     _all: number
   }
 
+
+  export type UserAvgAggregateInputType = {
+    weekUren?: true
+  }
+
+  export type UserSumAggregateInputType = {
+    weekUren?: true
+  }
 
   export type UserMinAggregateInputType = {
     id?: true
@@ -4513,12 +5132,16 @@ export namespace Prisma {
     role?: true
     staffKind?: true
     stagiaireUntil?: true
+    stagiaireDays?: true
     createdAt?: true
     updatedAt?: true
     active?: true
+    inPlanning?: true
     gereedschapBeheer?: true
     keurmeester?: true
     overzichtAlleAssets?: true
+    kenteken?: true
+    weekUren?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -4529,12 +5152,16 @@ export namespace Prisma {
     role?: true
     staffKind?: true
     stagiaireUntil?: true
+    stagiaireDays?: true
     createdAt?: true
     updatedAt?: true
     active?: true
+    inPlanning?: true
     gereedschapBeheer?: true
     keurmeester?: true
     overzichtAlleAssets?: true
+    kenteken?: true
+    weekUren?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -4545,12 +5172,16 @@ export namespace Prisma {
     role?: true
     staffKind?: true
     stagiaireUntil?: true
+    stagiaireDays?: true
     createdAt?: true
     updatedAt?: true
     active?: true
+    inPlanning?: true
     gereedschapBeheer?: true
     keurmeester?: true
     overzichtAlleAssets?: true
+    kenteken?: true
+    weekUren?: true
     _all?: true
   }
 
@@ -4592,6 +5223,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: UserAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UserSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: UserMinAggregateInputType
@@ -4622,6 +5265,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: UserCountAggregateInputType | true
+    _avg?: UserAvgAggregateInputType
+    _sum?: UserSumAggregateInputType
     _min?: UserMinAggregateInputType
     _max?: UserMaxAggregateInputType
   }
@@ -4634,13 +5279,19 @@ export namespace Prisma {
     role: string
     staffKind: string
     stagiaireUntil: Date | null
+    stagiaireDays: string | null
     createdAt: Date
     updatedAt: Date
     active: boolean
+    inPlanning: boolean
     gereedschapBeheer: boolean
     keurmeester: boolean
     overzichtAlleAssets: boolean
+    kenteken: string | null
+    weekUren: number
     _count: UserCountAggregateOutputType | null
+    _avg: UserAvgAggregateOutputType | null
+    _sum: UserSumAggregateOutputType | null
     _min: UserMinAggregateOutputType | null
     _max: UserMaxAggregateOutputType | null
   }
@@ -4667,12 +5318,16 @@ export namespace Prisma {
     role?: boolean
     staffKind?: boolean
     stagiaireUntil?: boolean
+    stagiaireDays?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: boolean
+    weekUren?: boolean
     assignments?: boolean | User$assignmentsArgs<ExtArgs>
     workorders?: boolean | User$workordersArgs<ExtArgs>
     extraWorkorders?: boolean | User$extraWorkordersArgs<ExtArgs>
@@ -4685,6 +5340,11 @@ export namespace Prisma {
     toolAssetsCreated?: boolean | User$toolAssetsCreatedArgs<ExtArgs>
     toolInspections?: boolean | User$toolInspectionsArgs<ExtArgs>
     documents?: boolean | User$documentsArgs<ExtArgs>
+    sickLeaves?: boolean | User$sickLeavesArgs<ExtArgs>
+    sickLeavesRegistered?: boolean | User$sickLeavesRegisteredArgs<ExtArgs>
+    sickLeaveHistoryEdits?: boolean | User$sickLeaveHistoryEditsArgs<ExtArgs>
+    stockMovements?: boolean | User$stockMovementsArgs<ExtArgs>
+    vacationCarryovers?: boolean | User$vacationCarryoversArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -4696,12 +5356,16 @@ export namespace Prisma {
     role?: boolean
     staffKind?: boolean
     stagiaireUntil?: boolean
+    stagiaireDays?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: boolean
+    weekUren?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -4712,12 +5376,16 @@ export namespace Prisma {
     role?: boolean
     staffKind?: boolean
     stagiaireUntil?: boolean
+    stagiaireDays?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: boolean
+    weekUren?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -4728,15 +5396,19 @@ export namespace Prisma {
     role?: boolean
     staffKind?: boolean
     stagiaireUntil?: boolean
+    stagiaireDays?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: boolean
+    weekUren?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "password" | "role" | "staffKind" | "stagiaireUntil" | "createdAt" | "updatedAt" | "active" | "gereedschapBeheer" | "keurmeester" | "overzichtAlleAssets", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "password" | "role" | "staffKind" | "stagiaireUntil" | "stagiaireDays" | "createdAt" | "updatedAt" | "active" | "inPlanning" | "gereedschapBeheer" | "keurmeester" | "overzichtAlleAssets" | "kenteken" | "weekUren", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     assignments?: boolean | User$assignmentsArgs<ExtArgs>
     workorders?: boolean | User$workordersArgs<ExtArgs>
@@ -4750,6 +5422,11 @@ export namespace Prisma {
     toolAssetsCreated?: boolean | User$toolAssetsCreatedArgs<ExtArgs>
     toolInspections?: boolean | User$toolInspectionsArgs<ExtArgs>
     documents?: boolean | User$documentsArgs<ExtArgs>
+    sickLeaves?: boolean | User$sickLeavesArgs<ExtArgs>
+    sickLeavesRegistered?: boolean | User$sickLeavesRegisteredArgs<ExtArgs>
+    sickLeaveHistoryEdits?: boolean | User$sickLeaveHistoryEditsArgs<ExtArgs>
+    stockMovements?: boolean | User$stockMovementsArgs<ExtArgs>
+    vacationCarryovers?: boolean | User$vacationCarryoversArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -4770,6 +5447,11 @@ export namespace Prisma {
       toolAssetsCreated: Prisma.$ToolAssetPayload<ExtArgs>[]
       toolInspections: Prisma.$ToolInspectionPayload<ExtArgs>[]
       documents: Prisma.$UserDocumentPayload<ExtArgs>[]
+      sickLeaves: Prisma.$SickLeavePayload<ExtArgs>[]
+      sickLeavesRegistered: Prisma.$SickLeavePayload<ExtArgs>[]
+      sickLeaveHistoryEdits: Prisma.$SickLeaveHistoryPayload<ExtArgs>[]
+      stockMovements: Prisma.$CustomerStockMovementPayload<ExtArgs>[]
+      vacationCarryovers: Prisma.$VacationCarryoverPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -4788,12 +5470,20 @@ export namespace Prisma {
        * Laatste dag dat stagiair inplanbaar is (alleen bij staffKind=stagiaire)
        */
       stagiaireUntil: Date | null
+      /**
+       * Stagedagen als JSON [1,2,5] (ISO: 1=ma … 5=vr)
+       */
+      stagiaireDays: string | null
       createdAt: Date
       updatedAt: Date
       /**
        * Mag inloggen. Geen filter voor planning-zichtbaarheid.
        */
       active: boolean
+      /**
+       * Ook in de planning (kolom + inplanbaar), bv. admin die mee de weg op gaat.
+       */
+      inPlanning: boolean
       /**
        * Gereedschap: register/QR/archiveren (Dominic + Linda initieel)
        */
@@ -4806,6 +5496,14 @@ export namespace Prisma {
        * Gereedschap: volledig register-overzicht met filters (Dominic + Linda + Michel)
        */
       overzichtAlleAssets: boolean
+      /**
+       * Bus / voertuig-kenteken van deze medewerker
+       */
+      kenteken: string | null
+      /**
+       * Contractuele werkweek in uren (40 = fulltime, 2080 uur/jaar)
+       */
+      weekUren: number
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -5212,6 +5910,11 @@ export namespace Prisma {
     toolAssetsCreated<T extends User$toolAssetsCreatedArgs<ExtArgs> = {}>(args?: Subset<T, User$toolAssetsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ToolAssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     toolInspections<T extends User$toolInspectionsArgs<ExtArgs> = {}>(args?: Subset<T, User$toolInspectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ToolInspectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     documents<T extends User$documentsArgs<ExtArgs> = {}>(args?: Subset<T, User$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    sickLeaves<T extends User$sickLeavesArgs<ExtArgs> = {}>(args?: Subset<T, User$sickLeavesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    sickLeavesRegistered<T extends User$sickLeavesRegisteredArgs<ExtArgs> = {}>(args?: Subset<T, User$sickLeavesRegisteredArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    sickLeaveHistoryEdits<T extends User$sickLeaveHistoryEditsArgs<ExtArgs> = {}>(args?: Subset<T, User$sickLeaveHistoryEditsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stockMovements<T extends User$stockMovementsArgs<ExtArgs> = {}>(args?: Subset<T, User$stockMovementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    vacationCarryovers<T extends User$vacationCarryoversArgs<ExtArgs> = {}>(args?: Subset<T, User$vacationCarryoversArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5248,12 +5951,16 @@ export namespace Prisma {
     readonly role: FieldRef<"User", 'String'>
     readonly staffKind: FieldRef<"User", 'String'>
     readonly stagiaireUntil: FieldRef<"User", 'DateTime'>
+    readonly stagiaireDays: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
     readonly active: FieldRef<"User", 'Boolean'>
+    readonly inPlanning: FieldRef<"User", 'Boolean'>
     readonly gereedschapBeheer: FieldRef<"User", 'Boolean'>
     readonly keurmeester: FieldRef<"User", 'Boolean'>
     readonly overzichtAlleAssets: FieldRef<"User", 'Boolean'>
+    readonly kenteken: FieldRef<"User", 'String'>
+    readonly weekUren: FieldRef<"User", 'Float'>
   }
     
 
@@ -5935,6 +6642,126 @@ export namespace Prisma {
   }
 
   /**
+   * User.sickLeaves
+   */
+  export type User$sickLeavesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    where?: SickLeaveWhereInput
+    orderBy?: SickLeaveOrderByWithRelationInput | SickLeaveOrderByWithRelationInput[]
+    cursor?: SickLeaveWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SickLeaveScalarFieldEnum | SickLeaveScalarFieldEnum[]
+  }
+
+  /**
+   * User.sickLeavesRegistered
+   */
+  export type User$sickLeavesRegisteredArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    where?: SickLeaveWhereInput
+    orderBy?: SickLeaveOrderByWithRelationInput | SickLeaveOrderByWithRelationInput[]
+    cursor?: SickLeaveWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SickLeaveScalarFieldEnum | SickLeaveScalarFieldEnum[]
+  }
+
+  /**
+   * User.sickLeaveHistoryEdits
+   */
+  export type User$sickLeaveHistoryEditsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    where?: SickLeaveHistoryWhereInput
+    orderBy?: SickLeaveHistoryOrderByWithRelationInput | SickLeaveHistoryOrderByWithRelationInput[]
+    cursor?: SickLeaveHistoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SickLeaveHistoryScalarFieldEnum | SickLeaveHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * User.stockMovements
+   */
+  export type User$stockMovementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    where?: CustomerStockMovementWhereInput
+    orderBy?: CustomerStockMovementOrderByWithRelationInput | CustomerStockMovementOrderByWithRelationInput[]
+    cursor?: CustomerStockMovementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CustomerStockMovementScalarFieldEnum | CustomerStockMovementScalarFieldEnum[]
+  }
+
+  /**
+   * User.vacationCarryovers
+   */
+  export type User$vacationCarryoversArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    where?: VacationCarryoverWhereInput
+    orderBy?: VacationCarryoverOrderByWithRelationInput | VacationCarryoverOrderByWithRelationInput[]
+    cursor?: VacationCarryoverWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VacationCarryoverScalarFieldEnum | VacationCarryoverScalarFieldEnum[]
+  }
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5950,6 +6777,1136 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model VacationCarryover
+   */
+
+  export type AggregateVacationCarryover = {
+    _count: VacationCarryoverCountAggregateOutputType | null
+    _avg: VacationCarryoverAvgAggregateOutputType | null
+    _sum: VacationCarryoverSumAggregateOutputType | null
+    _min: VacationCarryoverMinAggregateOutputType | null
+    _max: VacationCarryoverMaxAggregateOutputType | null
+  }
+
+  export type VacationCarryoverAvgAggregateOutputType = {
+    year: number | null
+    days: number | null
+  }
+
+  export type VacationCarryoverSumAggregateOutputType = {
+    year: number | null
+    days: number | null
+  }
+
+  export type VacationCarryoverMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    year: number | null
+    days: number | null
+    setById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type VacationCarryoverMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    year: number | null
+    days: number | null
+    setById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type VacationCarryoverCountAggregateOutputType = {
+    id: number
+    userId: number
+    year: number
+    days: number
+    setById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type VacationCarryoverAvgAggregateInputType = {
+    year?: true
+    days?: true
+  }
+
+  export type VacationCarryoverSumAggregateInputType = {
+    year?: true
+    days?: true
+  }
+
+  export type VacationCarryoverMinAggregateInputType = {
+    id?: true
+    userId?: true
+    year?: true
+    days?: true
+    setById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type VacationCarryoverMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    year?: true
+    days?: true
+    setById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type VacationCarryoverCountAggregateInputType = {
+    id?: true
+    userId?: true
+    year?: true
+    days?: true
+    setById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type VacationCarryoverAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VacationCarryover to aggregate.
+     */
+    where?: VacationCarryoverWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VacationCarryovers to fetch.
+     */
+    orderBy?: VacationCarryoverOrderByWithRelationInput | VacationCarryoverOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: VacationCarryoverWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VacationCarryovers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VacationCarryovers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned VacationCarryovers
+    **/
+    _count?: true | VacationCarryoverCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: VacationCarryoverAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: VacationCarryoverSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: VacationCarryoverMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: VacationCarryoverMaxAggregateInputType
+  }
+
+  export type GetVacationCarryoverAggregateType<T extends VacationCarryoverAggregateArgs> = {
+        [P in keyof T & keyof AggregateVacationCarryover]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateVacationCarryover[P]>
+      : GetScalarType<T[P], AggregateVacationCarryover[P]>
+  }
+
+
+
+
+  export type VacationCarryoverGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VacationCarryoverWhereInput
+    orderBy?: VacationCarryoverOrderByWithAggregationInput | VacationCarryoverOrderByWithAggregationInput[]
+    by: VacationCarryoverScalarFieldEnum[] | VacationCarryoverScalarFieldEnum
+    having?: VacationCarryoverScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: VacationCarryoverCountAggregateInputType | true
+    _avg?: VacationCarryoverAvgAggregateInputType
+    _sum?: VacationCarryoverSumAggregateInputType
+    _min?: VacationCarryoverMinAggregateInputType
+    _max?: VacationCarryoverMaxAggregateInputType
+  }
+
+  export type VacationCarryoverGroupByOutputType = {
+    id: string
+    userId: string
+    year: number
+    days: number
+    setById: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: VacationCarryoverCountAggregateOutputType | null
+    _avg: VacationCarryoverAvgAggregateOutputType | null
+    _sum: VacationCarryoverSumAggregateOutputType | null
+    _min: VacationCarryoverMinAggregateOutputType | null
+    _max: VacationCarryoverMaxAggregateOutputType | null
+  }
+
+  type GetVacationCarryoverGroupByPayload<T extends VacationCarryoverGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<VacationCarryoverGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof VacationCarryoverGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], VacationCarryoverGroupByOutputType[P]>
+            : GetScalarType<T[P], VacationCarryoverGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type VacationCarryoverSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    year?: boolean
+    days?: boolean
+    setById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vacationCarryover"]>
+
+  export type VacationCarryoverSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    year?: boolean
+    days?: boolean
+    setById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vacationCarryover"]>
+
+  export type VacationCarryoverSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    year?: boolean
+    days?: boolean
+    setById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vacationCarryover"]>
+
+  export type VacationCarryoverSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    year?: boolean
+    days?: boolean
+    setById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type VacationCarryoverOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "year" | "days" | "setById" | "createdAt" | "updatedAt", ExtArgs["result"]["vacationCarryover"]>
+  export type VacationCarryoverInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type VacationCarryoverIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type VacationCarryoverIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $VacationCarryoverPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "VacationCarryover"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      /**
+       * Kalenderjaar waarnaar de dagen worden meegenomen (bv. 2027).
+       */
+      year: number
+      days: number
+      setById: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["vacationCarryover"]>
+    composites: {}
+  }
+
+  type VacationCarryoverGetPayload<S extends boolean | null | undefined | VacationCarryoverDefaultArgs> = $Result.GetResult<Prisma.$VacationCarryoverPayload, S>
+
+  type VacationCarryoverCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<VacationCarryoverFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: VacationCarryoverCountAggregateInputType | true
+    }
+
+  export interface VacationCarryoverDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['VacationCarryover'], meta: { name: 'VacationCarryover' } }
+    /**
+     * Find zero or one VacationCarryover that matches the filter.
+     * @param {VacationCarryoverFindUniqueArgs} args - Arguments to find a VacationCarryover
+     * @example
+     * // Get one VacationCarryover
+     * const vacationCarryover = await prisma.vacationCarryover.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends VacationCarryoverFindUniqueArgs>(args: SelectSubset<T, VacationCarryoverFindUniqueArgs<ExtArgs>>): Prisma__VacationCarryoverClient<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one VacationCarryover that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {VacationCarryoverFindUniqueOrThrowArgs} args - Arguments to find a VacationCarryover
+     * @example
+     * // Get one VacationCarryover
+     * const vacationCarryover = await prisma.vacationCarryover.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends VacationCarryoverFindUniqueOrThrowArgs>(args: SelectSubset<T, VacationCarryoverFindUniqueOrThrowArgs<ExtArgs>>): Prisma__VacationCarryoverClient<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VacationCarryover that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacationCarryoverFindFirstArgs} args - Arguments to find a VacationCarryover
+     * @example
+     * // Get one VacationCarryover
+     * const vacationCarryover = await prisma.vacationCarryover.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends VacationCarryoverFindFirstArgs>(args?: SelectSubset<T, VacationCarryoverFindFirstArgs<ExtArgs>>): Prisma__VacationCarryoverClient<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VacationCarryover that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacationCarryoverFindFirstOrThrowArgs} args - Arguments to find a VacationCarryover
+     * @example
+     * // Get one VacationCarryover
+     * const vacationCarryover = await prisma.vacationCarryover.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends VacationCarryoverFindFirstOrThrowArgs>(args?: SelectSubset<T, VacationCarryoverFindFirstOrThrowArgs<ExtArgs>>): Prisma__VacationCarryoverClient<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more VacationCarryovers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacationCarryoverFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all VacationCarryovers
+     * const vacationCarryovers = await prisma.vacationCarryover.findMany()
+     * 
+     * // Get first 10 VacationCarryovers
+     * const vacationCarryovers = await prisma.vacationCarryover.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const vacationCarryoverWithIdOnly = await prisma.vacationCarryover.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends VacationCarryoverFindManyArgs>(args?: SelectSubset<T, VacationCarryoverFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a VacationCarryover.
+     * @param {VacationCarryoverCreateArgs} args - Arguments to create a VacationCarryover.
+     * @example
+     * // Create one VacationCarryover
+     * const VacationCarryover = await prisma.vacationCarryover.create({
+     *   data: {
+     *     // ... data to create a VacationCarryover
+     *   }
+     * })
+     * 
+     */
+    create<T extends VacationCarryoverCreateArgs>(args: SelectSubset<T, VacationCarryoverCreateArgs<ExtArgs>>): Prisma__VacationCarryoverClient<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many VacationCarryovers.
+     * @param {VacationCarryoverCreateManyArgs} args - Arguments to create many VacationCarryovers.
+     * @example
+     * // Create many VacationCarryovers
+     * const vacationCarryover = await prisma.vacationCarryover.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends VacationCarryoverCreateManyArgs>(args?: SelectSubset<T, VacationCarryoverCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many VacationCarryovers and returns the data saved in the database.
+     * @param {VacationCarryoverCreateManyAndReturnArgs} args - Arguments to create many VacationCarryovers.
+     * @example
+     * // Create many VacationCarryovers
+     * const vacationCarryover = await prisma.vacationCarryover.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many VacationCarryovers and only return the `id`
+     * const vacationCarryoverWithIdOnly = await prisma.vacationCarryover.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends VacationCarryoverCreateManyAndReturnArgs>(args?: SelectSubset<T, VacationCarryoverCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a VacationCarryover.
+     * @param {VacationCarryoverDeleteArgs} args - Arguments to delete one VacationCarryover.
+     * @example
+     * // Delete one VacationCarryover
+     * const VacationCarryover = await prisma.vacationCarryover.delete({
+     *   where: {
+     *     // ... filter to delete one VacationCarryover
+     *   }
+     * })
+     * 
+     */
+    delete<T extends VacationCarryoverDeleteArgs>(args: SelectSubset<T, VacationCarryoverDeleteArgs<ExtArgs>>): Prisma__VacationCarryoverClient<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one VacationCarryover.
+     * @param {VacationCarryoverUpdateArgs} args - Arguments to update one VacationCarryover.
+     * @example
+     * // Update one VacationCarryover
+     * const vacationCarryover = await prisma.vacationCarryover.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends VacationCarryoverUpdateArgs>(args: SelectSubset<T, VacationCarryoverUpdateArgs<ExtArgs>>): Prisma__VacationCarryoverClient<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more VacationCarryovers.
+     * @param {VacationCarryoverDeleteManyArgs} args - Arguments to filter VacationCarryovers to delete.
+     * @example
+     * // Delete a few VacationCarryovers
+     * const { count } = await prisma.vacationCarryover.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends VacationCarryoverDeleteManyArgs>(args?: SelectSubset<T, VacationCarryoverDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VacationCarryovers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacationCarryoverUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many VacationCarryovers
+     * const vacationCarryover = await prisma.vacationCarryover.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends VacationCarryoverUpdateManyArgs>(args: SelectSubset<T, VacationCarryoverUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VacationCarryovers and returns the data updated in the database.
+     * @param {VacationCarryoverUpdateManyAndReturnArgs} args - Arguments to update many VacationCarryovers.
+     * @example
+     * // Update many VacationCarryovers
+     * const vacationCarryover = await prisma.vacationCarryover.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more VacationCarryovers and only return the `id`
+     * const vacationCarryoverWithIdOnly = await prisma.vacationCarryover.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends VacationCarryoverUpdateManyAndReturnArgs>(args: SelectSubset<T, VacationCarryoverUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one VacationCarryover.
+     * @param {VacationCarryoverUpsertArgs} args - Arguments to update or create a VacationCarryover.
+     * @example
+     * // Update or create a VacationCarryover
+     * const vacationCarryover = await prisma.vacationCarryover.upsert({
+     *   create: {
+     *     // ... data to create a VacationCarryover
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the VacationCarryover we want to update
+     *   }
+     * })
+     */
+    upsert<T extends VacationCarryoverUpsertArgs>(args: SelectSubset<T, VacationCarryoverUpsertArgs<ExtArgs>>): Prisma__VacationCarryoverClient<$Result.GetResult<Prisma.$VacationCarryoverPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of VacationCarryovers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacationCarryoverCountArgs} args - Arguments to filter VacationCarryovers to count.
+     * @example
+     * // Count the number of VacationCarryovers
+     * const count = await prisma.vacationCarryover.count({
+     *   where: {
+     *     // ... the filter for the VacationCarryovers we want to count
+     *   }
+     * })
+    **/
+    count<T extends VacationCarryoverCountArgs>(
+      args?: Subset<T, VacationCarryoverCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], VacationCarryoverCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a VacationCarryover.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacationCarryoverAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends VacationCarryoverAggregateArgs>(args: Subset<T, VacationCarryoverAggregateArgs>): Prisma.PrismaPromise<GetVacationCarryoverAggregateType<T>>
+
+    /**
+     * Group by VacationCarryover.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacationCarryoverGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends VacationCarryoverGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: VacationCarryoverGroupByArgs['orderBy'] }
+        : { orderBy?: VacationCarryoverGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, VacationCarryoverGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVacationCarryoverGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the VacationCarryover model
+   */
+  readonly fields: VacationCarryoverFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for VacationCarryover.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__VacationCarryoverClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the VacationCarryover model
+   */
+  interface VacationCarryoverFieldRefs {
+    readonly id: FieldRef<"VacationCarryover", 'String'>
+    readonly userId: FieldRef<"VacationCarryover", 'String'>
+    readonly year: FieldRef<"VacationCarryover", 'Int'>
+    readonly days: FieldRef<"VacationCarryover", 'Float'>
+    readonly setById: FieldRef<"VacationCarryover", 'String'>
+    readonly createdAt: FieldRef<"VacationCarryover", 'DateTime'>
+    readonly updatedAt: FieldRef<"VacationCarryover", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * VacationCarryover findUnique
+   */
+  export type VacationCarryoverFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    /**
+     * Filter, which VacationCarryover to fetch.
+     */
+    where: VacationCarryoverWhereUniqueInput
+  }
+
+  /**
+   * VacationCarryover findUniqueOrThrow
+   */
+  export type VacationCarryoverFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    /**
+     * Filter, which VacationCarryover to fetch.
+     */
+    where: VacationCarryoverWhereUniqueInput
+  }
+
+  /**
+   * VacationCarryover findFirst
+   */
+  export type VacationCarryoverFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    /**
+     * Filter, which VacationCarryover to fetch.
+     */
+    where?: VacationCarryoverWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VacationCarryovers to fetch.
+     */
+    orderBy?: VacationCarryoverOrderByWithRelationInput | VacationCarryoverOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VacationCarryovers.
+     */
+    cursor?: VacationCarryoverWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VacationCarryovers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VacationCarryovers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VacationCarryovers.
+     */
+    distinct?: VacationCarryoverScalarFieldEnum | VacationCarryoverScalarFieldEnum[]
+  }
+
+  /**
+   * VacationCarryover findFirstOrThrow
+   */
+  export type VacationCarryoverFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    /**
+     * Filter, which VacationCarryover to fetch.
+     */
+    where?: VacationCarryoverWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VacationCarryovers to fetch.
+     */
+    orderBy?: VacationCarryoverOrderByWithRelationInput | VacationCarryoverOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VacationCarryovers.
+     */
+    cursor?: VacationCarryoverWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VacationCarryovers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VacationCarryovers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VacationCarryovers.
+     */
+    distinct?: VacationCarryoverScalarFieldEnum | VacationCarryoverScalarFieldEnum[]
+  }
+
+  /**
+   * VacationCarryover findMany
+   */
+  export type VacationCarryoverFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    /**
+     * Filter, which VacationCarryovers to fetch.
+     */
+    where?: VacationCarryoverWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VacationCarryovers to fetch.
+     */
+    orderBy?: VacationCarryoverOrderByWithRelationInput | VacationCarryoverOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing VacationCarryovers.
+     */
+    cursor?: VacationCarryoverWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VacationCarryovers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VacationCarryovers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VacationCarryovers.
+     */
+    distinct?: VacationCarryoverScalarFieldEnum | VacationCarryoverScalarFieldEnum[]
+  }
+
+  /**
+   * VacationCarryover create
+   */
+  export type VacationCarryoverCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    /**
+     * The data needed to create a VacationCarryover.
+     */
+    data: XOR<VacationCarryoverCreateInput, VacationCarryoverUncheckedCreateInput>
+  }
+
+  /**
+   * VacationCarryover createMany
+   */
+  export type VacationCarryoverCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many VacationCarryovers.
+     */
+    data: VacationCarryoverCreateManyInput | VacationCarryoverCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * VacationCarryover createManyAndReturn
+   */
+  export type VacationCarryoverCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * The data used to create many VacationCarryovers.
+     */
+    data: VacationCarryoverCreateManyInput | VacationCarryoverCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * VacationCarryover update
+   */
+  export type VacationCarryoverUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    /**
+     * The data needed to update a VacationCarryover.
+     */
+    data: XOR<VacationCarryoverUpdateInput, VacationCarryoverUncheckedUpdateInput>
+    /**
+     * Choose, which VacationCarryover to update.
+     */
+    where: VacationCarryoverWhereUniqueInput
+  }
+
+  /**
+   * VacationCarryover updateMany
+   */
+  export type VacationCarryoverUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update VacationCarryovers.
+     */
+    data: XOR<VacationCarryoverUpdateManyMutationInput, VacationCarryoverUncheckedUpdateManyInput>
+    /**
+     * Filter which VacationCarryovers to update
+     */
+    where?: VacationCarryoverWhereInput
+    /**
+     * Limit how many VacationCarryovers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * VacationCarryover updateManyAndReturn
+   */
+  export type VacationCarryoverUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * The data used to update VacationCarryovers.
+     */
+    data: XOR<VacationCarryoverUpdateManyMutationInput, VacationCarryoverUncheckedUpdateManyInput>
+    /**
+     * Filter which VacationCarryovers to update
+     */
+    where?: VacationCarryoverWhereInput
+    /**
+     * Limit how many VacationCarryovers to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * VacationCarryover upsert
+   */
+  export type VacationCarryoverUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    /**
+     * The filter to search for the VacationCarryover to update in case it exists.
+     */
+    where: VacationCarryoverWhereUniqueInput
+    /**
+     * In case the VacationCarryover found by the `where` argument doesn't exist, create a new VacationCarryover with this data.
+     */
+    create: XOR<VacationCarryoverCreateInput, VacationCarryoverUncheckedCreateInput>
+    /**
+     * In case the VacationCarryover was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<VacationCarryoverUpdateInput, VacationCarryoverUncheckedUpdateInput>
+  }
+
+  /**
+   * VacationCarryover delete
+   */
+  export type VacationCarryoverDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
+    /**
+     * Filter which VacationCarryover to delete.
+     */
+    where: VacationCarryoverWhereUniqueInput
+  }
+
+  /**
+   * VacationCarryover deleteMany
+   */
+  export type VacationCarryoverDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VacationCarryovers to delete
+     */
+    where?: VacationCarryoverWhereInput
+    /**
+     * Limit how many VacationCarryovers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * VacationCarryover without action
+   */
+  export type VacationCarryoverDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacationCarryover
+     */
+    select?: VacationCarryoverSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacationCarryover
+     */
+    omit?: VacationCarryoverOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacationCarryoverInclude<ExtArgs> | null
   }
 
 
@@ -7152,6 +9109,7 @@ export namespace Prisma {
     updatedAt: Date | null
     color: string | null
     publicToken: string | null
+    stockCountedAt: Date | null
   }
 
   export type CustomerMaxAggregateOutputType = {
@@ -7164,6 +9122,7 @@ export namespace Prisma {
     updatedAt: Date | null
     color: string | null
     publicToken: string | null
+    stockCountedAt: Date | null
   }
 
   export type CustomerCountAggregateOutputType = {
@@ -7177,6 +9136,7 @@ export namespace Prisma {
     color: number
     formSchema: number
     publicToken: number
+    stockCountedAt: number
     _all: number
   }
 
@@ -7191,6 +9151,7 @@ export namespace Prisma {
     updatedAt?: true
     color?: true
     publicToken?: true
+    stockCountedAt?: true
   }
 
   export type CustomerMaxAggregateInputType = {
@@ -7203,6 +9164,7 @@ export namespace Prisma {
     updatedAt?: true
     color?: true
     publicToken?: true
+    stockCountedAt?: true
   }
 
   export type CustomerCountAggregateInputType = {
@@ -7216,6 +9178,7 @@ export namespace Prisma {
     color?: true
     formSchema?: true
     publicToken?: true
+    stockCountedAt?: true
     _all?: true
   }
 
@@ -7302,6 +9265,7 @@ export namespace Prisma {
     color: string
     formSchema: JsonValue | null
     publicToken: string | null
+    stockCountedAt: Date | null
     _count: CustomerCountAggregateOutputType | null
     _min: CustomerMinAggregateOutputType | null
     _max: CustomerMaxAggregateOutputType | null
@@ -7332,11 +9296,14 @@ export namespace Prisma {
     color?: boolean
     formSchema?: boolean
     publicToken?: boolean
+    stockCountedAt?: boolean
     assignments?: boolean | Customer$assignmentsArgs<ExtArgs>
     projects?: boolean | Customer$projectsArgs<ExtArgs>
     workorders?: boolean | Customer$workordersArgs<ExtArgs>
     aanvragen?: boolean | Customer$aanvragenArgs<ExtArgs>
     archiveFolders?: boolean | Customer$archiveFoldersArgs<ExtArgs>
+    stockItems?: boolean | Customer$stockItemsArgs<ExtArgs>
+    pakbonnen?: boolean | Customer$pakbonnenArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["customer"]>
 
@@ -7351,6 +9318,7 @@ export namespace Prisma {
     color?: boolean
     formSchema?: boolean
     publicToken?: boolean
+    stockCountedAt?: boolean
   }, ExtArgs["result"]["customer"]>
 
   export type CustomerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -7364,6 +9332,7 @@ export namespace Prisma {
     color?: boolean
     formSchema?: boolean
     publicToken?: boolean
+    stockCountedAt?: boolean
   }, ExtArgs["result"]["customer"]>
 
   export type CustomerSelectScalar = {
@@ -7377,15 +9346,18 @@ export namespace Prisma {
     color?: boolean
     formSchema?: boolean
     publicToken?: boolean
+    stockCountedAt?: boolean
   }
 
-  export type CustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "phone" | "address" | "createdAt" | "updatedAt" | "color" | "formSchema" | "publicToken", ExtArgs["result"]["customer"]>
+  export type CustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "phone" | "address" | "createdAt" | "updatedAt" | "color" | "formSchema" | "publicToken" | "stockCountedAt", ExtArgs["result"]["customer"]>
   export type CustomerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     assignments?: boolean | Customer$assignmentsArgs<ExtArgs>
     projects?: boolean | Customer$projectsArgs<ExtArgs>
     workorders?: boolean | Customer$workordersArgs<ExtArgs>
     aanvragen?: boolean | Customer$aanvragenArgs<ExtArgs>
     archiveFolders?: boolean | Customer$archiveFoldersArgs<ExtArgs>
+    stockItems?: boolean | Customer$stockItemsArgs<ExtArgs>
+    pakbonnen?: boolean | Customer$pakbonnenArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CustomerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -7399,6 +9371,8 @@ export namespace Prisma {
       workorders: Prisma.$WorkorderPayload<ExtArgs>[]
       aanvragen: Prisma.$AanvraagPayload<ExtArgs>[]
       archiveFolders: Prisma.$ArchiveFolderPayload<ExtArgs>[]
+      stockItems: Prisma.$CustomerStockItemPayload<ExtArgs>[]
+      pakbonnen: Prisma.$PakbonPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7411,6 +9385,7 @@ export namespace Prisma {
       color: string
       formSchema: Prisma.JsonValue | null
       publicToken: string | null
+      stockCountedAt: Date | null
     }, ExtArgs["result"]["customer"]>
     composites: {}
   }
@@ -7810,6 +9785,8 @@ export namespace Prisma {
     workorders<T extends Customer$workordersArgs<ExtArgs> = {}>(args?: Subset<T, Customer$workordersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkorderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     aanvragen<T extends Customer$aanvragenArgs<ExtArgs> = {}>(args?: Subset<T, Customer$aanvragenArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AanvraagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     archiveFolders<T extends Customer$archiveFoldersArgs<ExtArgs> = {}>(args?: Subset<T, Customer$archiveFoldersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ArchiveFolderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stockItems<T extends Customer$stockItemsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$stockItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    pakbonnen<T extends Customer$pakbonnenArgs<ExtArgs> = {}>(args?: Subset<T, Customer$pakbonnenArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PakbonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7849,6 +9826,7 @@ export namespace Prisma {
     readonly color: FieldRef<"Customer", 'String'>
     readonly formSchema: FieldRef<"Customer", 'Json'>
     readonly publicToken: FieldRef<"Customer", 'String'>
+    readonly stockCountedAt: FieldRef<"Customer", 'DateTime'>
   }
     
 
@@ -8362,6 +10340,54 @@ export namespace Prisma {
   }
 
   /**
+   * Customer.stockItems
+   */
+  export type Customer$stockItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    where?: CustomerStockItemWhereInput
+    orderBy?: CustomerStockItemOrderByWithRelationInput | CustomerStockItemOrderByWithRelationInput[]
+    cursor?: CustomerStockItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CustomerStockItemScalarFieldEnum | CustomerStockItemScalarFieldEnum[]
+  }
+
+  /**
+   * Customer.pakbonnen
+   */
+  export type Customer$pakbonnenArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Pakbon
+     */
+    select?: PakbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Pakbon
+     */
+    omit?: PakbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PakbonInclude<ExtArgs> | null
+    where?: PakbonWhereInput
+    orderBy?: PakbonOrderByWithRelationInput | PakbonOrderByWithRelationInput[]
+    cursor?: PakbonWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PakbonScalarFieldEnum | PakbonScalarFieldEnum[]
+  }
+
+  /**
    * Customer without action
    */
   export type CustomerDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8377,6 +10403,2435 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: CustomerInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CustomerStockItem
+   */
+
+  export type AggregateCustomerStockItem = {
+    _count: CustomerStockItemCountAggregateOutputType | null
+    _avg: CustomerStockItemAvgAggregateOutputType | null
+    _sum: CustomerStockItemSumAggregateOutputType | null
+    _min: CustomerStockItemMinAggregateOutputType | null
+    _max: CustomerStockItemMaxAggregateOutputType | null
+  }
+
+  export type CustomerStockItemAvgAggregateOutputType = {
+    quantity: number | null
+    sortOrder: number | null
+  }
+
+  export type CustomerStockItemSumAggregateOutputType = {
+    quantity: number | null
+    sortOrder: number | null
+  }
+
+  export type CustomerStockItemMinAggregateOutputType = {
+    id: string | null
+    customerId: string | null
+    name: string | null
+    articleCode: string | null
+    brand: string | null
+    type: string | null
+    serialNumber: string | null
+    description: string | null
+    quantity: number | null
+    countedAt: Date | null
+    sortOrder: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    pakbonId: string | null
+  }
+
+  export type CustomerStockItemMaxAggregateOutputType = {
+    id: string | null
+    customerId: string | null
+    name: string | null
+    articleCode: string | null
+    brand: string | null
+    type: string | null
+    serialNumber: string | null
+    description: string | null
+    quantity: number | null
+    countedAt: Date | null
+    sortOrder: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    pakbonId: string | null
+  }
+
+  export type CustomerStockItemCountAggregateOutputType = {
+    id: number
+    customerId: number
+    name: number
+    articleCode: number
+    brand: number
+    type: number
+    serialNumber: number
+    description: number
+    quantity: number
+    countedAt: number
+    sortOrder: number
+    createdAt: number
+    updatedAt: number
+    pakbonId: number
+    _all: number
+  }
+
+
+  export type CustomerStockItemAvgAggregateInputType = {
+    quantity?: true
+    sortOrder?: true
+  }
+
+  export type CustomerStockItemSumAggregateInputType = {
+    quantity?: true
+    sortOrder?: true
+  }
+
+  export type CustomerStockItemMinAggregateInputType = {
+    id?: true
+    customerId?: true
+    name?: true
+    articleCode?: true
+    brand?: true
+    type?: true
+    serialNumber?: true
+    description?: true
+    quantity?: true
+    countedAt?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    pakbonId?: true
+  }
+
+  export type CustomerStockItemMaxAggregateInputType = {
+    id?: true
+    customerId?: true
+    name?: true
+    articleCode?: true
+    brand?: true
+    type?: true
+    serialNumber?: true
+    description?: true
+    quantity?: true
+    countedAt?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    pakbonId?: true
+  }
+
+  export type CustomerStockItemCountAggregateInputType = {
+    id?: true
+    customerId?: true
+    name?: true
+    articleCode?: true
+    brand?: true
+    type?: true
+    serialNumber?: true
+    description?: true
+    quantity?: true
+    countedAt?: true
+    sortOrder?: true
+    createdAt?: true
+    updatedAt?: true
+    pakbonId?: true
+    _all?: true
+  }
+
+  export type CustomerStockItemAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CustomerStockItem to aggregate.
+     */
+    where?: CustomerStockItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomerStockItems to fetch.
+     */
+    orderBy?: CustomerStockItemOrderByWithRelationInput | CustomerStockItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CustomerStockItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomerStockItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomerStockItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CustomerStockItems
+    **/
+    _count?: true | CustomerStockItemCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CustomerStockItemAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CustomerStockItemSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CustomerStockItemMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CustomerStockItemMaxAggregateInputType
+  }
+
+  export type GetCustomerStockItemAggregateType<T extends CustomerStockItemAggregateArgs> = {
+        [P in keyof T & keyof AggregateCustomerStockItem]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCustomerStockItem[P]>
+      : GetScalarType<T[P], AggregateCustomerStockItem[P]>
+  }
+
+
+
+
+  export type CustomerStockItemGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CustomerStockItemWhereInput
+    orderBy?: CustomerStockItemOrderByWithAggregationInput | CustomerStockItemOrderByWithAggregationInput[]
+    by: CustomerStockItemScalarFieldEnum[] | CustomerStockItemScalarFieldEnum
+    having?: CustomerStockItemScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CustomerStockItemCountAggregateInputType | true
+    _avg?: CustomerStockItemAvgAggregateInputType
+    _sum?: CustomerStockItemSumAggregateInputType
+    _min?: CustomerStockItemMinAggregateInputType
+    _max?: CustomerStockItemMaxAggregateInputType
+  }
+
+  export type CustomerStockItemGroupByOutputType = {
+    id: string
+    customerId: string
+    name: string
+    articleCode: string | null
+    brand: string | null
+    type: string | null
+    serialNumber: string | null
+    description: string | null
+    quantity: number
+    countedAt: Date | null
+    sortOrder: number
+    createdAt: Date
+    updatedAt: Date
+    pakbonId: string | null
+    _count: CustomerStockItemCountAggregateOutputType | null
+    _avg: CustomerStockItemAvgAggregateOutputType | null
+    _sum: CustomerStockItemSumAggregateOutputType | null
+    _min: CustomerStockItemMinAggregateOutputType | null
+    _max: CustomerStockItemMaxAggregateOutputType | null
+  }
+
+  type GetCustomerStockItemGroupByPayload<T extends CustomerStockItemGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CustomerStockItemGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CustomerStockItemGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CustomerStockItemGroupByOutputType[P]>
+            : GetScalarType<T[P], CustomerStockItemGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CustomerStockItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    customerId?: boolean
+    name?: boolean
+    articleCode?: boolean
+    brand?: boolean
+    type?: boolean
+    serialNumber?: boolean
+    description?: boolean
+    quantity?: boolean
+    countedAt?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    pakbonId?: boolean
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    movements?: boolean | CustomerStockItem$movementsArgs<ExtArgs>
+    pakbon?: boolean | CustomerStockItem$pakbonArgs<ExtArgs>
+    _count?: boolean | CustomerStockItemCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["customerStockItem"]>
+
+  export type CustomerStockItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    customerId?: boolean
+    name?: boolean
+    articleCode?: boolean
+    brand?: boolean
+    type?: boolean
+    serialNumber?: boolean
+    description?: boolean
+    quantity?: boolean
+    countedAt?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    pakbonId?: boolean
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    pakbon?: boolean | CustomerStockItem$pakbonArgs<ExtArgs>
+  }, ExtArgs["result"]["customerStockItem"]>
+
+  export type CustomerStockItemSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    customerId?: boolean
+    name?: boolean
+    articleCode?: boolean
+    brand?: boolean
+    type?: boolean
+    serialNumber?: boolean
+    description?: boolean
+    quantity?: boolean
+    countedAt?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    pakbonId?: boolean
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    pakbon?: boolean | CustomerStockItem$pakbonArgs<ExtArgs>
+  }, ExtArgs["result"]["customerStockItem"]>
+
+  export type CustomerStockItemSelectScalar = {
+    id?: boolean
+    customerId?: boolean
+    name?: boolean
+    articleCode?: boolean
+    brand?: boolean
+    type?: boolean
+    serialNumber?: boolean
+    description?: boolean
+    quantity?: boolean
+    countedAt?: boolean
+    sortOrder?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    pakbonId?: boolean
+  }
+
+  export type CustomerStockItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "name" | "articleCode" | "brand" | "type" | "serialNumber" | "description" | "quantity" | "countedAt" | "sortOrder" | "createdAt" | "updatedAt" | "pakbonId", ExtArgs["result"]["customerStockItem"]>
+  export type CustomerStockItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    movements?: boolean | CustomerStockItem$movementsArgs<ExtArgs>
+    pakbon?: boolean | CustomerStockItem$pakbonArgs<ExtArgs>
+    _count?: boolean | CustomerStockItemCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type CustomerStockItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    pakbon?: boolean | CustomerStockItem$pakbonArgs<ExtArgs>
+  }
+  export type CustomerStockItemIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    pakbon?: boolean | CustomerStockItem$pakbonArgs<ExtArgs>
+  }
+
+  export type $CustomerStockItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CustomerStockItem"
+    objects: {
+      customer: Prisma.$CustomerPayload<ExtArgs>
+      movements: Prisma.$CustomerStockMovementPayload<ExtArgs>[]
+      pakbon: Prisma.$PakbonPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      customerId: string
+      name: string
+      articleCode: string | null
+      brand: string | null
+      type: string | null
+      serialNumber: string | null
+      description: string | null
+      quantity: number
+      countedAt: Date | null
+      sortOrder: number
+      createdAt: Date
+      updatedAt: Date
+      pakbonId: string | null
+    }, ExtArgs["result"]["customerStockItem"]>
+    composites: {}
+  }
+
+  type CustomerStockItemGetPayload<S extends boolean | null | undefined | CustomerStockItemDefaultArgs> = $Result.GetResult<Prisma.$CustomerStockItemPayload, S>
+
+  type CustomerStockItemCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CustomerStockItemFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CustomerStockItemCountAggregateInputType | true
+    }
+
+  export interface CustomerStockItemDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CustomerStockItem'], meta: { name: 'CustomerStockItem' } }
+    /**
+     * Find zero or one CustomerStockItem that matches the filter.
+     * @param {CustomerStockItemFindUniqueArgs} args - Arguments to find a CustomerStockItem
+     * @example
+     * // Get one CustomerStockItem
+     * const customerStockItem = await prisma.customerStockItem.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CustomerStockItemFindUniqueArgs>(args: SelectSubset<T, CustomerStockItemFindUniqueArgs<ExtArgs>>): Prisma__CustomerStockItemClient<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CustomerStockItem that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CustomerStockItemFindUniqueOrThrowArgs} args - Arguments to find a CustomerStockItem
+     * @example
+     * // Get one CustomerStockItem
+     * const customerStockItem = await prisma.customerStockItem.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CustomerStockItemFindUniqueOrThrowArgs>(args: SelectSubset<T, CustomerStockItemFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CustomerStockItemClient<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CustomerStockItem that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockItemFindFirstArgs} args - Arguments to find a CustomerStockItem
+     * @example
+     * // Get one CustomerStockItem
+     * const customerStockItem = await prisma.customerStockItem.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CustomerStockItemFindFirstArgs>(args?: SelectSubset<T, CustomerStockItemFindFirstArgs<ExtArgs>>): Prisma__CustomerStockItemClient<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CustomerStockItem that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockItemFindFirstOrThrowArgs} args - Arguments to find a CustomerStockItem
+     * @example
+     * // Get one CustomerStockItem
+     * const customerStockItem = await prisma.customerStockItem.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CustomerStockItemFindFirstOrThrowArgs>(args?: SelectSubset<T, CustomerStockItemFindFirstOrThrowArgs<ExtArgs>>): Prisma__CustomerStockItemClient<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CustomerStockItems that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockItemFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CustomerStockItems
+     * const customerStockItems = await prisma.customerStockItem.findMany()
+     * 
+     * // Get first 10 CustomerStockItems
+     * const customerStockItems = await prisma.customerStockItem.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const customerStockItemWithIdOnly = await prisma.customerStockItem.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CustomerStockItemFindManyArgs>(args?: SelectSubset<T, CustomerStockItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CustomerStockItem.
+     * @param {CustomerStockItemCreateArgs} args - Arguments to create a CustomerStockItem.
+     * @example
+     * // Create one CustomerStockItem
+     * const CustomerStockItem = await prisma.customerStockItem.create({
+     *   data: {
+     *     // ... data to create a CustomerStockItem
+     *   }
+     * })
+     * 
+     */
+    create<T extends CustomerStockItemCreateArgs>(args: SelectSubset<T, CustomerStockItemCreateArgs<ExtArgs>>): Prisma__CustomerStockItemClient<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CustomerStockItems.
+     * @param {CustomerStockItemCreateManyArgs} args - Arguments to create many CustomerStockItems.
+     * @example
+     * // Create many CustomerStockItems
+     * const customerStockItem = await prisma.customerStockItem.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CustomerStockItemCreateManyArgs>(args?: SelectSubset<T, CustomerStockItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CustomerStockItems and returns the data saved in the database.
+     * @param {CustomerStockItemCreateManyAndReturnArgs} args - Arguments to create many CustomerStockItems.
+     * @example
+     * // Create many CustomerStockItems
+     * const customerStockItem = await prisma.customerStockItem.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CustomerStockItems and only return the `id`
+     * const customerStockItemWithIdOnly = await prisma.customerStockItem.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CustomerStockItemCreateManyAndReturnArgs>(args?: SelectSubset<T, CustomerStockItemCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CustomerStockItem.
+     * @param {CustomerStockItemDeleteArgs} args - Arguments to delete one CustomerStockItem.
+     * @example
+     * // Delete one CustomerStockItem
+     * const CustomerStockItem = await prisma.customerStockItem.delete({
+     *   where: {
+     *     // ... filter to delete one CustomerStockItem
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CustomerStockItemDeleteArgs>(args: SelectSubset<T, CustomerStockItemDeleteArgs<ExtArgs>>): Prisma__CustomerStockItemClient<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CustomerStockItem.
+     * @param {CustomerStockItemUpdateArgs} args - Arguments to update one CustomerStockItem.
+     * @example
+     * // Update one CustomerStockItem
+     * const customerStockItem = await prisma.customerStockItem.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CustomerStockItemUpdateArgs>(args: SelectSubset<T, CustomerStockItemUpdateArgs<ExtArgs>>): Prisma__CustomerStockItemClient<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CustomerStockItems.
+     * @param {CustomerStockItemDeleteManyArgs} args - Arguments to filter CustomerStockItems to delete.
+     * @example
+     * // Delete a few CustomerStockItems
+     * const { count } = await prisma.customerStockItem.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CustomerStockItemDeleteManyArgs>(args?: SelectSubset<T, CustomerStockItemDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CustomerStockItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockItemUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CustomerStockItems
+     * const customerStockItem = await prisma.customerStockItem.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CustomerStockItemUpdateManyArgs>(args: SelectSubset<T, CustomerStockItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CustomerStockItems and returns the data updated in the database.
+     * @param {CustomerStockItemUpdateManyAndReturnArgs} args - Arguments to update many CustomerStockItems.
+     * @example
+     * // Update many CustomerStockItems
+     * const customerStockItem = await prisma.customerStockItem.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CustomerStockItems and only return the `id`
+     * const customerStockItemWithIdOnly = await prisma.customerStockItem.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CustomerStockItemUpdateManyAndReturnArgs>(args: SelectSubset<T, CustomerStockItemUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CustomerStockItem.
+     * @param {CustomerStockItemUpsertArgs} args - Arguments to update or create a CustomerStockItem.
+     * @example
+     * // Update or create a CustomerStockItem
+     * const customerStockItem = await prisma.customerStockItem.upsert({
+     *   create: {
+     *     // ... data to create a CustomerStockItem
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CustomerStockItem we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CustomerStockItemUpsertArgs>(args: SelectSubset<T, CustomerStockItemUpsertArgs<ExtArgs>>): Prisma__CustomerStockItemClient<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CustomerStockItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockItemCountArgs} args - Arguments to filter CustomerStockItems to count.
+     * @example
+     * // Count the number of CustomerStockItems
+     * const count = await prisma.customerStockItem.count({
+     *   where: {
+     *     // ... the filter for the CustomerStockItems we want to count
+     *   }
+     * })
+    **/
+    count<T extends CustomerStockItemCountArgs>(
+      args?: Subset<T, CustomerStockItemCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CustomerStockItemCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CustomerStockItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockItemAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CustomerStockItemAggregateArgs>(args: Subset<T, CustomerStockItemAggregateArgs>): Prisma.PrismaPromise<GetCustomerStockItemAggregateType<T>>
+
+    /**
+     * Group by CustomerStockItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockItemGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CustomerStockItemGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CustomerStockItemGroupByArgs['orderBy'] }
+        : { orderBy?: CustomerStockItemGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CustomerStockItemGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCustomerStockItemGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CustomerStockItem model
+   */
+  readonly fields: CustomerStockItemFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CustomerStockItem.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CustomerStockItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    customer<T extends CustomerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerDefaultArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    movements<T extends CustomerStockItem$movementsArgs<ExtArgs> = {}>(args?: Subset<T, CustomerStockItem$movementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    pakbon<T extends CustomerStockItem$pakbonArgs<ExtArgs> = {}>(args?: Subset<T, CustomerStockItem$pakbonArgs<ExtArgs>>): Prisma__PakbonClient<$Result.GetResult<Prisma.$PakbonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CustomerStockItem model
+   */
+  interface CustomerStockItemFieldRefs {
+    readonly id: FieldRef<"CustomerStockItem", 'String'>
+    readonly customerId: FieldRef<"CustomerStockItem", 'String'>
+    readonly name: FieldRef<"CustomerStockItem", 'String'>
+    readonly articleCode: FieldRef<"CustomerStockItem", 'String'>
+    readonly brand: FieldRef<"CustomerStockItem", 'String'>
+    readonly type: FieldRef<"CustomerStockItem", 'String'>
+    readonly serialNumber: FieldRef<"CustomerStockItem", 'String'>
+    readonly description: FieldRef<"CustomerStockItem", 'String'>
+    readonly quantity: FieldRef<"CustomerStockItem", 'Int'>
+    readonly countedAt: FieldRef<"CustomerStockItem", 'DateTime'>
+    readonly sortOrder: FieldRef<"CustomerStockItem", 'Int'>
+    readonly createdAt: FieldRef<"CustomerStockItem", 'DateTime'>
+    readonly updatedAt: FieldRef<"CustomerStockItem", 'DateTime'>
+    readonly pakbonId: FieldRef<"CustomerStockItem", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CustomerStockItem findUnique
+   */
+  export type CustomerStockItemFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockItem to fetch.
+     */
+    where: CustomerStockItemWhereUniqueInput
+  }
+
+  /**
+   * CustomerStockItem findUniqueOrThrow
+   */
+  export type CustomerStockItemFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockItem to fetch.
+     */
+    where: CustomerStockItemWhereUniqueInput
+  }
+
+  /**
+   * CustomerStockItem findFirst
+   */
+  export type CustomerStockItemFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockItem to fetch.
+     */
+    where?: CustomerStockItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomerStockItems to fetch.
+     */
+    orderBy?: CustomerStockItemOrderByWithRelationInput | CustomerStockItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CustomerStockItems.
+     */
+    cursor?: CustomerStockItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomerStockItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomerStockItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CustomerStockItems.
+     */
+    distinct?: CustomerStockItemScalarFieldEnum | CustomerStockItemScalarFieldEnum[]
+  }
+
+  /**
+   * CustomerStockItem findFirstOrThrow
+   */
+  export type CustomerStockItemFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockItem to fetch.
+     */
+    where?: CustomerStockItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomerStockItems to fetch.
+     */
+    orderBy?: CustomerStockItemOrderByWithRelationInput | CustomerStockItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CustomerStockItems.
+     */
+    cursor?: CustomerStockItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomerStockItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomerStockItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CustomerStockItems.
+     */
+    distinct?: CustomerStockItemScalarFieldEnum | CustomerStockItemScalarFieldEnum[]
+  }
+
+  /**
+   * CustomerStockItem findMany
+   */
+  export type CustomerStockItemFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockItems to fetch.
+     */
+    where?: CustomerStockItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomerStockItems to fetch.
+     */
+    orderBy?: CustomerStockItemOrderByWithRelationInput | CustomerStockItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CustomerStockItems.
+     */
+    cursor?: CustomerStockItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomerStockItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomerStockItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CustomerStockItems.
+     */
+    distinct?: CustomerStockItemScalarFieldEnum | CustomerStockItemScalarFieldEnum[]
+  }
+
+  /**
+   * CustomerStockItem create
+   */
+  export type CustomerStockItemCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CustomerStockItem.
+     */
+    data: XOR<CustomerStockItemCreateInput, CustomerStockItemUncheckedCreateInput>
+  }
+
+  /**
+   * CustomerStockItem createMany
+   */
+  export type CustomerStockItemCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CustomerStockItems.
+     */
+    data: CustomerStockItemCreateManyInput | CustomerStockItemCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CustomerStockItem createManyAndReturn
+   */
+  export type CustomerStockItemCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * The data used to create many CustomerStockItems.
+     */
+    data: CustomerStockItemCreateManyInput | CustomerStockItemCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CustomerStockItem update
+   */
+  export type CustomerStockItemUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CustomerStockItem.
+     */
+    data: XOR<CustomerStockItemUpdateInput, CustomerStockItemUncheckedUpdateInput>
+    /**
+     * Choose, which CustomerStockItem to update.
+     */
+    where: CustomerStockItemWhereUniqueInput
+  }
+
+  /**
+   * CustomerStockItem updateMany
+   */
+  export type CustomerStockItemUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CustomerStockItems.
+     */
+    data: XOR<CustomerStockItemUpdateManyMutationInput, CustomerStockItemUncheckedUpdateManyInput>
+    /**
+     * Filter which CustomerStockItems to update
+     */
+    where?: CustomerStockItemWhereInput
+    /**
+     * Limit how many CustomerStockItems to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CustomerStockItem updateManyAndReturn
+   */
+  export type CustomerStockItemUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * The data used to update CustomerStockItems.
+     */
+    data: XOR<CustomerStockItemUpdateManyMutationInput, CustomerStockItemUncheckedUpdateManyInput>
+    /**
+     * Filter which CustomerStockItems to update
+     */
+    where?: CustomerStockItemWhereInput
+    /**
+     * Limit how many CustomerStockItems to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CustomerStockItem upsert
+   */
+  export type CustomerStockItemUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CustomerStockItem to update in case it exists.
+     */
+    where: CustomerStockItemWhereUniqueInput
+    /**
+     * In case the CustomerStockItem found by the `where` argument doesn't exist, create a new CustomerStockItem with this data.
+     */
+    create: XOR<CustomerStockItemCreateInput, CustomerStockItemUncheckedCreateInput>
+    /**
+     * In case the CustomerStockItem was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CustomerStockItemUpdateInput, CustomerStockItemUncheckedUpdateInput>
+  }
+
+  /**
+   * CustomerStockItem delete
+   */
+  export type CustomerStockItemDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    /**
+     * Filter which CustomerStockItem to delete.
+     */
+    where: CustomerStockItemWhereUniqueInput
+  }
+
+  /**
+   * CustomerStockItem deleteMany
+   */
+  export type CustomerStockItemDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CustomerStockItems to delete
+     */
+    where?: CustomerStockItemWhereInput
+    /**
+     * Limit how many CustomerStockItems to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CustomerStockItem.movements
+   */
+  export type CustomerStockItem$movementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    where?: CustomerStockMovementWhereInput
+    orderBy?: CustomerStockMovementOrderByWithRelationInput | CustomerStockMovementOrderByWithRelationInput[]
+    cursor?: CustomerStockMovementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CustomerStockMovementScalarFieldEnum | CustomerStockMovementScalarFieldEnum[]
+  }
+
+  /**
+   * CustomerStockItem.pakbon
+   */
+  export type CustomerStockItem$pakbonArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Pakbon
+     */
+    select?: PakbonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Pakbon
+     */
+    omit?: PakbonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PakbonInclude<ExtArgs> | null
+    where?: PakbonWhereInput
+  }
+
+  /**
+   * CustomerStockItem without action
+   */
+  export type CustomerStockItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CustomerStockMovement
+   */
+
+  export type AggregateCustomerStockMovement = {
+    _count: CustomerStockMovementCountAggregateOutputType | null
+    _avg: CustomerStockMovementAvgAggregateOutputType | null
+    _sum: CustomerStockMovementSumAggregateOutputType | null
+    _min: CustomerStockMovementMinAggregateOutputType | null
+    _max: CustomerStockMovementMaxAggregateOutputType | null
+  }
+
+  export type CustomerStockMovementAvgAggregateOutputType = {
+    delta: number | null
+    quantityAfter: number | null
+  }
+
+  export type CustomerStockMovementSumAggregateOutputType = {
+    delta: number | null
+    quantityAfter: number | null
+  }
+
+  export type CustomerStockMovementMinAggregateOutputType = {
+    id: string | null
+    itemId: string | null
+    delta: number | null
+    quantityAfter: number | null
+    destination: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type CustomerStockMovementMaxAggregateOutputType = {
+    id: string | null
+    itemId: string | null
+    delta: number | null
+    quantityAfter: number | null
+    destination: string | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type CustomerStockMovementCountAggregateOutputType = {
+    id: number
+    itemId: number
+    delta: number
+    quantityAfter: number
+    destination: number
+    createdById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type CustomerStockMovementAvgAggregateInputType = {
+    delta?: true
+    quantityAfter?: true
+  }
+
+  export type CustomerStockMovementSumAggregateInputType = {
+    delta?: true
+    quantityAfter?: true
+  }
+
+  export type CustomerStockMovementMinAggregateInputType = {
+    id?: true
+    itemId?: true
+    delta?: true
+    quantityAfter?: true
+    destination?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type CustomerStockMovementMaxAggregateInputType = {
+    id?: true
+    itemId?: true
+    delta?: true
+    quantityAfter?: true
+    destination?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type CustomerStockMovementCountAggregateInputType = {
+    id?: true
+    itemId?: true
+    delta?: true
+    quantityAfter?: true
+    destination?: true
+    createdById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type CustomerStockMovementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CustomerStockMovement to aggregate.
+     */
+    where?: CustomerStockMovementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomerStockMovements to fetch.
+     */
+    orderBy?: CustomerStockMovementOrderByWithRelationInput | CustomerStockMovementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CustomerStockMovementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomerStockMovements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomerStockMovements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CustomerStockMovements
+    **/
+    _count?: true | CustomerStockMovementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CustomerStockMovementAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CustomerStockMovementSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CustomerStockMovementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CustomerStockMovementMaxAggregateInputType
+  }
+
+  export type GetCustomerStockMovementAggregateType<T extends CustomerStockMovementAggregateArgs> = {
+        [P in keyof T & keyof AggregateCustomerStockMovement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCustomerStockMovement[P]>
+      : GetScalarType<T[P], AggregateCustomerStockMovement[P]>
+  }
+
+
+
+
+  export type CustomerStockMovementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CustomerStockMovementWhereInput
+    orderBy?: CustomerStockMovementOrderByWithAggregationInput | CustomerStockMovementOrderByWithAggregationInput[]
+    by: CustomerStockMovementScalarFieldEnum[] | CustomerStockMovementScalarFieldEnum
+    having?: CustomerStockMovementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CustomerStockMovementCountAggregateInputType | true
+    _avg?: CustomerStockMovementAvgAggregateInputType
+    _sum?: CustomerStockMovementSumAggregateInputType
+    _min?: CustomerStockMovementMinAggregateInputType
+    _max?: CustomerStockMovementMaxAggregateInputType
+  }
+
+  export type CustomerStockMovementGroupByOutputType = {
+    id: string
+    itemId: string
+    delta: number
+    quantityAfter: number
+    destination: string | null
+    createdById: string | null
+    createdAt: Date
+    _count: CustomerStockMovementCountAggregateOutputType | null
+    _avg: CustomerStockMovementAvgAggregateOutputType | null
+    _sum: CustomerStockMovementSumAggregateOutputType | null
+    _min: CustomerStockMovementMinAggregateOutputType | null
+    _max: CustomerStockMovementMaxAggregateOutputType | null
+  }
+
+  type GetCustomerStockMovementGroupByPayload<T extends CustomerStockMovementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CustomerStockMovementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CustomerStockMovementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CustomerStockMovementGroupByOutputType[P]>
+            : GetScalarType<T[P], CustomerStockMovementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CustomerStockMovementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    itemId?: boolean
+    delta?: boolean
+    quantityAfter?: boolean
+    destination?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    item?: boolean | CustomerStockItemDefaultArgs<ExtArgs>
+    createdBy?: boolean | CustomerStockMovement$createdByArgs<ExtArgs>
+  }, ExtArgs["result"]["customerStockMovement"]>
+
+  export type CustomerStockMovementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    itemId?: boolean
+    delta?: boolean
+    quantityAfter?: boolean
+    destination?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    item?: boolean | CustomerStockItemDefaultArgs<ExtArgs>
+    createdBy?: boolean | CustomerStockMovement$createdByArgs<ExtArgs>
+  }, ExtArgs["result"]["customerStockMovement"]>
+
+  export type CustomerStockMovementSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    itemId?: boolean
+    delta?: boolean
+    quantityAfter?: boolean
+    destination?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    item?: boolean | CustomerStockItemDefaultArgs<ExtArgs>
+    createdBy?: boolean | CustomerStockMovement$createdByArgs<ExtArgs>
+  }, ExtArgs["result"]["customerStockMovement"]>
+
+  export type CustomerStockMovementSelectScalar = {
+    id?: boolean
+    itemId?: boolean
+    delta?: boolean
+    quantityAfter?: boolean
+    destination?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }
+
+  export type CustomerStockMovementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "itemId" | "delta" | "quantityAfter" | "destination" | "createdById" | "createdAt", ExtArgs["result"]["customerStockMovement"]>
+  export type CustomerStockMovementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    item?: boolean | CustomerStockItemDefaultArgs<ExtArgs>
+    createdBy?: boolean | CustomerStockMovement$createdByArgs<ExtArgs>
+  }
+  export type CustomerStockMovementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    item?: boolean | CustomerStockItemDefaultArgs<ExtArgs>
+    createdBy?: boolean | CustomerStockMovement$createdByArgs<ExtArgs>
+  }
+  export type CustomerStockMovementIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    item?: boolean | CustomerStockItemDefaultArgs<ExtArgs>
+    createdBy?: boolean | CustomerStockMovement$createdByArgs<ExtArgs>
+  }
+
+  export type $CustomerStockMovementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CustomerStockMovement"
+    objects: {
+      item: Prisma.$CustomerStockItemPayload<ExtArgs>
+      createdBy: Prisma.$UserPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      itemId: string
+      delta: number
+      quantityAfter: number
+      destination: string | null
+      createdById: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["customerStockMovement"]>
+    composites: {}
+  }
+
+  type CustomerStockMovementGetPayload<S extends boolean | null | undefined | CustomerStockMovementDefaultArgs> = $Result.GetResult<Prisma.$CustomerStockMovementPayload, S>
+
+  type CustomerStockMovementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CustomerStockMovementFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CustomerStockMovementCountAggregateInputType | true
+    }
+
+  export interface CustomerStockMovementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CustomerStockMovement'], meta: { name: 'CustomerStockMovement' } }
+    /**
+     * Find zero or one CustomerStockMovement that matches the filter.
+     * @param {CustomerStockMovementFindUniqueArgs} args - Arguments to find a CustomerStockMovement
+     * @example
+     * // Get one CustomerStockMovement
+     * const customerStockMovement = await prisma.customerStockMovement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CustomerStockMovementFindUniqueArgs>(args: SelectSubset<T, CustomerStockMovementFindUniqueArgs<ExtArgs>>): Prisma__CustomerStockMovementClient<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CustomerStockMovement that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CustomerStockMovementFindUniqueOrThrowArgs} args - Arguments to find a CustomerStockMovement
+     * @example
+     * // Get one CustomerStockMovement
+     * const customerStockMovement = await prisma.customerStockMovement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CustomerStockMovementFindUniqueOrThrowArgs>(args: SelectSubset<T, CustomerStockMovementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CustomerStockMovementClient<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CustomerStockMovement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockMovementFindFirstArgs} args - Arguments to find a CustomerStockMovement
+     * @example
+     * // Get one CustomerStockMovement
+     * const customerStockMovement = await prisma.customerStockMovement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CustomerStockMovementFindFirstArgs>(args?: SelectSubset<T, CustomerStockMovementFindFirstArgs<ExtArgs>>): Prisma__CustomerStockMovementClient<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CustomerStockMovement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockMovementFindFirstOrThrowArgs} args - Arguments to find a CustomerStockMovement
+     * @example
+     * // Get one CustomerStockMovement
+     * const customerStockMovement = await prisma.customerStockMovement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CustomerStockMovementFindFirstOrThrowArgs>(args?: SelectSubset<T, CustomerStockMovementFindFirstOrThrowArgs<ExtArgs>>): Prisma__CustomerStockMovementClient<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CustomerStockMovements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockMovementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CustomerStockMovements
+     * const customerStockMovements = await prisma.customerStockMovement.findMany()
+     * 
+     * // Get first 10 CustomerStockMovements
+     * const customerStockMovements = await prisma.customerStockMovement.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const customerStockMovementWithIdOnly = await prisma.customerStockMovement.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CustomerStockMovementFindManyArgs>(args?: SelectSubset<T, CustomerStockMovementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CustomerStockMovement.
+     * @param {CustomerStockMovementCreateArgs} args - Arguments to create a CustomerStockMovement.
+     * @example
+     * // Create one CustomerStockMovement
+     * const CustomerStockMovement = await prisma.customerStockMovement.create({
+     *   data: {
+     *     // ... data to create a CustomerStockMovement
+     *   }
+     * })
+     * 
+     */
+    create<T extends CustomerStockMovementCreateArgs>(args: SelectSubset<T, CustomerStockMovementCreateArgs<ExtArgs>>): Prisma__CustomerStockMovementClient<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CustomerStockMovements.
+     * @param {CustomerStockMovementCreateManyArgs} args - Arguments to create many CustomerStockMovements.
+     * @example
+     * // Create many CustomerStockMovements
+     * const customerStockMovement = await prisma.customerStockMovement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CustomerStockMovementCreateManyArgs>(args?: SelectSubset<T, CustomerStockMovementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CustomerStockMovements and returns the data saved in the database.
+     * @param {CustomerStockMovementCreateManyAndReturnArgs} args - Arguments to create many CustomerStockMovements.
+     * @example
+     * // Create many CustomerStockMovements
+     * const customerStockMovement = await prisma.customerStockMovement.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CustomerStockMovements and only return the `id`
+     * const customerStockMovementWithIdOnly = await prisma.customerStockMovement.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CustomerStockMovementCreateManyAndReturnArgs>(args?: SelectSubset<T, CustomerStockMovementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CustomerStockMovement.
+     * @param {CustomerStockMovementDeleteArgs} args - Arguments to delete one CustomerStockMovement.
+     * @example
+     * // Delete one CustomerStockMovement
+     * const CustomerStockMovement = await prisma.customerStockMovement.delete({
+     *   where: {
+     *     // ... filter to delete one CustomerStockMovement
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CustomerStockMovementDeleteArgs>(args: SelectSubset<T, CustomerStockMovementDeleteArgs<ExtArgs>>): Prisma__CustomerStockMovementClient<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CustomerStockMovement.
+     * @param {CustomerStockMovementUpdateArgs} args - Arguments to update one CustomerStockMovement.
+     * @example
+     * // Update one CustomerStockMovement
+     * const customerStockMovement = await prisma.customerStockMovement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CustomerStockMovementUpdateArgs>(args: SelectSubset<T, CustomerStockMovementUpdateArgs<ExtArgs>>): Prisma__CustomerStockMovementClient<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CustomerStockMovements.
+     * @param {CustomerStockMovementDeleteManyArgs} args - Arguments to filter CustomerStockMovements to delete.
+     * @example
+     * // Delete a few CustomerStockMovements
+     * const { count } = await prisma.customerStockMovement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CustomerStockMovementDeleteManyArgs>(args?: SelectSubset<T, CustomerStockMovementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CustomerStockMovements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockMovementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CustomerStockMovements
+     * const customerStockMovement = await prisma.customerStockMovement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CustomerStockMovementUpdateManyArgs>(args: SelectSubset<T, CustomerStockMovementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CustomerStockMovements and returns the data updated in the database.
+     * @param {CustomerStockMovementUpdateManyAndReturnArgs} args - Arguments to update many CustomerStockMovements.
+     * @example
+     * // Update many CustomerStockMovements
+     * const customerStockMovement = await prisma.customerStockMovement.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CustomerStockMovements and only return the `id`
+     * const customerStockMovementWithIdOnly = await prisma.customerStockMovement.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CustomerStockMovementUpdateManyAndReturnArgs>(args: SelectSubset<T, CustomerStockMovementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CustomerStockMovement.
+     * @param {CustomerStockMovementUpsertArgs} args - Arguments to update or create a CustomerStockMovement.
+     * @example
+     * // Update or create a CustomerStockMovement
+     * const customerStockMovement = await prisma.customerStockMovement.upsert({
+     *   create: {
+     *     // ... data to create a CustomerStockMovement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CustomerStockMovement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CustomerStockMovementUpsertArgs>(args: SelectSubset<T, CustomerStockMovementUpsertArgs<ExtArgs>>): Prisma__CustomerStockMovementClient<$Result.GetResult<Prisma.$CustomerStockMovementPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CustomerStockMovements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockMovementCountArgs} args - Arguments to filter CustomerStockMovements to count.
+     * @example
+     * // Count the number of CustomerStockMovements
+     * const count = await prisma.customerStockMovement.count({
+     *   where: {
+     *     // ... the filter for the CustomerStockMovements we want to count
+     *   }
+     * })
+    **/
+    count<T extends CustomerStockMovementCountArgs>(
+      args?: Subset<T, CustomerStockMovementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CustomerStockMovementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CustomerStockMovement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockMovementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CustomerStockMovementAggregateArgs>(args: Subset<T, CustomerStockMovementAggregateArgs>): Prisma.PrismaPromise<GetCustomerStockMovementAggregateType<T>>
+
+    /**
+     * Group by CustomerStockMovement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CustomerStockMovementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CustomerStockMovementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CustomerStockMovementGroupByArgs['orderBy'] }
+        : { orderBy?: CustomerStockMovementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CustomerStockMovementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCustomerStockMovementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CustomerStockMovement model
+   */
+  readonly fields: CustomerStockMovementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CustomerStockMovement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CustomerStockMovementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    item<T extends CustomerStockItemDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerStockItemDefaultArgs<ExtArgs>>): Prisma__CustomerStockItemClient<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    createdBy<T extends CustomerStockMovement$createdByArgs<ExtArgs> = {}>(args?: Subset<T, CustomerStockMovement$createdByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CustomerStockMovement model
+   */
+  interface CustomerStockMovementFieldRefs {
+    readonly id: FieldRef<"CustomerStockMovement", 'String'>
+    readonly itemId: FieldRef<"CustomerStockMovement", 'String'>
+    readonly delta: FieldRef<"CustomerStockMovement", 'Int'>
+    readonly quantityAfter: FieldRef<"CustomerStockMovement", 'Int'>
+    readonly destination: FieldRef<"CustomerStockMovement", 'String'>
+    readonly createdById: FieldRef<"CustomerStockMovement", 'String'>
+    readonly createdAt: FieldRef<"CustomerStockMovement", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CustomerStockMovement findUnique
+   */
+  export type CustomerStockMovementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockMovement to fetch.
+     */
+    where: CustomerStockMovementWhereUniqueInput
+  }
+
+  /**
+   * CustomerStockMovement findUniqueOrThrow
+   */
+  export type CustomerStockMovementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockMovement to fetch.
+     */
+    where: CustomerStockMovementWhereUniqueInput
+  }
+
+  /**
+   * CustomerStockMovement findFirst
+   */
+  export type CustomerStockMovementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockMovement to fetch.
+     */
+    where?: CustomerStockMovementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomerStockMovements to fetch.
+     */
+    orderBy?: CustomerStockMovementOrderByWithRelationInput | CustomerStockMovementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CustomerStockMovements.
+     */
+    cursor?: CustomerStockMovementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomerStockMovements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomerStockMovements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CustomerStockMovements.
+     */
+    distinct?: CustomerStockMovementScalarFieldEnum | CustomerStockMovementScalarFieldEnum[]
+  }
+
+  /**
+   * CustomerStockMovement findFirstOrThrow
+   */
+  export type CustomerStockMovementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockMovement to fetch.
+     */
+    where?: CustomerStockMovementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomerStockMovements to fetch.
+     */
+    orderBy?: CustomerStockMovementOrderByWithRelationInput | CustomerStockMovementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CustomerStockMovements.
+     */
+    cursor?: CustomerStockMovementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomerStockMovements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomerStockMovements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CustomerStockMovements.
+     */
+    distinct?: CustomerStockMovementScalarFieldEnum | CustomerStockMovementScalarFieldEnum[]
+  }
+
+  /**
+   * CustomerStockMovement findMany
+   */
+  export type CustomerStockMovementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    /**
+     * Filter, which CustomerStockMovements to fetch.
+     */
+    where?: CustomerStockMovementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CustomerStockMovements to fetch.
+     */
+    orderBy?: CustomerStockMovementOrderByWithRelationInput | CustomerStockMovementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CustomerStockMovements.
+     */
+    cursor?: CustomerStockMovementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CustomerStockMovements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CustomerStockMovements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CustomerStockMovements.
+     */
+    distinct?: CustomerStockMovementScalarFieldEnum | CustomerStockMovementScalarFieldEnum[]
+  }
+
+  /**
+   * CustomerStockMovement create
+   */
+  export type CustomerStockMovementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CustomerStockMovement.
+     */
+    data: XOR<CustomerStockMovementCreateInput, CustomerStockMovementUncheckedCreateInput>
+  }
+
+  /**
+   * CustomerStockMovement createMany
+   */
+  export type CustomerStockMovementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CustomerStockMovements.
+     */
+    data: CustomerStockMovementCreateManyInput | CustomerStockMovementCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CustomerStockMovement createManyAndReturn
+   */
+  export type CustomerStockMovementCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * The data used to create many CustomerStockMovements.
+     */
+    data: CustomerStockMovementCreateManyInput | CustomerStockMovementCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CustomerStockMovement update
+   */
+  export type CustomerStockMovementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CustomerStockMovement.
+     */
+    data: XOR<CustomerStockMovementUpdateInput, CustomerStockMovementUncheckedUpdateInput>
+    /**
+     * Choose, which CustomerStockMovement to update.
+     */
+    where: CustomerStockMovementWhereUniqueInput
+  }
+
+  /**
+   * CustomerStockMovement updateMany
+   */
+  export type CustomerStockMovementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CustomerStockMovements.
+     */
+    data: XOR<CustomerStockMovementUpdateManyMutationInput, CustomerStockMovementUncheckedUpdateManyInput>
+    /**
+     * Filter which CustomerStockMovements to update
+     */
+    where?: CustomerStockMovementWhereInput
+    /**
+     * Limit how many CustomerStockMovements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CustomerStockMovement updateManyAndReturn
+   */
+  export type CustomerStockMovementUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * The data used to update CustomerStockMovements.
+     */
+    data: XOR<CustomerStockMovementUpdateManyMutationInput, CustomerStockMovementUncheckedUpdateManyInput>
+    /**
+     * Filter which CustomerStockMovements to update
+     */
+    where?: CustomerStockMovementWhereInput
+    /**
+     * Limit how many CustomerStockMovements to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CustomerStockMovement upsert
+   */
+  export type CustomerStockMovementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CustomerStockMovement to update in case it exists.
+     */
+    where: CustomerStockMovementWhereUniqueInput
+    /**
+     * In case the CustomerStockMovement found by the `where` argument doesn't exist, create a new CustomerStockMovement with this data.
+     */
+    create: XOR<CustomerStockMovementCreateInput, CustomerStockMovementUncheckedCreateInput>
+    /**
+     * In case the CustomerStockMovement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CustomerStockMovementUpdateInput, CustomerStockMovementUncheckedUpdateInput>
+  }
+
+  /**
+   * CustomerStockMovement delete
+   */
+  export type CustomerStockMovementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
+    /**
+     * Filter which CustomerStockMovement to delete.
+     */
+    where: CustomerStockMovementWhereUniqueInput
+  }
+
+  /**
+   * CustomerStockMovement deleteMany
+   */
+  export type CustomerStockMovementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CustomerStockMovements to delete
+     */
+    where?: CustomerStockMovementWhereInput
+    /**
+     * Limit how many CustomerStockMovements to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CustomerStockMovement.createdBy
+   */
+  export type CustomerStockMovement$createdByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * CustomerStockMovement without action
+   */
+  export type CustomerStockMovementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockMovement
+     */
+    select?: CustomerStockMovementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockMovement
+     */
+    omit?: CustomerStockMovementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockMovementInclude<ExtArgs> | null
   }
 
 
@@ -10824,6 +15279,7 @@ export namespace Prisma {
     termijn2Factuurnummer: string | null
     termijn3Factuurnummer: string | null
     termijn4Factuurnummer: string | null
+    billingType: string | null
     intakeTekst: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -10860,6 +15316,7 @@ export namespace Prisma {
     termijn2Factuurnummer: string | null
     termijn3Factuurnummer: string | null
     termijn4Factuurnummer: string | null
+    billingType: string | null
     intakeTekst: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -10896,6 +15353,7 @@ export namespace Prisma {
     termijn2Factuurnummer: number
     termijn3Factuurnummer: number
     termijn4Factuurnummer: number
+    billingType: number
     intakeTekst: number
     createdAt: number
     updatedAt: number
@@ -10946,6 +15404,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: true
     termijn3Factuurnummer?: true
     termijn4Factuurnummer?: true
+    billingType?: true
     intakeTekst?: true
     createdAt?: true
     updatedAt?: true
@@ -10982,6 +15441,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: true
     termijn3Factuurnummer?: true
     termijn4Factuurnummer?: true
+    billingType?: true
     intakeTekst?: true
     createdAt?: true
     updatedAt?: true
@@ -11018,6 +15478,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: true
     termijn3Factuurnummer?: true
     termijn4Factuurnummer?: true
+    billingType?: true
     intakeTekst?: true
     createdAt?: true
     updatedAt?: true
@@ -11141,6 +15602,7 @@ export namespace Prisma {
     termijn2Factuurnummer: string | null
     termijn3Factuurnummer: string | null
     termijn4Factuurnummer: string | null
+    billingType: string
     intakeTekst: string | null
     createdAt: Date
     updatedAt: Date
@@ -11196,6 +15658,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: boolean
     termijn3Factuurnummer?: boolean
     termijn4Factuurnummer?: boolean
+    billingType?: boolean
     intakeTekst?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -11239,6 +15702,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: boolean
     termijn3Factuurnummer?: boolean
     termijn4Factuurnummer?: boolean
+    billingType?: boolean
     intakeTekst?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -11276,6 +15740,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: boolean
     termijn3Factuurnummer?: boolean
     termijn4Factuurnummer?: boolean
+    billingType?: boolean
     intakeTekst?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -11313,12 +15778,13 @@ export namespace Prisma {
     termijn2Factuurnummer?: boolean
     termijn3Factuurnummer?: boolean
     termijn4Factuurnummer?: boolean
+    billingType?: boolean
     intakeTekst?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "name" | "location" | "plaats" | "customerId" | "geoffreerdeUren" | "geoffreerdBedrag" | "offerteUrl" | "offerteFilename" | "bunniOfferteId" | "bunniOfferteNummer" | "bunniOffertePdfUrl" | "bunniFactuurId" | "bunniFactuurNummer" | "bunniFactuurPdfUrl" | "status" | "termijnAantal" | "termijn1Gefactureerd" | "termijn2Gefactureerd" | "termijn3Gefactureerd" | "termijn4Gefactureerd" | "termijn1GefactureerdOp" | "termijn2GefactureerdOp" | "termijn3GefactureerdOp" | "termijn4GefactureerdOp" | "termijn1Factuurnummer" | "termijn2Factuurnummer" | "termijn3Factuurnummer" | "termijn4Factuurnummer" | "intakeTekst" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
+  export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "name" | "location" | "plaats" | "customerId" | "geoffreerdeUren" | "geoffreerdBedrag" | "offerteUrl" | "offerteFilename" | "bunniOfferteId" | "bunniOfferteNummer" | "bunniOffertePdfUrl" | "bunniFactuurId" | "bunniFactuurNummer" | "bunniFactuurPdfUrl" | "status" | "termijnAantal" | "termijn1Gefactureerd" | "termijn2Gefactureerd" | "termijn3Gefactureerd" | "termijn4Gefactureerd" | "termijn1GefactureerdOp" | "termijn2GefactureerdOp" | "termijn3GefactureerdOp" | "termijn4GefactureerdOp" | "termijn1Factuurnummer" | "termijn2Factuurnummer" | "termijn3Factuurnummer" | "termijn4Factuurnummer" | "billingType" | "intakeTekst" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
   export type ProjectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     workorders?: boolean | Project$workordersArgs<ExtArgs>
@@ -11397,6 +15863,10 @@ export namespace Prisma {
       termijn2Factuurnummer: string | null
       termijn3Factuurnummer: string | null
       termijn4Factuurnummer: string | null
+      /**
+       * offerte = termijnen/budget; uren = inhuur/eigen urenproject
+       */
+      billingType: string
       /**
        * Vrije intake-notities (wens klant, toelichting)
        */
@@ -11862,6 +16332,7 @@ export namespace Prisma {
     readonly termijn2Factuurnummer: FieldRef<"Project", 'String'>
     readonly termijn3Factuurnummer: FieldRef<"Project", 'String'>
     readonly termijn4Factuurnummer: FieldRef<"Project", 'String'>
+    readonly billingType: FieldRef<"Project", 'String'>
     readonly intakeTekst: FieldRef<"Project", 'String'>
     readonly createdAt: FieldRef<"Project", 'DateTime'>
     readonly updatedAt: FieldRef<"Project", 'DateTime'>
@@ -12419,12 +16890,14 @@ export namespace Prisma {
   export type ProjectUurAvgAggregateOutputType = {
     uren: Decimal | null
     kilometers: number | null
+    reisuren: number | null
     parkeerkosten: Decimal | null
   }
 
   export type ProjectUurSumAggregateOutputType = {
     uren: Decimal | null
     kilometers: number | null
+    reisuren: number | null
     parkeerkosten: Decimal | null
   }
 
@@ -12437,6 +16910,7 @@ export namespace Prisma {
     uren: Decimal | null
     omschrijving: string | null
     kilometers: number | null
+    reisuren: number | null
     parkeerkosten: Decimal | null
     createdAt: Date | null
   }
@@ -12450,6 +16924,7 @@ export namespace Prisma {
     uren: Decimal | null
     omschrijving: string | null
     kilometers: number | null
+    reisuren: number | null
     parkeerkosten: Decimal | null
     createdAt: Date | null
   }
@@ -12463,6 +16938,7 @@ export namespace Prisma {
     uren: number
     omschrijving: number
     kilometers: number
+    reisuren: number
     parkeerkosten: number
     createdAt: number
     _all: number
@@ -12472,12 +16948,14 @@ export namespace Prisma {
   export type ProjectUurAvgAggregateInputType = {
     uren?: true
     kilometers?: true
+    reisuren?: true
     parkeerkosten?: true
   }
 
   export type ProjectUurSumAggregateInputType = {
     uren?: true
     kilometers?: true
+    reisuren?: true
     parkeerkosten?: true
   }
 
@@ -12490,6 +16968,7 @@ export namespace Prisma {
     uren?: true
     omschrijving?: true
     kilometers?: true
+    reisuren?: true
     parkeerkosten?: true
     createdAt?: true
   }
@@ -12503,6 +16982,7 @@ export namespace Prisma {
     uren?: true
     omschrijving?: true
     kilometers?: true
+    reisuren?: true
     parkeerkosten?: true
     createdAt?: true
   }
@@ -12516,6 +16996,7 @@ export namespace Prisma {
     uren?: true
     omschrijving?: true
     kilometers?: true
+    reisuren?: true
     parkeerkosten?: true
     createdAt?: true
     _all?: true
@@ -12616,6 +17097,7 @@ export namespace Prisma {
     uren: Decimal
     omschrijving: string | null
     kilometers: number | null
+    reisuren: number | null
     parkeerkosten: Decimal | null
     createdAt: Date
     _count: ProjectUurCountAggregateOutputType | null
@@ -12648,6 +17130,7 @@ export namespace Prisma {
     uren?: boolean
     omschrijving?: boolean
     kilometers?: boolean
+    reisuren?: boolean
     parkeerkosten?: boolean
     createdAt?: boolean
     project?: boolean | ProjectDefaultArgs<ExtArgs>
@@ -12664,6 +17147,7 @@ export namespace Prisma {
     uren?: boolean
     omschrijving?: boolean
     kilometers?: boolean
+    reisuren?: boolean
     parkeerkosten?: boolean
     createdAt?: boolean
     project?: boolean | ProjectDefaultArgs<ExtArgs>
@@ -12680,6 +17164,7 @@ export namespace Prisma {
     uren?: boolean
     omschrijving?: boolean
     kilometers?: boolean
+    reisuren?: boolean
     parkeerkosten?: boolean
     createdAt?: boolean
     project?: boolean | ProjectDefaultArgs<ExtArgs>
@@ -12696,11 +17181,12 @@ export namespace Prisma {
     uren?: boolean
     omschrijving?: boolean
     kilometers?: boolean
+    reisuren?: boolean
     parkeerkosten?: boolean
     createdAt?: boolean
   }
 
-  export type ProjectUurOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "userId" | "bookedByUserId" | "datum" | "uren" | "omschrijving" | "kilometers" | "parkeerkosten" | "createdAt", ExtArgs["result"]["projectUur"]>
+  export type ProjectUurOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "userId" | "bookedByUserId" | "datum" | "uren" | "omschrijving" | "kilometers" | "reisuren" | "parkeerkosten" | "createdAt", ExtArgs["result"]["projectUur"]>
   export type ProjectUurInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -12736,6 +17222,10 @@ export namespace Prisma {
       uren: Prisma.Decimal
       omschrijving: string | null
       kilometers: number | null
+      /**
+       * Heen + terug kantoor ↔ projectlocatie (uren, kwartieren)
+       */
+      reisuren: number | null
       /**
        * Optionele parkeerkosten (euro) bij deze urenregel
        */
@@ -13175,6 +17665,7 @@ export namespace Prisma {
     readonly uren: FieldRef<"ProjectUur", 'Decimal'>
     readonly omschrijving: FieldRef<"ProjectUur", 'String'>
     readonly kilometers: FieldRef<"ProjectUur", 'Float'>
+    readonly reisuren: FieldRef<"ProjectUur", 'Float'>
     readonly parkeerkosten: FieldRef<"ProjectUur", 'Decimal'>
     readonly createdAt: FieldRef<"ProjectUur", 'DateTime'>
   }
@@ -24814,6 +29305,7 @@ export namespace Prisma {
     originalName: string | null
     contentType: string | null
     createdAt: Date | null
+    customerId: string | null
   }
 
   export type PakbonMaxAggregateOutputType = {
@@ -24823,6 +29315,7 @@ export namespace Prisma {
     originalName: string | null
     contentType: string | null
     createdAt: Date | null
+    customerId: string | null
   }
 
   export type PakbonCountAggregateOutputType = {
@@ -24832,6 +29325,7 @@ export namespace Prisma {
     originalName: number
     contentType: number
     createdAt: number
+    customerId: number
     _all: number
   }
 
@@ -24843,6 +29337,7 @@ export namespace Prisma {
     originalName?: true
     contentType?: true
     createdAt?: true
+    customerId?: true
   }
 
   export type PakbonMaxAggregateInputType = {
@@ -24852,6 +29347,7 @@ export namespace Prisma {
     originalName?: true
     contentType?: true
     createdAt?: true
+    customerId?: true
   }
 
   export type PakbonCountAggregateInputType = {
@@ -24861,6 +29357,7 @@ export namespace Prisma {
     originalName?: true
     contentType?: true
     createdAt?: true
+    customerId?: true
     _all?: true
   }
 
@@ -24943,6 +29440,7 @@ export namespace Prisma {
     originalName: string | null
     contentType: string | null
     createdAt: Date
+    customerId: string | null
     _count: PakbonCountAggregateOutputType | null
     _min: PakbonMinAggregateOutputType | null
     _max: PakbonMaxAggregateOutputType | null
@@ -24969,7 +29467,10 @@ export namespace Prisma {
     originalName?: boolean
     contentType?: boolean
     createdAt?: boolean
+    customerId?: boolean
+    customer?: boolean | Pakbon$customerArgs<ExtArgs>
     workorders?: boolean | Pakbon$workordersArgs<ExtArgs>
+    stockItems?: boolean | Pakbon$stockItemsArgs<ExtArgs>
     _count?: boolean | PakbonCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["pakbon"]>
 
@@ -24980,6 +29481,8 @@ export namespace Prisma {
     originalName?: boolean
     contentType?: boolean
     createdAt?: boolean
+    customerId?: boolean
+    customer?: boolean | Pakbon$customerArgs<ExtArgs>
   }, ExtArgs["result"]["pakbon"]>
 
   export type PakbonSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -24989,6 +29492,8 @@ export namespace Prisma {
     originalName?: boolean
     contentType?: boolean
     createdAt?: boolean
+    customerId?: boolean
+    customer?: boolean | Pakbon$customerArgs<ExtArgs>
   }, ExtArgs["result"]["pakbon"]>
 
   export type PakbonSelectScalar = {
@@ -24998,20 +29503,29 @@ export namespace Prisma {
     originalName?: boolean
     contentType?: boolean
     createdAt?: boolean
+    customerId?: boolean
   }
 
-  export type PakbonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "filename" | "originalName" | "contentType" | "createdAt", ExtArgs["result"]["pakbon"]>
+  export type PakbonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "filename" | "originalName" | "contentType" | "createdAt" | "customerId", ExtArgs["result"]["pakbon"]>
   export type PakbonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | Pakbon$customerArgs<ExtArgs>
     workorders?: boolean | Pakbon$workordersArgs<ExtArgs>
+    stockItems?: boolean | Pakbon$stockItemsArgs<ExtArgs>
     _count?: boolean | PakbonCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type PakbonIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type PakbonIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type PakbonIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | Pakbon$customerArgs<ExtArgs>
+  }
+  export type PakbonIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | Pakbon$customerArgs<ExtArgs>
+  }
 
   export type $PakbonPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Pakbon"
     objects: {
+      customer: Prisma.$CustomerPayload<ExtArgs> | null
       workorders: Prisma.$PakbonWorkorderPayload<ExtArgs>[]
+      stockItems: Prisma.$CustomerStockItemPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -25020,6 +29534,7 @@ export namespace Prisma {
       originalName: string | null
       contentType: string | null
       createdAt: Date
+      customerId: string | null
     }, ExtArgs["result"]["pakbon"]>
     composites: {}
   }
@@ -25414,7 +29929,9 @@ export namespace Prisma {
    */
   export interface Prisma__PakbonClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    customer<T extends Pakbon$customerArgs<ExtArgs> = {}>(args?: Subset<T, Pakbon$customerArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     workorders<T extends Pakbon$workordersArgs<ExtArgs> = {}>(args?: Subset<T, Pakbon$workordersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PakbonWorkorderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    stockItems<T extends Pakbon$stockItemsArgs<ExtArgs> = {}>(args?: Subset<T, Pakbon$stockItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerStockItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -25450,6 +29967,7 @@ export namespace Prisma {
     readonly originalName: FieldRef<"Pakbon", 'String'>
     readonly contentType: FieldRef<"Pakbon", 'String'>
     readonly createdAt: FieldRef<"Pakbon", 'DateTime'>
+    readonly customerId: FieldRef<"Pakbon", 'String'>
   }
     
 
@@ -25704,6 +30222,10 @@ export namespace Prisma {
      */
     data: PakbonCreateManyInput | PakbonCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PakbonIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -25774,6 +30296,10 @@ export namespace Prisma {
      * Limit how many Pakbons to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PakbonIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -25843,6 +30369,25 @@ export namespace Prisma {
   }
 
   /**
+   * Pakbon.customer
+   */
+  export type Pakbon$customerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Customer
+     */
+    select?: CustomerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Customer
+     */
+    omit?: CustomerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerInclude<ExtArgs> | null
+    where?: CustomerWhereInput
+  }
+
+  /**
    * Pakbon.workorders
    */
   export type Pakbon$workordersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -25864,6 +30409,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PakbonWorkorderScalarFieldEnum | PakbonWorkorderScalarFieldEnum[]
+  }
+
+  /**
+   * Pakbon.stockItems
+   */
+  export type Pakbon$stockItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerStockItem
+     */
+    select?: CustomerStockItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CustomerStockItem
+     */
+    omit?: CustomerStockItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerStockItemInclude<ExtArgs> | null
+    where?: CustomerStockItemWhereInput
+    orderBy?: CustomerStockItemOrderByWithRelationInput | CustomerStockItemOrderByWithRelationInput[]
+    cursor?: CustomerStockItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CustomerStockItemScalarFieldEnum | CustomerStockItemScalarFieldEnum[]
   }
 
   /**
@@ -44850,6 +49419,2370 @@ export namespace Prisma {
 
 
   /**
+   * Model SickLeave
+   */
+
+  export type AggregateSickLeave = {
+    _count: SickLeaveCountAggregateOutputType | null
+    _avg: SickLeaveAvgAggregateOutputType | null
+    _sum: SickLeaveSumAggregateOutputType | null
+    _min: SickLeaveMinAggregateOutputType | null
+    _max: SickLeaveMaxAggregateOutputType | null
+  }
+
+  export type SickLeaveAvgAggregateOutputType = {
+    hours: number | null
+  }
+
+  export type SickLeaveSumAggregateOutputType = {
+    hours: number | null
+  }
+
+  export type SickLeaveMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    firstDay: Date | null
+    startTime: string | null
+    scope: string | null
+    hours: number | null
+    expectedEnd: Date | null
+    recoveredAt: Date | null
+    recoveredTime: string | null
+    status: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SickLeaveMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    firstDay: Date | null
+    startTime: string | null
+    scope: string | null
+    hours: number | null
+    expectedEnd: Date | null
+    recoveredAt: Date | null
+    recoveredTime: string | null
+    status: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SickLeaveCountAggregateOutputType = {
+    id: number
+    userId: number
+    firstDay: number
+    startTime: number
+    scope: number
+    hours: number
+    expectedEnd: number
+    recoveredAt: number
+    recoveredTime: number
+    status: number
+    createdById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SickLeaveAvgAggregateInputType = {
+    hours?: true
+  }
+
+  export type SickLeaveSumAggregateInputType = {
+    hours?: true
+  }
+
+  export type SickLeaveMinAggregateInputType = {
+    id?: true
+    userId?: true
+    firstDay?: true
+    startTime?: true
+    scope?: true
+    hours?: true
+    expectedEnd?: true
+    recoveredAt?: true
+    recoveredTime?: true
+    status?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SickLeaveMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    firstDay?: true
+    startTime?: true
+    scope?: true
+    hours?: true
+    expectedEnd?: true
+    recoveredAt?: true
+    recoveredTime?: true
+    status?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SickLeaveCountAggregateInputType = {
+    id?: true
+    userId?: true
+    firstDay?: true
+    startTime?: true
+    scope?: true
+    hours?: true
+    expectedEnd?: true
+    recoveredAt?: true
+    recoveredTime?: true
+    status?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SickLeaveAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SickLeave to aggregate.
+     */
+    where?: SickLeaveWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SickLeaves to fetch.
+     */
+    orderBy?: SickLeaveOrderByWithRelationInput | SickLeaveOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SickLeaveWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SickLeaves from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SickLeaves.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SickLeaves
+    **/
+    _count?: true | SickLeaveCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SickLeaveAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SickLeaveSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SickLeaveMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SickLeaveMaxAggregateInputType
+  }
+
+  export type GetSickLeaveAggregateType<T extends SickLeaveAggregateArgs> = {
+        [P in keyof T & keyof AggregateSickLeave]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSickLeave[P]>
+      : GetScalarType<T[P], AggregateSickLeave[P]>
+  }
+
+
+
+
+  export type SickLeaveGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SickLeaveWhereInput
+    orderBy?: SickLeaveOrderByWithAggregationInput | SickLeaveOrderByWithAggregationInput[]
+    by: SickLeaveScalarFieldEnum[] | SickLeaveScalarFieldEnum
+    having?: SickLeaveScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SickLeaveCountAggregateInputType | true
+    _avg?: SickLeaveAvgAggregateInputType
+    _sum?: SickLeaveSumAggregateInputType
+    _min?: SickLeaveMinAggregateInputType
+    _max?: SickLeaveMaxAggregateInputType
+  }
+
+  export type SickLeaveGroupByOutputType = {
+    id: string
+    userId: string
+    firstDay: Date
+    startTime: string
+    scope: string
+    hours: number | null
+    expectedEnd: Date | null
+    recoveredAt: Date | null
+    recoveredTime: string | null
+    status: string
+    createdById: string
+    createdAt: Date
+    updatedAt: Date
+    _count: SickLeaveCountAggregateOutputType | null
+    _avg: SickLeaveAvgAggregateOutputType | null
+    _sum: SickLeaveSumAggregateOutputType | null
+    _min: SickLeaveMinAggregateOutputType | null
+    _max: SickLeaveMaxAggregateOutputType | null
+  }
+
+  type GetSickLeaveGroupByPayload<T extends SickLeaveGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SickLeaveGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SickLeaveGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SickLeaveGroupByOutputType[P]>
+            : GetScalarType<T[P], SickLeaveGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SickLeaveSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    firstDay?: boolean
+    startTime?: boolean
+    scope?: boolean
+    hours?: boolean
+    expectedEnd?: boolean
+    recoveredAt?: boolean
+    recoveredTime?: boolean
+    status?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+    history?: boolean | SickLeave$historyArgs<ExtArgs>
+    _count?: boolean | SickLeaveCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["sickLeave"]>
+
+  export type SickLeaveSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    firstDay?: boolean
+    startTime?: boolean
+    scope?: boolean
+    hours?: boolean
+    expectedEnd?: boolean
+    recoveredAt?: boolean
+    recoveredTime?: boolean
+    status?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["sickLeave"]>
+
+  export type SickLeaveSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    firstDay?: boolean
+    startTime?: boolean
+    scope?: boolean
+    hours?: boolean
+    expectedEnd?: boolean
+    recoveredAt?: boolean
+    recoveredTime?: boolean
+    status?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["sickLeave"]>
+
+  export type SickLeaveSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    firstDay?: boolean
+    startTime?: boolean
+    scope?: boolean
+    hours?: boolean
+    expectedEnd?: boolean
+    recoveredAt?: boolean
+    recoveredTime?: boolean
+    status?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SickLeaveOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "firstDay" | "startTime" | "scope" | "hours" | "expectedEnd" | "recoveredAt" | "recoveredTime" | "status" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["sickLeave"]>
+  export type SickLeaveInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+    history?: boolean | SickLeave$historyArgs<ExtArgs>
+    _count?: boolean | SickLeaveCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SickLeaveIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type SickLeaveIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    createdBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $SickLeavePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SickLeave"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      createdBy: Prisma.$UserPayload<ExtArgs>
+      history: Prisma.$SickLeaveHistoryPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      /**
+       * Eerste ziektedag (kalenderdatum)
+       */
+      firstDay: Date
+      /**
+       * Begintijd HH:mm
+       */
+      startTime: string
+      /**
+       * volledig | gedeeltelijk
+       */
+      scope: string
+      /**
+       * Ziekte-uren per (werk)dag bij gedeeltelijke ziekmelding
+       */
+      hours: number | null
+      expectedEnd: Date | null
+      recoveredAt: Date | null
+      recoveredTime: string | null
+      /**
+       * ziek | gedeeltelijk_hersteld | hersteld
+       */
+      status: string
+      createdById: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["sickLeave"]>
+    composites: {}
+  }
+
+  type SickLeaveGetPayload<S extends boolean | null | undefined | SickLeaveDefaultArgs> = $Result.GetResult<Prisma.$SickLeavePayload, S>
+
+  type SickLeaveCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SickLeaveFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SickLeaveCountAggregateInputType | true
+    }
+
+  export interface SickLeaveDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SickLeave'], meta: { name: 'SickLeave' } }
+    /**
+     * Find zero or one SickLeave that matches the filter.
+     * @param {SickLeaveFindUniqueArgs} args - Arguments to find a SickLeave
+     * @example
+     * // Get one SickLeave
+     * const sickLeave = await prisma.sickLeave.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SickLeaveFindUniqueArgs>(args: SelectSubset<T, SickLeaveFindUniqueArgs<ExtArgs>>): Prisma__SickLeaveClient<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SickLeave that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SickLeaveFindUniqueOrThrowArgs} args - Arguments to find a SickLeave
+     * @example
+     * // Get one SickLeave
+     * const sickLeave = await prisma.sickLeave.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SickLeaveFindUniqueOrThrowArgs>(args: SelectSubset<T, SickLeaveFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SickLeaveClient<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SickLeave that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveFindFirstArgs} args - Arguments to find a SickLeave
+     * @example
+     * // Get one SickLeave
+     * const sickLeave = await prisma.sickLeave.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SickLeaveFindFirstArgs>(args?: SelectSubset<T, SickLeaveFindFirstArgs<ExtArgs>>): Prisma__SickLeaveClient<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SickLeave that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveFindFirstOrThrowArgs} args - Arguments to find a SickLeave
+     * @example
+     * // Get one SickLeave
+     * const sickLeave = await prisma.sickLeave.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SickLeaveFindFirstOrThrowArgs>(args?: SelectSubset<T, SickLeaveFindFirstOrThrowArgs<ExtArgs>>): Prisma__SickLeaveClient<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SickLeaves that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SickLeaves
+     * const sickLeaves = await prisma.sickLeave.findMany()
+     * 
+     * // Get first 10 SickLeaves
+     * const sickLeaves = await prisma.sickLeave.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const sickLeaveWithIdOnly = await prisma.sickLeave.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SickLeaveFindManyArgs>(args?: SelectSubset<T, SickLeaveFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SickLeave.
+     * @param {SickLeaveCreateArgs} args - Arguments to create a SickLeave.
+     * @example
+     * // Create one SickLeave
+     * const SickLeave = await prisma.sickLeave.create({
+     *   data: {
+     *     // ... data to create a SickLeave
+     *   }
+     * })
+     * 
+     */
+    create<T extends SickLeaveCreateArgs>(args: SelectSubset<T, SickLeaveCreateArgs<ExtArgs>>): Prisma__SickLeaveClient<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SickLeaves.
+     * @param {SickLeaveCreateManyArgs} args - Arguments to create many SickLeaves.
+     * @example
+     * // Create many SickLeaves
+     * const sickLeave = await prisma.sickLeave.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SickLeaveCreateManyArgs>(args?: SelectSubset<T, SickLeaveCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SickLeaves and returns the data saved in the database.
+     * @param {SickLeaveCreateManyAndReturnArgs} args - Arguments to create many SickLeaves.
+     * @example
+     * // Create many SickLeaves
+     * const sickLeave = await prisma.sickLeave.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SickLeaves and only return the `id`
+     * const sickLeaveWithIdOnly = await prisma.sickLeave.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SickLeaveCreateManyAndReturnArgs>(args?: SelectSubset<T, SickLeaveCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SickLeave.
+     * @param {SickLeaveDeleteArgs} args - Arguments to delete one SickLeave.
+     * @example
+     * // Delete one SickLeave
+     * const SickLeave = await prisma.sickLeave.delete({
+     *   where: {
+     *     // ... filter to delete one SickLeave
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SickLeaveDeleteArgs>(args: SelectSubset<T, SickLeaveDeleteArgs<ExtArgs>>): Prisma__SickLeaveClient<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SickLeave.
+     * @param {SickLeaveUpdateArgs} args - Arguments to update one SickLeave.
+     * @example
+     * // Update one SickLeave
+     * const sickLeave = await prisma.sickLeave.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SickLeaveUpdateArgs>(args: SelectSubset<T, SickLeaveUpdateArgs<ExtArgs>>): Prisma__SickLeaveClient<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SickLeaves.
+     * @param {SickLeaveDeleteManyArgs} args - Arguments to filter SickLeaves to delete.
+     * @example
+     * // Delete a few SickLeaves
+     * const { count } = await prisma.sickLeave.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SickLeaveDeleteManyArgs>(args?: SelectSubset<T, SickLeaveDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SickLeaves.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SickLeaves
+     * const sickLeave = await prisma.sickLeave.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SickLeaveUpdateManyArgs>(args: SelectSubset<T, SickLeaveUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SickLeaves and returns the data updated in the database.
+     * @param {SickLeaveUpdateManyAndReturnArgs} args - Arguments to update many SickLeaves.
+     * @example
+     * // Update many SickLeaves
+     * const sickLeave = await prisma.sickLeave.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SickLeaves and only return the `id`
+     * const sickLeaveWithIdOnly = await prisma.sickLeave.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SickLeaveUpdateManyAndReturnArgs>(args: SelectSubset<T, SickLeaveUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SickLeave.
+     * @param {SickLeaveUpsertArgs} args - Arguments to update or create a SickLeave.
+     * @example
+     * // Update or create a SickLeave
+     * const sickLeave = await prisma.sickLeave.upsert({
+     *   create: {
+     *     // ... data to create a SickLeave
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SickLeave we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SickLeaveUpsertArgs>(args: SelectSubset<T, SickLeaveUpsertArgs<ExtArgs>>): Prisma__SickLeaveClient<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SickLeaves.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveCountArgs} args - Arguments to filter SickLeaves to count.
+     * @example
+     * // Count the number of SickLeaves
+     * const count = await prisma.sickLeave.count({
+     *   where: {
+     *     // ... the filter for the SickLeaves we want to count
+     *   }
+     * })
+    **/
+    count<T extends SickLeaveCountArgs>(
+      args?: Subset<T, SickLeaveCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SickLeaveCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SickLeave.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SickLeaveAggregateArgs>(args: Subset<T, SickLeaveAggregateArgs>): Prisma.PrismaPromise<GetSickLeaveAggregateType<T>>
+
+    /**
+     * Group by SickLeave.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SickLeaveGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SickLeaveGroupByArgs['orderBy'] }
+        : { orderBy?: SickLeaveGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SickLeaveGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSickLeaveGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SickLeave model
+   */
+  readonly fields: SickLeaveFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SickLeave.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SickLeaveClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    createdBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    history<T extends SickLeave$historyArgs<ExtArgs> = {}>(args?: Subset<T, SickLeave$historyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SickLeave model
+   */
+  interface SickLeaveFieldRefs {
+    readonly id: FieldRef<"SickLeave", 'String'>
+    readonly userId: FieldRef<"SickLeave", 'String'>
+    readonly firstDay: FieldRef<"SickLeave", 'DateTime'>
+    readonly startTime: FieldRef<"SickLeave", 'String'>
+    readonly scope: FieldRef<"SickLeave", 'String'>
+    readonly hours: FieldRef<"SickLeave", 'Float'>
+    readonly expectedEnd: FieldRef<"SickLeave", 'DateTime'>
+    readonly recoveredAt: FieldRef<"SickLeave", 'DateTime'>
+    readonly recoveredTime: FieldRef<"SickLeave", 'String'>
+    readonly status: FieldRef<"SickLeave", 'String'>
+    readonly createdById: FieldRef<"SickLeave", 'String'>
+    readonly createdAt: FieldRef<"SickLeave", 'DateTime'>
+    readonly updatedAt: FieldRef<"SickLeave", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SickLeave findUnique
+   */
+  export type SickLeaveFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeave to fetch.
+     */
+    where: SickLeaveWhereUniqueInput
+  }
+
+  /**
+   * SickLeave findUniqueOrThrow
+   */
+  export type SickLeaveFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeave to fetch.
+     */
+    where: SickLeaveWhereUniqueInput
+  }
+
+  /**
+   * SickLeave findFirst
+   */
+  export type SickLeaveFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeave to fetch.
+     */
+    where?: SickLeaveWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SickLeaves to fetch.
+     */
+    orderBy?: SickLeaveOrderByWithRelationInput | SickLeaveOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SickLeaves.
+     */
+    cursor?: SickLeaveWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SickLeaves from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SickLeaves.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SickLeaves.
+     */
+    distinct?: SickLeaveScalarFieldEnum | SickLeaveScalarFieldEnum[]
+  }
+
+  /**
+   * SickLeave findFirstOrThrow
+   */
+  export type SickLeaveFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeave to fetch.
+     */
+    where?: SickLeaveWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SickLeaves to fetch.
+     */
+    orderBy?: SickLeaveOrderByWithRelationInput | SickLeaveOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SickLeaves.
+     */
+    cursor?: SickLeaveWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SickLeaves from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SickLeaves.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SickLeaves.
+     */
+    distinct?: SickLeaveScalarFieldEnum | SickLeaveScalarFieldEnum[]
+  }
+
+  /**
+   * SickLeave findMany
+   */
+  export type SickLeaveFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeaves to fetch.
+     */
+    where?: SickLeaveWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SickLeaves to fetch.
+     */
+    orderBy?: SickLeaveOrderByWithRelationInput | SickLeaveOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SickLeaves.
+     */
+    cursor?: SickLeaveWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SickLeaves from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SickLeaves.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SickLeaves.
+     */
+    distinct?: SickLeaveScalarFieldEnum | SickLeaveScalarFieldEnum[]
+  }
+
+  /**
+   * SickLeave create
+   */
+  export type SickLeaveCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SickLeave.
+     */
+    data: XOR<SickLeaveCreateInput, SickLeaveUncheckedCreateInput>
+  }
+
+  /**
+   * SickLeave createMany
+   */
+  export type SickLeaveCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SickLeaves.
+     */
+    data: SickLeaveCreateManyInput | SickLeaveCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SickLeave createManyAndReturn
+   */
+  export type SickLeaveCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * The data used to create many SickLeaves.
+     */
+    data: SickLeaveCreateManyInput | SickLeaveCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SickLeave update
+   */
+  export type SickLeaveUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SickLeave.
+     */
+    data: XOR<SickLeaveUpdateInput, SickLeaveUncheckedUpdateInput>
+    /**
+     * Choose, which SickLeave to update.
+     */
+    where: SickLeaveWhereUniqueInput
+  }
+
+  /**
+   * SickLeave updateMany
+   */
+  export type SickLeaveUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SickLeaves.
+     */
+    data: XOR<SickLeaveUpdateManyMutationInput, SickLeaveUncheckedUpdateManyInput>
+    /**
+     * Filter which SickLeaves to update
+     */
+    where?: SickLeaveWhereInput
+    /**
+     * Limit how many SickLeaves to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SickLeave updateManyAndReturn
+   */
+  export type SickLeaveUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * The data used to update SickLeaves.
+     */
+    data: XOR<SickLeaveUpdateManyMutationInput, SickLeaveUncheckedUpdateManyInput>
+    /**
+     * Filter which SickLeaves to update
+     */
+    where?: SickLeaveWhereInput
+    /**
+     * Limit how many SickLeaves to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SickLeave upsert
+   */
+  export type SickLeaveUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SickLeave to update in case it exists.
+     */
+    where: SickLeaveWhereUniqueInput
+    /**
+     * In case the SickLeave found by the `where` argument doesn't exist, create a new SickLeave with this data.
+     */
+    create: XOR<SickLeaveCreateInput, SickLeaveUncheckedCreateInput>
+    /**
+     * In case the SickLeave was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SickLeaveUpdateInput, SickLeaveUncheckedUpdateInput>
+  }
+
+  /**
+   * SickLeave delete
+   */
+  export type SickLeaveDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+    /**
+     * Filter which SickLeave to delete.
+     */
+    where: SickLeaveWhereUniqueInput
+  }
+
+  /**
+   * SickLeave deleteMany
+   */
+  export type SickLeaveDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SickLeaves to delete
+     */
+    where?: SickLeaveWhereInput
+    /**
+     * Limit how many SickLeaves to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SickLeave.history
+   */
+  export type SickLeave$historyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    where?: SickLeaveHistoryWhereInput
+    orderBy?: SickLeaveHistoryOrderByWithRelationInput | SickLeaveHistoryOrderByWithRelationInput[]
+    cursor?: SickLeaveHistoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SickLeaveHistoryScalarFieldEnum | SickLeaveHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * SickLeave without action
+   */
+  export type SickLeaveDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeave
+     */
+    select?: SickLeaveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeave
+     */
+    omit?: SickLeaveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SickLeaveHistory
+   */
+
+  export type AggregateSickLeaveHistory = {
+    _count: SickLeaveHistoryCountAggregateOutputType | null
+    _min: SickLeaveHistoryMinAggregateOutputType | null
+    _max: SickLeaveHistoryMaxAggregateOutputType | null
+  }
+
+  export type SickLeaveHistoryMinAggregateOutputType = {
+    id: string | null
+    sickLeaveId: string | null
+    changedById: string | null
+    action: string | null
+    field: string | null
+    oldValue: string | null
+    newValue: string | null
+    createdAt: Date | null
+  }
+
+  export type SickLeaveHistoryMaxAggregateOutputType = {
+    id: string | null
+    sickLeaveId: string | null
+    changedById: string | null
+    action: string | null
+    field: string | null
+    oldValue: string | null
+    newValue: string | null
+    createdAt: Date | null
+  }
+
+  export type SickLeaveHistoryCountAggregateOutputType = {
+    id: number
+    sickLeaveId: number
+    changedById: number
+    action: number
+    field: number
+    oldValue: number
+    newValue: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type SickLeaveHistoryMinAggregateInputType = {
+    id?: true
+    sickLeaveId?: true
+    changedById?: true
+    action?: true
+    field?: true
+    oldValue?: true
+    newValue?: true
+    createdAt?: true
+  }
+
+  export type SickLeaveHistoryMaxAggregateInputType = {
+    id?: true
+    sickLeaveId?: true
+    changedById?: true
+    action?: true
+    field?: true
+    oldValue?: true
+    newValue?: true
+    createdAt?: true
+  }
+
+  export type SickLeaveHistoryCountAggregateInputType = {
+    id?: true
+    sickLeaveId?: true
+    changedById?: true
+    action?: true
+    field?: true
+    oldValue?: true
+    newValue?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type SickLeaveHistoryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SickLeaveHistory to aggregate.
+     */
+    where?: SickLeaveHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SickLeaveHistories to fetch.
+     */
+    orderBy?: SickLeaveHistoryOrderByWithRelationInput | SickLeaveHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SickLeaveHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SickLeaveHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SickLeaveHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SickLeaveHistories
+    **/
+    _count?: true | SickLeaveHistoryCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SickLeaveHistoryMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SickLeaveHistoryMaxAggregateInputType
+  }
+
+  export type GetSickLeaveHistoryAggregateType<T extends SickLeaveHistoryAggregateArgs> = {
+        [P in keyof T & keyof AggregateSickLeaveHistory]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSickLeaveHistory[P]>
+      : GetScalarType<T[P], AggregateSickLeaveHistory[P]>
+  }
+
+
+
+
+  export type SickLeaveHistoryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SickLeaveHistoryWhereInput
+    orderBy?: SickLeaveHistoryOrderByWithAggregationInput | SickLeaveHistoryOrderByWithAggregationInput[]
+    by: SickLeaveHistoryScalarFieldEnum[] | SickLeaveHistoryScalarFieldEnum
+    having?: SickLeaveHistoryScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SickLeaveHistoryCountAggregateInputType | true
+    _min?: SickLeaveHistoryMinAggregateInputType
+    _max?: SickLeaveHistoryMaxAggregateInputType
+  }
+
+  export type SickLeaveHistoryGroupByOutputType = {
+    id: string
+    sickLeaveId: string
+    changedById: string
+    action: string
+    field: string | null
+    oldValue: string | null
+    newValue: string | null
+    createdAt: Date
+    _count: SickLeaveHistoryCountAggregateOutputType | null
+    _min: SickLeaveHistoryMinAggregateOutputType | null
+    _max: SickLeaveHistoryMaxAggregateOutputType | null
+  }
+
+  type GetSickLeaveHistoryGroupByPayload<T extends SickLeaveHistoryGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SickLeaveHistoryGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SickLeaveHistoryGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SickLeaveHistoryGroupByOutputType[P]>
+            : GetScalarType<T[P], SickLeaveHistoryGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SickLeaveHistorySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sickLeaveId?: boolean
+    changedById?: boolean
+    action?: boolean
+    field?: boolean
+    oldValue?: boolean
+    newValue?: boolean
+    createdAt?: boolean
+    sickLeave?: boolean | SickLeaveDefaultArgs<ExtArgs>
+    changedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["sickLeaveHistory"]>
+
+  export type SickLeaveHistorySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sickLeaveId?: boolean
+    changedById?: boolean
+    action?: boolean
+    field?: boolean
+    oldValue?: boolean
+    newValue?: boolean
+    createdAt?: boolean
+    sickLeave?: boolean | SickLeaveDefaultArgs<ExtArgs>
+    changedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["sickLeaveHistory"]>
+
+  export type SickLeaveHistorySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sickLeaveId?: boolean
+    changedById?: boolean
+    action?: boolean
+    field?: boolean
+    oldValue?: boolean
+    newValue?: boolean
+    createdAt?: boolean
+    sickLeave?: boolean | SickLeaveDefaultArgs<ExtArgs>
+    changedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["sickLeaveHistory"]>
+
+  export type SickLeaveHistorySelectScalar = {
+    id?: boolean
+    sickLeaveId?: boolean
+    changedById?: boolean
+    action?: boolean
+    field?: boolean
+    oldValue?: boolean
+    newValue?: boolean
+    createdAt?: boolean
+  }
+
+  export type SickLeaveHistoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sickLeaveId" | "changedById" | "action" | "field" | "oldValue" | "newValue" | "createdAt", ExtArgs["result"]["sickLeaveHistory"]>
+  export type SickLeaveHistoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sickLeave?: boolean | SickLeaveDefaultArgs<ExtArgs>
+    changedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type SickLeaveHistoryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sickLeave?: boolean | SickLeaveDefaultArgs<ExtArgs>
+    changedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type SickLeaveHistoryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sickLeave?: boolean | SickLeaveDefaultArgs<ExtArgs>
+    changedBy?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $SickLeaveHistoryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SickLeaveHistory"
+    objects: {
+      sickLeave: Prisma.$SickLeavePayload<ExtArgs>
+      changedBy: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      sickLeaveId: string
+      changedById: string
+      action: string
+      field: string | null
+      oldValue: string | null
+      newValue: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["sickLeaveHistory"]>
+    composites: {}
+  }
+
+  type SickLeaveHistoryGetPayload<S extends boolean | null | undefined | SickLeaveHistoryDefaultArgs> = $Result.GetResult<Prisma.$SickLeaveHistoryPayload, S>
+
+  type SickLeaveHistoryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SickLeaveHistoryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SickLeaveHistoryCountAggregateInputType | true
+    }
+
+  export interface SickLeaveHistoryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SickLeaveHistory'], meta: { name: 'SickLeaveHistory' } }
+    /**
+     * Find zero or one SickLeaveHistory that matches the filter.
+     * @param {SickLeaveHistoryFindUniqueArgs} args - Arguments to find a SickLeaveHistory
+     * @example
+     * // Get one SickLeaveHistory
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SickLeaveHistoryFindUniqueArgs>(args: SelectSubset<T, SickLeaveHistoryFindUniqueArgs<ExtArgs>>): Prisma__SickLeaveHistoryClient<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SickLeaveHistory that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SickLeaveHistoryFindUniqueOrThrowArgs} args - Arguments to find a SickLeaveHistory
+     * @example
+     * // Get one SickLeaveHistory
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SickLeaveHistoryFindUniqueOrThrowArgs>(args: SelectSubset<T, SickLeaveHistoryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SickLeaveHistoryClient<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SickLeaveHistory that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveHistoryFindFirstArgs} args - Arguments to find a SickLeaveHistory
+     * @example
+     * // Get one SickLeaveHistory
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SickLeaveHistoryFindFirstArgs>(args?: SelectSubset<T, SickLeaveHistoryFindFirstArgs<ExtArgs>>): Prisma__SickLeaveHistoryClient<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SickLeaveHistory that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveHistoryFindFirstOrThrowArgs} args - Arguments to find a SickLeaveHistory
+     * @example
+     * // Get one SickLeaveHistory
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SickLeaveHistoryFindFirstOrThrowArgs>(args?: SelectSubset<T, SickLeaveHistoryFindFirstOrThrowArgs<ExtArgs>>): Prisma__SickLeaveHistoryClient<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SickLeaveHistories that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveHistoryFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SickLeaveHistories
+     * const sickLeaveHistories = await prisma.sickLeaveHistory.findMany()
+     * 
+     * // Get first 10 SickLeaveHistories
+     * const sickLeaveHistories = await prisma.sickLeaveHistory.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const sickLeaveHistoryWithIdOnly = await prisma.sickLeaveHistory.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SickLeaveHistoryFindManyArgs>(args?: SelectSubset<T, SickLeaveHistoryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SickLeaveHistory.
+     * @param {SickLeaveHistoryCreateArgs} args - Arguments to create a SickLeaveHistory.
+     * @example
+     * // Create one SickLeaveHistory
+     * const SickLeaveHistory = await prisma.sickLeaveHistory.create({
+     *   data: {
+     *     // ... data to create a SickLeaveHistory
+     *   }
+     * })
+     * 
+     */
+    create<T extends SickLeaveHistoryCreateArgs>(args: SelectSubset<T, SickLeaveHistoryCreateArgs<ExtArgs>>): Prisma__SickLeaveHistoryClient<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SickLeaveHistories.
+     * @param {SickLeaveHistoryCreateManyArgs} args - Arguments to create many SickLeaveHistories.
+     * @example
+     * // Create many SickLeaveHistories
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SickLeaveHistoryCreateManyArgs>(args?: SelectSubset<T, SickLeaveHistoryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SickLeaveHistories and returns the data saved in the database.
+     * @param {SickLeaveHistoryCreateManyAndReturnArgs} args - Arguments to create many SickLeaveHistories.
+     * @example
+     * // Create many SickLeaveHistories
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SickLeaveHistories and only return the `id`
+     * const sickLeaveHistoryWithIdOnly = await prisma.sickLeaveHistory.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SickLeaveHistoryCreateManyAndReturnArgs>(args?: SelectSubset<T, SickLeaveHistoryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SickLeaveHistory.
+     * @param {SickLeaveHistoryDeleteArgs} args - Arguments to delete one SickLeaveHistory.
+     * @example
+     * // Delete one SickLeaveHistory
+     * const SickLeaveHistory = await prisma.sickLeaveHistory.delete({
+     *   where: {
+     *     // ... filter to delete one SickLeaveHistory
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SickLeaveHistoryDeleteArgs>(args: SelectSubset<T, SickLeaveHistoryDeleteArgs<ExtArgs>>): Prisma__SickLeaveHistoryClient<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SickLeaveHistory.
+     * @param {SickLeaveHistoryUpdateArgs} args - Arguments to update one SickLeaveHistory.
+     * @example
+     * // Update one SickLeaveHistory
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SickLeaveHistoryUpdateArgs>(args: SelectSubset<T, SickLeaveHistoryUpdateArgs<ExtArgs>>): Prisma__SickLeaveHistoryClient<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SickLeaveHistories.
+     * @param {SickLeaveHistoryDeleteManyArgs} args - Arguments to filter SickLeaveHistories to delete.
+     * @example
+     * // Delete a few SickLeaveHistories
+     * const { count } = await prisma.sickLeaveHistory.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SickLeaveHistoryDeleteManyArgs>(args?: SelectSubset<T, SickLeaveHistoryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SickLeaveHistories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveHistoryUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SickLeaveHistories
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SickLeaveHistoryUpdateManyArgs>(args: SelectSubset<T, SickLeaveHistoryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SickLeaveHistories and returns the data updated in the database.
+     * @param {SickLeaveHistoryUpdateManyAndReturnArgs} args - Arguments to update many SickLeaveHistories.
+     * @example
+     * // Update many SickLeaveHistories
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SickLeaveHistories and only return the `id`
+     * const sickLeaveHistoryWithIdOnly = await prisma.sickLeaveHistory.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SickLeaveHistoryUpdateManyAndReturnArgs>(args: SelectSubset<T, SickLeaveHistoryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SickLeaveHistory.
+     * @param {SickLeaveHistoryUpsertArgs} args - Arguments to update or create a SickLeaveHistory.
+     * @example
+     * // Update or create a SickLeaveHistory
+     * const sickLeaveHistory = await prisma.sickLeaveHistory.upsert({
+     *   create: {
+     *     // ... data to create a SickLeaveHistory
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SickLeaveHistory we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SickLeaveHistoryUpsertArgs>(args: SelectSubset<T, SickLeaveHistoryUpsertArgs<ExtArgs>>): Prisma__SickLeaveHistoryClient<$Result.GetResult<Prisma.$SickLeaveHistoryPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SickLeaveHistories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveHistoryCountArgs} args - Arguments to filter SickLeaveHistories to count.
+     * @example
+     * // Count the number of SickLeaveHistories
+     * const count = await prisma.sickLeaveHistory.count({
+     *   where: {
+     *     // ... the filter for the SickLeaveHistories we want to count
+     *   }
+     * })
+    **/
+    count<T extends SickLeaveHistoryCountArgs>(
+      args?: Subset<T, SickLeaveHistoryCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SickLeaveHistoryCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SickLeaveHistory.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveHistoryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SickLeaveHistoryAggregateArgs>(args: Subset<T, SickLeaveHistoryAggregateArgs>): Prisma.PrismaPromise<GetSickLeaveHistoryAggregateType<T>>
+
+    /**
+     * Group by SickLeaveHistory.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SickLeaveHistoryGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SickLeaveHistoryGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SickLeaveHistoryGroupByArgs['orderBy'] }
+        : { orderBy?: SickLeaveHistoryGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SickLeaveHistoryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSickLeaveHistoryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SickLeaveHistory model
+   */
+  readonly fields: SickLeaveHistoryFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SickLeaveHistory.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SickLeaveHistoryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    sickLeave<T extends SickLeaveDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SickLeaveDefaultArgs<ExtArgs>>): Prisma__SickLeaveClient<$Result.GetResult<Prisma.$SickLeavePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    changedBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SickLeaveHistory model
+   */
+  interface SickLeaveHistoryFieldRefs {
+    readonly id: FieldRef<"SickLeaveHistory", 'String'>
+    readonly sickLeaveId: FieldRef<"SickLeaveHistory", 'String'>
+    readonly changedById: FieldRef<"SickLeaveHistory", 'String'>
+    readonly action: FieldRef<"SickLeaveHistory", 'String'>
+    readonly field: FieldRef<"SickLeaveHistory", 'String'>
+    readonly oldValue: FieldRef<"SickLeaveHistory", 'String'>
+    readonly newValue: FieldRef<"SickLeaveHistory", 'String'>
+    readonly createdAt: FieldRef<"SickLeaveHistory", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SickLeaveHistory findUnique
+   */
+  export type SickLeaveHistoryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeaveHistory to fetch.
+     */
+    where: SickLeaveHistoryWhereUniqueInput
+  }
+
+  /**
+   * SickLeaveHistory findUniqueOrThrow
+   */
+  export type SickLeaveHistoryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeaveHistory to fetch.
+     */
+    where: SickLeaveHistoryWhereUniqueInput
+  }
+
+  /**
+   * SickLeaveHistory findFirst
+   */
+  export type SickLeaveHistoryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeaveHistory to fetch.
+     */
+    where?: SickLeaveHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SickLeaveHistories to fetch.
+     */
+    orderBy?: SickLeaveHistoryOrderByWithRelationInput | SickLeaveHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SickLeaveHistories.
+     */
+    cursor?: SickLeaveHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SickLeaveHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SickLeaveHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SickLeaveHistories.
+     */
+    distinct?: SickLeaveHistoryScalarFieldEnum | SickLeaveHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * SickLeaveHistory findFirstOrThrow
+   */
+  export type SickLeaveHistoryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeaveHistory to fetch.
+     */
+    where?: SickLeaveHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SickLeaveHistories to fetch.
+     */
+    orderBy?: SickLeaveHistoryOrderByWithRelationInput | SickLeaveHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SickLeaveHistories.
+     */
+    cursor?: SickLeaveHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SickLeaveHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SickLeaveHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SickLeaveHistories.
+     */
+    distinct?: SickLeaveHistoryScalarFieldEnum | SickLeaveHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * SickLeaveHistory findMany
+   */
+  export type SickLeaveHistoryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which SickLeaveHistories to fetch.
+     */
+    where?: SickLeaveHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SickLeaveHistories to fetch.
+     */
+    orderBy?: SickLeaveHistoryOrderByWithRelationInput | SickLeaveHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SickLeaveHistories.
+     */
+    cursor?: SickLeaveHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SickLeaveHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SickLeaveHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SickLeaveHistories.
+     */
+    distinct?: SickLeaveHistoryScalarFieldEnum | SickLeaveHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * SickLeaveHistory create
+   */
+  export type SickLeaveHistoryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SickLeaveHistory.
+     */
+    data: XOR<SickLeaveHistoryCreateInput, SickLeaveHistoryUncheckedCreateInput>
+  }
+
+  /**
+   * SickLeaveHistory createMany
+   */
+  export type SickLeaveHistoryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SickLeaveHistories.
+     */
+    data: SickLeaveHistoryCreateManyInput | SickLeaveHistoryCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SickLeaveHistory createManyAndReturn
+   */
+  export type SickLeaveHistoryCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * The data used to create many SickLeaveHistories.
+     */
+    data: SickLeaveHistoryCreateManyInput | SickLeaveHistoryCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SickLeaveHistory update
+   */
+  export type SickLeaveHistoryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SickLeaveHistory.
+     */
+    data: XOR<SickLeaveHistoryUpdateInput, SickLeaveHistoryUncheckedUpdateInput>
+    /**
+     * Choose, which SickLeaveHistory to update.
+     */
+    where: SickLeaveHistoryWhereUniqueInput
+  }
+
+  /**
+   * SickLeaveHistory updateMany
+   */
+  export type SickLeaveHistoryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SickLeaveHistories.
+     */
+    data: XOR<SickLeaveHistoryUpdateManyMutationInput, SickLeaveHistoryUncheckedUpdateManyInput>
+    /**
+     * Filter which SickLeaveHistories to update
+     */
+    where?: SickLeaveHistoryWhereInput
+    /**
+     * Limit how many SickLeaveHistories to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SickLeaveHistory updateManyAndReturn
+   */
+  export type SickLeaveHistoryUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * The data used to update SickLeaveHistories.
+     */
+    data: XOR<SickLeaveHistoryUpdateManyMutationInput, SickLeaveHistoryUncheckedUpdateManyInput>
+    /**
+     * Filter which SickLeaveHistories to update
+     */
+    where?: SickLeaveHistoryWhereInput
+    /**
+     * Limit how many SickLeaveHistories to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SickLeaveHistory upsert
+   */
+  export type SickLeaveHistoryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SickLeaveHistory to update in case it exists.
+     */
+    where: SickLeaveHistoryWhereUniqueInput
+    /**
+     * In case the SickLeaveHistory found by the `where` argument doesn't exist, create a new SickLeaveHistory with this data.
+     */
+    create: XOR<SickLeaveHistoryCreateInput, SickLeaveHistoryUncheckedCreateInput>
+    /**
+     * In case the SickLeaveHistory was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SickLeaveHistoryUpdateInput, SickLeaveHistoryUncheckedUpdateInput>
+  }
+
+  /**
+   * SickLeaveHistory delete
+   */
+  export type SickLeaveHistoryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+    /**
+     * Filter which SickLeaveHistory to delete.
+     */
+    where: SickLeaveHistoryWhereUniqueInput
+  }
+
+  /**
+   * SickLeaveHistory deleteMany
+   */
+  export type SickLeaveHistoryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SickLeaveHistories to delete
+     */
+    where?: SickLeaveHistoryWhereInput
+    /**
+     * Limit how many SickLeaveHistories to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SickLeaveHistory without action
+   */
+  export type SickLeaveHistoryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SickLeaveHistory
+     */
+    select?: SickLeaveHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SickLeaveHistory
+     */
+    omit?: SickLeaveHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SickLeaveHistoryInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -44871,15 +51804,32 @@ export namespace Prisma {
     role: 'role',
     staffKind: 'staffKind',
     stagiaireUntil: 'stagiaireUntil',
+    stagiaireDays: 'stagiaireDays',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     active: 'active',
+    inPlanning: 'inPlanning',
     gereedschapBeheer: 'gereedschapBeheer',
     keurmeester: 'keurmeester',
-    overzichtAlleAssets: 'overzichtAlleAssets'
+    overzichtAlleAssets: 'overzichtAlleAssets',
+    kenteken: 'kenteken',
+    weekUren: 'weekUren'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+  export const VacationCarryoverScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    year: 'year',
+    days: 'days',
+    setById: 'setById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type VacationCarryoverScalarFieldEnum = (typeof VacationCarryoverScalarFieldEnum)[keyof typeof VacationCarryoverScalarFieldEnum]
 
 
   export const UserDocumentScalarFieldEnum: {
@@ -44911,10 +51861,44 @@ export namespace Prisma {
     updatedAt: 'updatedAt',
     color: 'color',
     formSchema: 'formSchema',
-    publicToken: 'publicToken'
+    publicToken: 'publicToken',
+    stockCountedAt: 'stockCountedAt'
   };
 
   export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+  export const CustomerStockItemScalarFieldEnum: {
+    id: 'id',
+    customerId: 'customerId',
+    name: 'name',
+    articleCode: 'articleCode',
+    brand: 'brand',
+    type: 'type',
+    serialNumber: 'serialNumber',
+    description: 'description',
+    quantity: 'quantity',
+    countedAt: 'countedAt',
+    sortOrder: 'sortOrder',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    pakbonId: 'pakbonId'
+  };
+
+  export type CustomerStockItemScalarFieldEnum = (typeof CustomerStockItemScalarFieldEnum)[keyof typeof CustomerStockItemScalarFieldEnum]
+
+
+  export const CustomerStockMovementScalarFieldEnum: {
+    id: 'id',
+    itemId: 'itemId',
+    delta: 'delta',
+    quantityAfter: 'quantityAfter',
+    destination: 'destination',
+    createdById: 'createdById',
+    createdAt: 'createdAt'
+  };
+
+  export type CustomerStockMovementScalarFieldEnum = (typeof CustomerStockMovementScalarFieldEnum)[keyof typeof CustomerStockMovementScalarFieldEnum]
 
 
   export const ArchiveFileScalarFieldEnum: {
@@ -44988,6 +51972,7 @@ export namespace Prisma {
     termijn2Factuurnummer: 'termijn2Factuurnummer',
     termijn3Factuurnummer: 'termijn3Factuurnummer',
     termijn4Factuurnummer: 'termijn4Factuurnummer',
+    billingType: 'billingType',
     intakeTekst: 'intakeTekst',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -45005,6 +51990,7 @@ export namespace Prisma {
     uren: 'uren',
     omschrijving: 'omschrijving',
     kilometers: 'kilometers',
+    reisuren: 'reisuren',
     parkeerkosten: 'parkeerkosten',
     createdAt: 'createdAt'
   };
@@ -45184,7 +52170,8 @@ export namespace Prisma {
     filename: 'filename',
     originalName: 'originalName',
     contentType: 'contentType',
-    createdAt: 'createdAt'
+    createdAt: 'createdAt',
+    customerId: 'customerId'
   };
 
   export type PakbonScalarFieldEnum = (typeof PakbonScalarFieldEnum)[keyof typeof PakbonScalarFieldEnum]
@@ -45419,6 +52406,39 @@ export namespace Prisma {
   export type ToolIdSequenceScalarFieldEnum = (typeof ToolIdSequenceScalarFieldEnum)[keyof typeof ToolIdSequenceScalarFieldEnum]
 
 
+  export const SickLeaveScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    firstDay: 'firstDay',
+    startTime: 'startTime',
+    scope: 'scope',
+    hours: 'hours',
+    expectedEnd: 'expectedEnd',
+    recoveredAt: 'recoveredAt',
+    recoveredTime: 'recoveredTime',
+    status: 'status',
+    createdById: 'createdById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SickLeaveScalarFieldEnum = (typeof SickLeaveScalarFieldEnum)[keyof typeof SickLeaveScalarFieldEnum]
+
+
+  export const SickLeaveHistoryScalarFieldEnum: {
+    id: 'id',
+    sickLeaveId: 'sickLeaveId',
+    changedById: 'changedById',
+    action: 'action',
+    field: 'field',
+    oldValue: 'oldValue',
+    newValue: 'newValue',
+    createdAt: 'createdAt'
+  };
+
+  export type SickLeaveHistoryScalarFieldEnum = (typeof SickLeaveHistoryScalarFieldEnum)[keyof typeof SickLeaveHistoryScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -45508,16 +52528,16 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Json'
+   * Reference to a field of type 'Float'
    */
-  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+  export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
     
 
 
   /**
-   * Reference to a field of type 'QueryMode'
+   * Reference to a field of type 'Float[]'
    */
-  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 
@@ -45536,6 +52556,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+  /**
    * Reference to a field of type 'Decimal'
    */
   export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
@@ -45546,20 +52580,6 @@ export namespace Prisma {
    * Reference to a field of type 'Decimal[]'
    */
   export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
-    
-
-
-  /**
-   * Reference to a field of type 'Float'
-   */
-  export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-  /**
-   * Reference to a field of type 'Float[]'
-   */
-  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 
@@ -45591,12 +52611,16 @@ export namespace Prisma {
     role?: StringFilter<"User"> | string
     staffKind?: StringFilter<"User"> | string
     stagiaireUntil?: DateTimeNullableFilter<"User"> | Date | string | null
+    stagiaireDays?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     active?: BoolFilter<"User"> | boolean
+    inPlanning?: BoolFilter<"User"> | boolean
     gereedschapBeheer?: BoolFilter<"User"> | boolean
     keurmeester?: BoolFilter<"User"> | boolean
     overzichtAlleAssets?: BoolFilter<"User"> | boolean
+    kenteken?: StringNullableFilter<"User"> | string | null
+    weekUren?: FloatFilter<"User"> | number
     assignments?: AssignmentUserListRelationFilter
     workorders?: WorkorderListRelationFilter
     extraWorkorders?: WorkorderEngineerListRelationFilter
@@ -45609,6 +52633,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetListRelationFilter
     toolInspections?: ToolInspectionListRelationFilter
     documents?: UserDocumentListRelationFilter
+    sickLeaves?: SickLeaveListRelationFilter
+    sickLeavesRegistered?: SickLeaveListRelationFilter
+    sickLeaveHistoryEdits?: SickLeaveHistoryListRelationFilter
+    stockMovements?: CustomerStockMovementListRelationFilter
+    vacationCarryovers?: VacationCarryoverListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -45619,12 +52648,16 @@ export namespace Prisma {
     role?: SortOrder
     staffKind?: SortOrder
     stagiaireUntil?: SortOrderInput | SortOrder
+    stagiaireDays?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     active?: SortOrder
+    inPlanning?: SortOrder
     gereedschapBeheer?: SortOrder
     keurmeester?: SortOrder
     overzichtAlleAssets?: SortOrder
+    kenteken?: SortOrderInput | SortOrder
+    weekUren?: SortOrder
     assignments?: AssignmentUserOrderByRelationAggregateInput
     workorders?: WorkorderOrderByRelationAggregateInput
     extraWorkorders?: WorkorderEngineerOrderByRelationAggregateInput
@@ -45637,6 +52670,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetOrderByRelationAggregateInput
     toolInspections?: ToolInspectionOrderByRelationAggregateInput
     documents?: UserDocumentOrderByRelationAggregateInput
+    sickLeaves?: SickLeaveOrderByRelationAggregateInput
+    sickLeavesRegistered?: SickLeaveOrderByRelationAggregateInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryOrderByRelationAggregateInput
+    stockMovements?: CustomerStockMovementOrderByRelationAggregateInput
+    vacationCarryovers?: VacationCarryoverOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -45650,12 +52688,16 @@ export namespace Prisma {
     role?: StringFilter<"User"> | string
     staffKind?: StringFilter<"User"> | string
     stagiaireUntil?: DateTimeNullableFilter<"User"> | Date | string | null
+    stagiaireDays?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     active?: BoolFilter<"User"> | boolean
+    inPlanning?: BoolFilter<"User"> | boolean
     gereedschapBeheer?: BoolFilter<"User"> | boolean
     keurmeester?: BoolFilter<"User"> | boolean
     overzichtAlleAssets?: BoolFilter<"User"> | boolean
+    kenteken?: StringNullableFilter<"User"> | string | null
+    weekUren?: FloatFilter<"User"> | number
     assignments?: AssignmentUserListRelationFilter
     workorders?: WorkorderListRelationFilter
     extraWorkorders?: WorkorderEngineerListRelationFilter
@@ -45668,6 +52710,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetListRelationFilter
     toolInspections?: ToolInspectionListRelationFilter
     documents?: UserDocumentListRelationFilter
+    sickLeaves?: SickLeaveListRelationFilter
+    sickLeavesRegistered?: SickLeaveListRelationFilter
+    sickLeaveHistoryEdits?: SickLeaveHistoryListRelationFilter
+    stockMovements?: CustomerStockMovementListRelationFilter
+    vacationCarryovers?: VacationCarryoverListRelationFilter
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -45678,15 +52725,21 @@ export namespace Prisma {
     role?: SortOrder
     staffKind?: SortOrder
     stagiaireUntil?: SortOrderInput | SortOrder
+    stagiaireDays?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     active?: SortOrder
+    inPlanning?: SortOrder
     gereedschapBeheer?: SortOrder
     keurmeester?: SortOrder
     overzichtAlleAssets?: SortOrder
+    kenteken?: SortOrderInput | SortOrder
+    weekUren?: SortOrder
     _count?: UserCountOrderByAggregateInput
+    _avg?: UserAvgOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
     _min?: UserMinOrderByAggregateInput
+    _sum?: UserSumOrderByAggregateInput
   }
 
   export type UserScalarWhereWithAggregatesInput = {
@@ -45700,12 +52753,84 @@ export namespace Prisma {
     role?: StringWithAggregatesFilter<"User"> | string
     staffKind?: StringWithAggregatesFilter<"User"> | string
     stagiaireUntil?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+    stagiaireDays?: StringNullableWithAggregatesFilter<"User"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     active?: BoolWithAggregatesFilter<"User"> | boolean
+    inPlanning?: BoolWithAggregatesFilter<"User"> | boolean
     gereedschapBeheer?: BoolWithAggregatesFilter<"User"> | boolean
     keurmeester?: BoolWithAggregatesFilter<"User"> | boolean
     overzichtAlleAssets?: BoolWithAggregatesFilter<"User"> | boolean
+    kenteken?: StringNullableWithAggregatesFilter<"User"> | string | null
+    weekUren?: FloatWithAggregatesFilter<"User"> | number
+  }
+
+  export type VacationCarryoverWhereInput = {
+    AND?: VacationCarryoverWhereInput | VacationCarryoverWhereInput[]
+    OR?: VacationCarryoverWhereInput[]
+    NOT?: VacationCarryoverWhereInput | VacationCarryoverWhereInput[]
+    id?: StringFilter<"VacationCarryover"> | string
+    userId?: StringFilter<"VacationCarryover"> | string
+    year?: IntFilter<"VacationCarryover"> | number
+    days?: FloatFilter<"VacationCarryover"> | number
+    setById?: StringNullableFilter<"VacationCarryover"> | string | null
+    createdAt?: DateTimeFilter<"VacationCarryover"> | Date | string
+    updatedAt?: DateTimeFilter<"VacationCarryover"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type VacationCarryoverOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    year?: SortOrder
+    days?: SortOrder
+    setById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type VacationCarryoverWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_year?: VacationCarryoverUserIdYearCompoundUniqueInput
+    AND?: VacationCarryoverWhereInput | VacationCarryoverWhereInput[]
+    OR?: VacationCarryoverWhereInput[]
+    NOT?: VacationCarryoverWhereInput | VacationCarryoverWhereInput[]
+    userId?: StringFilter<"VacationCarryover"> | string
+    year?: IntFilter<"VacationCarryover"> | number
+    days?: FloatFilter<"VacationCarryover"> | number
+    setById?: StringNullableFilter<"VacationCarryover"> | string | null
+    createdAt?: DateTimeFilter<"VacationCarryover"> | Date | string
+    updatedAt?: DateTimeFilter<"VacationCarryover"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "userId_year">
+
+  export type VacationCarryoverOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    year?: SortOrder
+    days?: SortOrder
+    setById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: VacationCarryoverCountOrderByAggregateInput
+    _avg?: VacationCarryoverAvgOrderByAggregateInput
+    _max?: VacationCarryoverMaxOrderByAggregateInput
+    _min?: VacationCarryoverMinOrderByAggregateInput
+    _sum?: VacationCarryoverSumOrderByAggregateInput
+  }
+
+  export type VacationCarryoverScalarWhereWithAggregatesInput = {
+    AND?: VacationCarryoverScalarWhereWithAggregatesInput | VacationCarryoverScalarWhereWithAggregatesInput[]
+    OR?: VacationCarryoverScalarWhereWithAggregatesInput[]
+    NOT?: VacationCarryoverScalarWhereWithAggregatesInput | VacationCarryoverScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"VacationCarryover"> | string
+    userId?: StringWithAggregatesFilter<"VacationCarryover"> | string
+    year?: IntWithAggregatesFilter<"VacationCarryover"> | number
+    days?: FloatWithAggregatesFilter<"VacationCarryover"> | number
+    setById?: StringNullableWithAggregatesFilter<"VacationCarryover"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"VacationCarryover"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"VacationCarryover"> | Date | string
   }
 
   export type UserDocumentWhereInput = {
@@ -45817,11 +52942,14 @@ export namespace Prisma {
     color?: StringFilter<"Customer"> | string
     formSchema?: JsonNullableFilter<"Customer">
     publicToken?: StringNullableFilter<"Customer"> | string | null
+    stockCountedAt?: DateTimeNullableFilter<"Customer"> | Date | string | null
     assignments?: AssignmentListRelationFilter
     projects?: ProjectListRelationFilter
     workorders?: WorkorderListRelationFilter
     aanvragen?: AanvraagListRelationFilter
     archiveFolders?: ArchiveFolderListRelationFilter
+    stockItems?: CustomerStockItemListRelationFilter
+    pakbonnen?: PakbonListRelationFilter
   }
 
   export type CustomerOrderByWithRelationInput = {
@@ -45835,11 +52963,14 @@ export namespace Prisma {
     color?: SortOrder
     formSchema?: SortOrderInput | SortOrder
     publicToken?: SortOrderInput | SortOrder
+    stockCountedAt?: SortOrderInput | SortOrder
     assignments?: AssignmentOrderByRelationAggregateInput
     projects?: ProjectOrderByRelationAggregateInput
     workorders?: WorkorderOrderByRelationAggregateInput
     aanvragen?: AanvraagOrderByRelationAggregateInput
     archiveFolders?: ArchiveFolderOrderByRelationAggregateInput
+    stockItems?: CustomerStockItemOrderByRelationAggregateInput
+    pakbonnen?: PakbonOrderByRelationAggregateInput
   }
 
   export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -45856,11 +52987,14 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Customer"> | Date | string
     color?: StringFilter<"Customer"> | string
     formSchema?: JsonNullableFilter<"Customer">
+    stockCountedAt?: DateTimeNullableFilter<"Customer"> | Date | string | null
     assignments?: AssignmentListRelationFilter
     projects?: ProjectListRelationFilter
     workorders?: WorkorderListRelationFilter
     aanvragen?: AanvraagListRelationFilter
     archiveFolders?: ArchiveFolderListRelationFilter
+    stockItems?: CustomerStockItemListRelationFilter
+    pakbonnen?: PakbonListRelationFilter
   }, "id" | "publicToken">
 
   export type CustomerOrderByWithAggregationInput = {
@@ -45874,6 +53008,7 @@ export namespace Prisma {
     color?: SortOrder
     formSchema?: SortOrderInput | SortOrder
     publicToken?: SortOrderInput | SortOrder
+    stockCountedAt?: SortOrderInput | SortOrder
     _count?: CustomerCountOrderByAggregateInput
     _max?: CustomerMaxOrderByAggregateInput
     _min?: CustomerMinOrderByAggregateInput
@@ -45893,6 +53028,185 @@ export namespace Prisma {
     color?: StringWithAggregatesFilter<"Customer"> | string
     formSchema?: JsonNullableWithAggregatesFilter<"Customer">
     publicToken?: StringNullableWithAggregatesFilter<"Customer"> | string | null
+    stockCountedAt?: DateTimeNullableWithAggregatesFilter<"Customer"> | Date | string | null
+  }
+
+  export type CustomerStockItemWhereInput = {
+    AND?: CustomerStockItemWhereInput | CustomerStockItemWhereInput[]
+    OR?: CustomerStockItemWhereInput[]
+    NOT?: CustomerStockItemWhereInput | CustomerStockItemWhereInput[]
+    id?: StringFilter<"CustomerStockItem"> | string
+    customerId?: StringFilter<"CustomerStockItem"> | string
+    name?: StringFilter<"CustomerStockItem"> | string
+    articleCode?: StringNullableFilter<"CustomerStockItem"> | string | null
+    brand?: StringNullableFilter<"CustomerStockItem"> | string | null
+    type?: StringNullableFilter<"CustomerStockItem"> | string | null
+    serialNumber?: StringNullableFilter<"CustomerStockItem"> | string | null
+    description?: StringNullableFilter<"CustomerStockItem"> | string | null
+    quantity?: IntFilter<"CustomerStockItem"> | number
+    countedAt?: DateTimeNullableFilter<"CustomerStockItem"> | Date | string | null
+    sortOrder?: IntFilter<"CustomerStockItem"> | number
+    createdAt?: DateTimeFilter<"CustomerStockItem"> | Date | string
+    updatedAt?: DateTimeFilter<"CustomerStockItem"> | Date | string
+    pakbonId?: StringNullableFilter<"CustomerStockItem"> | string | null
+    customer?: XOR<CustomerScalarRelationFilter, CustomerWhereInput>
+    movements?: CustomerStockMovementListRelationFilter
+    pakbon?: XOR<PakbonNullableScalarRelationFilter, PakbonWhereInput> | null
+  }
+
+  export type CustomerStockItemOrderByWithRelationInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    name?: SortOrder
+    articleCode?: SortOrderInput | SortOrder
+    brand?: SortOrderInput | SortOrder
+    type?: SortOrderInput | SortOrder
+    serialNumber?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
+    quantity?: SortOrder
+    countedAt?: SortOrderInput | SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    pakbonId?: SortOrderInput | SortOrder
+    customer?: CustomerOrderByWithRelationInput
+    movements?: CustomerStockMovementOrderByRelationAggregateInput
+    pakbon?: PakbonOrderByWithRelationInput
+  }
+
+  export type CustomerStockItemWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CustomerStockItemWhereInput | CustomerStockItemWhereInput[]
+    OR?: CustomerStockItemWhereInput[]
+    NOT?: CustomerStockItemWhereInput | CustomerStockItemWhereInput[]
+    customerId?: StringFilter<"CustomerStockItem"> | string
+    name?: StringFilter<"CustomerStockItem"> | string
+    articleCode?: StringNullableFilter<"CustomerStockItem"> | string | null
+    brand?: StringNullableFilter<"CustomerStockItem"> | string | null
+    type?: StringNullableFilter<"CustomerStockItem"> | string | null
+    serialNumber?: StringNullableFilter<"CustomerStockItem"> | string | null
+    description?: StringNullableFilter<"CustomerStockItem"> | string | null
+    quantity?: IntFilter<"CustomerStockItem"> | number
+    countedAt?: DateTimeNullableFilter<"CustomerStockItem"> | Date | string | null
+    sortOrder?: IntFilter<"CustomerStockItem"> | number
+    createdAt?: DateTimeFilter<"CustomerStockItem"> | Date | string
+    updatedAt?: DateTimeFilter<"CustomerStockItem"> | Date | string
+    pakbonId?: StringNullableFilter<"CustomerStockItem"> | string | null
+    customer?: XOR<CustomerScalarRelationFilter, CustomerWhereInput>
+    movements?: CustomerStockMovementListRelationFilter
+    pakbon?: XOR<PakbonNullableScalarRelationFilter, PakbonWhereInput> | null
+  }, "id">
+
+  export type CustomerStockItemOrderByWithAggregationInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    name?: SortOrder
+    articleCode?: SortOrderInput | SortOrder
+    brand?: SortOrderInput | SortOrder
+    type?: SortOrderInput | SortOrder
+    serialNumber?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
+    quantity?: SortOrder
+    countedAt?: SortOrderInput | SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    pakbonId?: SortOrderInput | SortOrder
+    _count?: CustomerStockItemCountOrderByAggregateInput
+    _avg?: CustomerStockItemAvgOrderByAggregateInput
+    _max?: CustomerStockItemMaxOrderByAggregateInput
+    _min?: CustomerStockItemMinOrderByAggregateInput
+    _sum?: CustomerStockItemSumOrderByAggregateInput
+  }
+
+  export type CustomerStockItemScalarWhereWithAggregatesInput = {
+    AND?: CustomerStockItemScalarWhereWithAggregatesInput | CustomerStockItemScalarWhereWithAggregatesInput[]
+    OR?: CustomerStockItemScalarWhereWithAggregatesInput[]
+    NOT?: CustomerStockItemScalarWhereWithAggregatesInput | CustomerStockItemScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CustomerStockItem"> | string
+    customerId?: StringWithAggregatesFilter<"CustomerStockItem"> | string
+    name?: StringWithAggregatesFilter<"CustomerStockItem"> | string
+    articleCode?: StringNullableWithAggregatesFilter<"CustomerStockItem"> | string | null
+    brand?: StringNullableWithAggregatesFilter<"CustomerStockItem"> | string | null
+    type?: StringNullableWithAggregatesFilter<"CustomerStockItem"> | string | null
+    serialNumber?: StringNullableWithAggregatesFilter<"CustomerStockItem"> | string | null
+    description?: StringNullableWithAggregatesFilter<"CustomerStockItem"> | string | null
+    quantity?: IntWithAggregatesFilter<"CustomerStockItem"> | number
+    countedAt?: DateTimeNullableWithAggregatesFilter<"CustomerStockItem"> | Date | string | null
+    sortOrder?: IntWithAggregatesFilter<"CustomerStockItem"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"CustomerStockItem"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CustomerStockItem"> | Date | string
+    pakbonId?: StringNullableWithAggregatesFilter<"CustomerStockItem"> | string | null
+  }
+
+  export type CustomerStockMovementWhereInput = {
+    AND?: CustomerStockMovementWhereInput | CustomerStockMovementWhereInput[]
+    OR?: CustomerStockMovementWhereInput[]
+    NOT?: CustomerStockMovementWhereInput | CustomerStockMovementWhereInput[]
+    id?: StringFilter<"CustomerStockMovement"> | string
+    itemId?: StringFilter<"CustomerStockMovement"> | string
+    delta?: IntFilter<"CustomerStockMovement"> | number
+    quantityAfter?: IntFilter<"CustomerStockMovement"> | number
+    destination?: StringNullableFilter<"CustomerStockMovement"> | string | null
+    createdById?: StringNullableFilter<"CustomerStockMovement"> | string | null
+    createdAt?: DateTimeFilter<"CustomerStockMovement"> | Date | string
+    item?: XOR<CustomerStockItemScalarRelationFilter, CustomerStockItemWhereInput>
+    createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }
+
+  export type CustomerStockMovementOrderByWithRelationInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    delta?: SortOrder
+    quantityAfter?: SortOrder
+    destination?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    item?: CustomerStockItemOrderByWithRelationInput
+    createdBy?: UserOrderByWithRelationInput
+  }
+
+  export type CustomerStockMovementWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CustomerStockMovementWhereInput | CustomerStockMovementWhereInput[]
+    OR?: CustomerStockMovementWhereInput[]
+    NOT?: CustomerStockMovementWhereInput | CustomerStockMovementWhereInput[]
+    itemId?: StringFilter<"CustomerStockMovement"> | string
+    delta?: IntFilter<"CustomerStockMovement"> | number
+    quantityAfter?: IntFilter<"CustomerStockMovement"> | number
+    destination?: StringNullableFilter<"CustomerStockMovement"> | string | null
+    createdById?: StringNullableFilter<"CustomerStockMovement"> | string | null
+    createdAt?: DateTimeFilter<"CustomerStockMovement"> | Date | string
+    item?: XOR<CustomerStockItemScalarRelationFilter, CustomerStockItemWhereInput>
+    createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }, "id">
+
+  export type CustomerStockMovementOrderByWithAggregationInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    delta?: SortOrder
+    quantityAfter?: SortOrder
+    destination?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: CustomerStockMovementCountOrderByAggregateInput
+    _avg?: CustomerStockMovementAvgOrderByAggregateInput
+    _max?: CustomerStockMovementMaxOrderByAggregateInput
+    _min?: CustomerStockMovementMinOrderByAggregateInput
+    _sum?: CustomerStockMovementSumOrderByAggregateInput
+  }
+
+  export type CustomerStockMovementScalarWhereWithAggregatesInput = {
+    AND?: CustomerStockMovementScalarWhereWithAggregatesInput | CustomerStockMovementScalarWhereWithAggregatesInput[]
+    OR?: CustomerStockMovementScalarWhereWithAggregatesInput[]
+    NOT?: CustomerStockMovementScalarWhereWithAggregatesInput | CustomerStockMovementScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CustomerStockMovement"> | string
+    itemId?: StringWithAggregatesFilter<"CustomerStockMovement"> | string
+    delta?: IntWithAggregatesFilter<"CustomerStockMovement"> | number
+    quantityAfter?: IntWithAggregatesFilter<"CustomerStockMovement"> | number
+    destination?: StringNullableWithAggregatesFilter<"CustomerStockMovement"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"CustomerStockMovement"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"CustomerStockMovement"> | Date | string
   }
 
   export type ArchiveFileWhereInput = {
@@ -46131,6 +53445,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: StringNullableFilter<"Project"> | string | null
     termijn3Factuurnummer?: StringNullableFilter<"Project"> | string | null
     termijn4Factuurnummer?: StringNullableFilter<"Project"> | string | null
+    billingType?: StringFilter<"Project"> | string
     intakeTekst?: StringNullableFilter<"Project"> | string | null
     createdAt?: DateTimeFilter<"Project"> | Date | string
     updatedAt?: DateTimeFilter<"Project"> | Date | string
@@ -46173,6 +53488,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: SortOrderInput | SortOrder
     termijn3Factuurnummer?: SortOrderInput | SortOrder
     termijn4Factuurnummer?: SortOrderInput | SortOrder
+    billingType?: SortOrder
     intakeTekst?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -46218,6 +53534,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: StringNullableFilter<"Project"> | string | null
     termijn3Factuurnummer?: StringNullableFilter<"Project"> | string | null
     termijn4Factuurnummer?: StringNullableFilter<"Project"> | string | null
+    billingType?: StringFilter<"Project"> | string
     intakeTekst?: StringNullableFilter<"Project"> | string | null
     createdAt?: DateTimeFilter<"Project"> | Date | string
     updatedAt?: DateTimeFilter<"Project"> | Date | string
@@ -46260,6 +53577,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: SortOrderInput | SortOrder
     termijn3Factuurnummer?: SortOrderInput | SortOrder
     termijn4Factuurnummer?: SortOrderInput | SortOrder
+    billingType?: SortOrder
     intakeTekst?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -46304,6 +53622,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: StringNullableWithAggregatesFilter<"Project"> | string | null
     termijn3Factuurnummer?: StringNullableWithAggregatesFilter<"Project"> | string | null
     termijn4Factuurnummer?: StringNullableWithAggregatesFilter<"Project"> | string | null
+    billingType?: StringWithAggregatesFilter<"Project"> | string
     intakeTekst?: StringNullableWithAggregatesFilter<"Project"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Project"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Project"> | Date | string
@@ -46321,6 +53640,7 @@ export namespace Prisma {
     uren?: DecimalFilter<"ProjectUur"> | Decimal | DecimalJsLike | number | string
     omschrijving?: StringNullableFilter<"ProjectUur"> | string | null
     kilometers?: FloatNullableFilter<"ProjectUur"> | number | null
+    reisuren?: FloatNullableFilter<"ProjectUur"> | number | null
     parkeerkosten?: DecimalNullableFilter<"ProjectUur"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFilter<"ProjectUur"> | Date | string
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
@@ -46337,6 +53657,7 @@ export namespace Prisma {
     uren?: SortOrder
     omschrijving?: SortOrderInput | SortOrder
     kilometers?: SortOrderInput | SortOrder
+    reisuren?: SortOrderInput | SortOrder
     parkeerkosten?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     project?: ProjectOrderByWithRelationInput
@@ -46356,6 +53677,7 @@ export namespace Prisma {
     uren?: DecimalFilter<"ProjectUur"> | Decimal | DecimalJsLike | number | string
     omschrijving?: StringNullableFilter<"ProjectUur"> | string | null
     kilometers?: FloatNullableFilter<"ProjectUur"> | number | null
+    reisuren?: FloatNullableFilter<"ProjectUur"> | number | null
     parkeerkosten?: DecimalNullableFilter<"ProjectUur"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFilter<"ProjectUur"> | Date | string
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
@@ -46372,6 +53694,7 @@ export namespace Prisma {
     uren?: SortOrder
     omschrijving?: SortOrderInput | SortOrder
     kilometers?: SortOrderInput | SortOrder
+    reisuren?: SortOrderInput | SortOrder
     parkeerkosten?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: ProjectUurCountOrderByAggregateInput
@@ -46393,6 +53716,7 @@ export namespace Prisma {
     uren?: DecimalWithAggregatesFilter<"ProjectUur"> | Decimal | DecimalJsLike | number | string
     omschrijving?: StringNullableWithAggregatesFilter<"ProjectUur"> | string | null
     kilometers?: FloatNullableWithAggregatesFilter<"ProjectUur"> | number | null
+    reisuren?: FloatNullableWithAggregatesFilter<"ProjectUur"> | number | null
     parkeerkosten?: DecimalNullableWithAggregatesFilter<"ProjectUur"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ProjectUur"> | Date | string
   }
@@ -47303,7 +54627,10 @@ export namespace Prisma {
     originalName?: StringNullableFilter<"Pakbon"> | string | null
     contentType?: StringNullableFilter<"Pakbon"> | string | null
     createdAt?: DateTimeFilter<"Pakbon"> | Date | string
+    customerId?: StringNullableFilter<"Pakbon"> | string | null
+    customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
     workorders?: PakbonWorkorderListRelationFilter
+    stockItems?: CustomerStockItemListRelationFilter
   }
 
   export type PakbonOrderByWithRelationInput = {
@@ -47313,7 +54640,10 @@ export namespace Prisma {
     originalName?: SortOrderInput | SortOrder
     contentType?: SortOrderInput | SortOrder
     createdAt?: SortOrder
+    customerId?: SortOrderInput | SortOrder
+    customer?: CustomerOrderByWithRelationInput
     workorders?: PakbonWorkorderOrderByRelationAggregateInput
+    stockItems?: CustomerStockItemOrderByRelationAggregateInput
   }
 
   export type PakbonWhereUniqueInput = Prisma.AtLeast<{
@@ -47326,7 +54656,10 @@ export namespace Prisma {
     originalName?: StringNullableFilter<"Pakbon"> | string | null
     contentType?: StringNullableFilter<"Pakbon"> | string | null
     createdAt?: DateTimeFilter<"Pakbon"> | Date | string
+    customerId?: StringNullableFilter<"Pakbon"> | string | null
+    customer?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
     workorders?: PakbonWorkorderListRelationFilter
+    stockItems?: CustomerStockItemListRelationFilter
   }, "id">
 
   export type PakbonOrderByWithAggregationInput = {
@@ -47336,6 +54669,7 @@ export namespace Prisma {
     originalName?: SortOrderInput | SortOrder
     contentType?: SortOrderInput | SortOrder
     createdAt?: SortOrder
+    customerId?: SortOrderInput | SortOrder
     _count?: PakbonCountOrderByAggregateInput
     _max?: PakbonMaxOrderByAggregateInput
     _min?: PakbonMinOrderByAggregateInput
@@ -47351,6 +54685,7 @@ export namespace Prisma {
     originalName?: StringNullableWithAggregatesFilter<"Pakbon"> | string | null
     contentType?: StringNullableWithAggregatesFilter<"Pakbon"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Pakbon"> | Date | string
+    customerId?: StringNullableWithAggregatesFilter<"Pakbon"> | string | null
   }
 
   export type PakbonWorkorderWhereInput = {
@@ -48539,6 +55874,182 @@ export namespace Prisma {
     nextValue?: IntWithAggregatesFilter<"ToolIdSequence"> | number
   }
 
+  export type SickLeaveWhereInput = {
+    AND?: SickLeaveWhereInput | SickLeaveWhereInput[]
+    OR?: SickLeaveWhereInput[]
+    NOT?: SickLeaveWhereInput | SickLeaveWhereInput[]
+    id?: StringFilter<"SickLeave"> | string
+    userId?: StringFilter<"SickLeave"> | string
+    firstDay?: DateTimeFilter<"SickLeave"> | Date | string
+    startTime?: StringFilter<"SickLeave"> | string
+    scope?: StringFilter<"SickLeave"> | string
+    hours?: FloatNullableFilter<"SickLeave"> | number | null
+    expectedEnd?: DateTimeNullableFilter<"SickLeave"> | Date | string | null
+    recoveredAt?: DateTimeNullableFilter<"SickLeave"> | Date | string | null
+    recoveredTime?: StringNullableFilter<"SickLeave"> | string | null
+    status?: StringFilter<"SickLeave"> | string
+    createdById?: StringFilter<"SickLeave"> | string
+    createdAt?: DateTimeFilter<"SickLeave"> | Date | string
+    updatedAt?: DateTimeFilter<"SickLeave"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
+    history?: SickLeaveHistoryListRelationFilter
+  }
+
+  export type SickLeaveOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    firstDay?: SortOrder
+    startTime?: SortOrder
+    scope?: SortOrder
+    hours?: SortOrderInput | SortOrder
+    expectedEnd?: SortOrderInput | SortOrder
+    recoveredAt?: SortOrderInput | SortOrder
+    recoveredTime?: SortOrderInput | SortOrder
+    status?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    createdBy?: UserOrderByWithRelationInput
+    history?: SickLeaveHistoryOrderByRelationAggregateInput
+  }
+
+  export type SickLeaveWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: SickLeaveWhereInput | SickLeaveWhereInput[]
+    OR?: SickLeaveWhereInput[]
+    NOT?: SickLeaveWhereInput | SickLeaveWhereInput[]
+    userId?: StringFilter<"SickLeave"> | string
+    firstDay?: DateTimeFilter<"SickLeave"> | Date | string
+    startTime?: StringFilter<"SickLeave"> | string
+    scope?: StringFilter<"SickLeave"> | string
+    hours?: FloatNullableFilter<"SickLeave"> | number | null
+    expectedEnd?: DateTimeNullableFilter<"SickLeave"> | Date | string | null
+    recoveredAt?: DateTimeNullableFilter<"SickLeave"> | Date | string | null
+    recoveredTime?: StringNullableFilter<"SickLeave"> | string | null
+    status?: StringFilter<"SickLeave"> | string
+    createdById?: StringFilter<"SickLeave"> | string
+    createdAt?: DateTimeFilter<"SickLeave"> | Date | string
+    updatedAt?: DateTimeFilter<"SickLeave"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
+    history?: SickLeaveHistoryListRelationFilter
+  }, "id">
+
+  export type SickLeaveOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    firstDay?: SortOrder
+    startTime?: SortOrder
+    scope?: SortOrder
+    hours?: SortOrderInput | SortOrder
+    expectedEnd?: SortOrderInput | SortOrder
+    recoveredAt?: SortOrderInput | SortOrder
+    recoveredTime?: SortOrderInput | SortOrder
+    status?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SickLeaveCountOrderByAggregateInput
+    _avg?: SickLeaveAvgOrderByAggregateInput
+    _max?: SickLeaveMaxOrderByAggregateInput
+    _min?: SickLeaveMinOrderByAggregateInput
+    _sum?: SickLeaveSumOrderByAggregateInput
+  }
+
+  export type SickLeaveScalarWhereWithAggregatesInput = {
+    AND?: SickLeaveScalarWhereWithAggregatesInput | SickLeaveScalarWhereWithAggregatesInput[]
+    OR?: SickLeaveScalarWhereWithAggregatesInput[]
+    NOT?: SickLeaveScalarWhereWithAggregatesInput | SickLeaveScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SickLeave"> | string
+    userId?: StringWithAggregatesFilter<"SickLeave"> | string
+    firstDay?: DateTimeWithAggregatesFilter<"SickLeave"> | Date | string
+    startTime?: StringWithAggregatesFilter<"SickLeave"> | string
+    scope?: StringWithAggregatesFilter<"SickLeave"> | string
+    hours?: FloatNullableWithAggregatesFilter<"SickLeave"> | number | null
+    expectedEnd?: DateTimeNullableWithAggregatesFilter<"SickLeave"> | Date | string | null
+    recoveredAt?: DateTimeNullableWithAggregatesFilter<"SickLeave"> | Date | string | null
+    recoveredTime?: StringNullableWithAggregatesFilter<"SickLeave"> | string | null
+    status?: StringWithAggregatesFilter<"SickLeave"> | string
+    createdById?: StringWithAggregatesFilter<"SickLeave"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"SickLeave"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SickLeave"> | Date | string
+  }
+
+  export type SickLeaveHistoryWhereInput = {
+    AND?: SickLeaveHistoryWhereInput | SickLeaveHistoryWhereInput[]
+    OR?: SickLeaveHistoryWhereInput[]
+    NOT?: SickLeaveHistoryWhereInput | SickLeaveHistoryWhereInput[]
+    id?: StringFilter<"SickLeaveHistory"> | string
+    sickLeaveId?: StringFilter<"SickLeaveHistory"> | string
+    changedById?: StringFilter<"SickLeaveHistory"> | string
+    action?: StringFilter<"SickLeaveHistory"> | string
+    field?: StringNullableFilter<"SickLeaveHistory"> | string | null
+    oldValue?: StringNullableFilter<"SickLeaveHistory"> | string | null
+    newValue?: StringNullableFilter<"SickLeaveHistory"> | string | null
+    createdAt?: DateTimeFilter<"SickLeaveHistory"> | Date | string
+    sickLeave?: XOR<SickLeaveScalarRelationFilter, SickLeaveWhereInput>
+    changedBy?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type SickLeaveHistoryOrderByWithRelationInput = {
+    id?: SortOrder
+    sickLeaveId?: SortOrder
+    changedById?: SortOrder
+    action?: SortOrder
+    field?: SortOrderInput | SortOrder
+    oldValue?: SortOrderInput | SortOrder
+    newValue?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    sickLeave?: SickLeaveOrderByWithRelationInput
+    changedBy?: UserOrderByWithRelationInput
+  }
+
+  export type SickLeaveHistoryWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: SickLeaveHistoryWhereInput | SickLeaveHistoryWhereInput[]
+    OR?: SickLeaveHistoryWhereInput[]
+    NOT?: SickLeaveHistoryWhereInput | SickLeaveHistoryWhereInput[]
+    sickLeaveId?: StringFilter<"SickLeaveHistory"> | string
+    changedById?: StringFilter<"SickLeaveHistory"> | string
+    action?: StringFilter<"SickLeaveHistory"> | string
+    field?: StringNullableFilter<"SickLeaveHistory"> | string | null
+    oldValue?: StringNullableFilter<"SickLeaveHistory"> | string | null
+    newValue?: StringNullableFilter<"SickLeaveHistory"> | string | null
+    createdAt?: DateTimeFilter<"SickLeaveHistory"> | Date | string
+    sickLeave?: XOR<SickLeaveScalarRelationFilter, SickLeaveWhereInput>
+    changedBy?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type SickLeaveHistoryOrderByWithAggregationInput = {
+    id?: SortOrder
+    sickLeaveId?: SortOrder
+    changedById?: SortOrder
+    action?: SortOrder
+    field?: SortOrderInput | SortOrder
+    oldValue?: SortOrderInput | SortOrder
+    newValue?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: SickLeaveHistoryCountOrderByAggregateInput
+    _max?: SickLeaveHistoryMaxOrderByAggregateInput
+    _min?: SickLeaveHistoryMinOrderByAggregateInput
+  }
+
+  export type SickLeaveHistoryScalarWhereWithAggregatesInput = {
+    AND?: SickLeaveHistoryScalarWhereWithAggregatesInput | SickLeaveHistoryScalarWhereWithAggregatesInput[]
+    OR?: SickLeaveHistoryScalarWhereWithAggregatesInput[]
+    NOT?: SickLeaveHistoryScalarWhereWithAggregatesInput | SickLeaveHistoryScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SickLeaveHistory"> | string
+    sickLeaveId?: StringWithAggregatesFilter<"SickLeaveHistory"> | string
+    changedById?: StringWithAggregatesFilter<"SickLeaveHistory"> | string
+    action?: StringWithAggregatesFilter<"SickLeaveHistory"> | string
+    field?: StringNullableWithAggregatesFilter<"SickLeaveHistory"> | string | null
+    oldValue?: StringNullableWithAggregatesFilter<"SickLeaveHistory"> | string | null
+    newValue?: StringNullableWithAggregatesFilter<"SickLeaveHistory"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SickLeaveHistory"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     name?: string | null
@@ -48547,12 +56058,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -48565,6 +56080,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -48575,12 +56095,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -48593,6 +56117,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -48603,12 +56132,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -48621,6 +56154,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -48631,12 +56169,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -48649,6 +56191,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -48659,12 +56206,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
   }
 
   export type UserUpdateManyMutationInput = {
@@ -48675,12 +56226,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -48691,12 +56246,85 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+  }
+
+  export type VacationCarryoverCreateInput = {
+    id?: string
+    year: number
+    days: number
+    setById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutVacationCarryoversInput
+  }
+
+  export type VacationCarryoverUncheckedCreateInput = {
+    id?: string
+    userId: string
+    year: number
+    days: number
+    setById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VacationCarryoverUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    days?: FloatFieldUpdateOperationsInput | number
+    setById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutVacationCarryoversNestedInput
+  }
+
+  export type VacationCarryoverUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    days?: FloatFieldUpdateOperationsInput | number
+    setById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacationCarryoverCreateManyInput = {
+    id?: string
+    userId: string
+    year: number
+    days: number
+    setById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VacationCarryoverUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    days?: FloatFieldUpdateOperationsInput | number
+    setById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacationCarryoverUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    days?: FloatFieldUpdateOperationsInput | number
+    setById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UserDocumentCreateInput = {
@@ -48821,11 +56449,14 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentCreateNestedManyWithoutCustomerInput
     projects?: ProjectCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateInput = {
@@ -48839,11 +56470,14 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentUncheckedCreateNestedManyWithoutCustomerInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagUncheckedCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderUncheckedCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUpdateInput = {
@@ -48857,11 +56491,14 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUpdateManyWithoutCustomerNestedInput
     projects?: ProjectUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateInput = {
@@ -48875,11 +56512,14 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUncheckedUpdateManyWithoutCustomerNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUncheckedUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUncheckedUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerCreateManyInput = {
@@ -48893,6 +56533,7 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
   }
 
   export type CustomerUpdateManyMutationInput = {
@@ -48906,6 +56547,7 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type CustomerUncheckedUpdateManyInput = {
@@ -48919,6 +56561,196 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type CustomerStockItemCreateInput = {
+    id?: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutStockItemsInput
+    movements?: CustomerStockMovementCreateNestedManyWithoutItemInput
+    pakbon?: PakbonCreateNestedOneWithoutStockItemsInput
+  }
+
+  export type CustomerStockItemUncheckedCreateInput = {
+    id?: string
+    customerId: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    pakbonId?: string | null
+    movements?: CustomerStockMovementUncheckedCreateNestedManyWithoutItemInput
+  }
+
+  export type CustomerStockItemUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutStockItemsNestedInput
+    movements?: CustomerStockMovementUpdateManyWithoutItemNestedInput
+    pakbon?: PakbonUpdateOneWithoutStockItemsNestedInput
+  }
+
+  export type CustomerStockItemUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pakbonId?: NullableStringFieldUpdateOperationsInput | string | null
+    movements?: CustomerStockMovementUncheckedUpdateManyWithoutItemNestedInput
+  }
+
+  export type CustomerStockItemCreateManyInput = {
+    id?: string
+    customerId: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    pakbonId?: string | null
+  }
+
+  export type CustomerStockItemUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomerStockItemUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pakbonId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type CustomerStockMovementCreateInput = {
+    id?: string
+    delta: number
+    quantityAfter: number
+    destination?: string | null
+    createdAt?: Date | string
+    item: CustomerStockItemCreateNestedOneWithoutMovementsInput
+    createdBy?: UserCreateNestedOneWithoutStockMovementsInput
+  }
+
+  export type CustomerStockMovementUncheckedCreateInput = {
+    id?: string
+    itemId: string
+    delta: number
+    quantityAfter: number
+    destination?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CustomerStockMovementUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    item?: CustomerStockItemUpdateOneRequiredWithoutMovementsNestedInput
+    createdBy?: UserUpdateOneWithoutStockMovementsNestedInput
+  }
+
+  export type CustomerStockMovementUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomerStockMovementCreateManyInput = {
+    id?: string
+    itemId: string
+    delta: number
+    quantityAfter: number
+    destination?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CustomerStockMovementUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomerStockMovementUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ArchiveFileCreateInput = {
@@ -49187,6 +57019,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49229,6 +57062,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49269,6 +57103,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49311,6 +57146,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49352,6 +57188,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49387,6 +57224,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49423,6 +57261,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -49434,6 +57273,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     project: ProjectCreateNestedOneWithoutUrenInput
@@ -49450,6 +57290,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
   }
@@ -49460,6 +57301,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     project?: ProjectUpdateOneRequiredWithoutUrenNestedInput
@@ -49476,6 +57318,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -49489,6 +57332,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
   }
@@ -49499,6 +57343,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -49512,6 +57357,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -50534,7 +58380,9 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    customer?: CustomerCreateNestedOneWithoutPakbonnenInput
     workorders?: PakbonWorkorderCreateNestedManyWithoutPakbonInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutPakbonInput
   }
 
   export type PakbonUncheckedCreateInput = {
@@ -50544,7 +58392,9 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    customerId?: string | null
     workorders?: PakbonWorkorderUncheckedCreateNestedManyWithoutPakbonInput
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutPakbonInput
   }
 
   export type PakbonUpdateInput = {
@@ -50554,7 +58404,9 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneWithoutPakbonnenNestedInput
     workorders?: PakbonWorkorderUpdateManyWithoutPakbonNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutPakbonNestedInput
   }
 
   export type PakbonUncheckedUpdateInput = {
@@ -50564,7 +58416,9 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
     workorders?: PakbonWorkorderUncheckedUpdateManyWithoutPakbonNestedInput
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutPakbonNestedInput
   }
 
   export type PakbonCreateManyInput = {
@@ -50574,6 +58428,7 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    customerId?: string | null
   }
 
   export type PakbonUpdateManyMutationInput = {
@@ -50592,6 +58447,7 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PakbonWorkorderCreateInput = {
@@ -51840,6 +59696,195 @@ export namespace Prisma {
     nextValue?: IntFieldUpdateOperationsInput | number
   }
 
+  export type SickLeaveCreateInput = {
+    id?: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutSickLeavesInput
+    createdBy: UserCreateNestedOneWithoutSickLeavesRegisteredInput
+    history?: SickLeaveHistoryCreateNestedManyWithoutSickLeaveInput
+  }
+
+  export type SickLeaveUncheckedCreateInput = {
+    id?: string
+    userId: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    history?: SickLeaveHistoryUncheckedCreateNestedManyWithoutSickLeaveInput
+  }
+
+  export type SickLeaveUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutSickLeavesNestedInput
+    createdBy?: UserUpdateOneRequiredWithoutSickLeavesRegisteredNestedInput
+    history?: SickLeaveHistoryUpdateManyWithoutSickLeaveNestedInput
+  }
+
+  export type SickLeaveUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    history?: SickLeaveHistoryUncheckedUpdateManyWithoutSickLeaveNestedInput
+  }
+
+  export type SickLeaveCreateManyInput = {
+    id?: string
+    userId: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SickLeaveUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SickLeaveUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SickLeaveHistoryCreateInput = {
+    id?: string
+    action: string
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+    createdAt?: Date | string
+    sickLeave: SickLeaveCreateNestedOneWithoutHistoryInput
+    changedBy: UserCreateNestedOneWithoutSickLeaveHistoryEditsInput
+  }
+
+  export type SickLeaveHistoryUncheckedCreateInput = {
+    id?: string
+    sickLeaveId: string
+    changedById: string
+    action: string
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SickLeaveHistoryUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sickLeave?: SickLeaveUpdateOneRequiredWithoutHistoryNestedInput
+    changedBy?: UserUpdateOneRequiredWithoutSickLeaveHistoryEditsNestedInput
+  }
+
+  export type SickLeaveHistoryUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sickLeaveId?: StringFieldUpdateOperationsInput | string
+    changedById?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SickLeaveHistoryCreateManyInput = {
+    id?: string
+    sickLeaveId: string
+    changedById: string
+    action: string
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SickLeaveHistoryUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SickLeaveHistoryUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sickLeaveId?: StringFieldUpdateOperationsInput | string
+    changedById?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -51897,6 +59942,17 @@ export namespace Prisma {
     not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
+  export type FloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
   export type AssignmentUserListRelationFilter = {
     every?: AssignmentUserWhereInput
     some?: AssignmentUserWhereInput
@@ -51951,6 +60007,30 @@ export namespace Prisma {
     none?: UserDocumentWhereInput
   }
 
+  export type SickLeaveListRelationFilter = {
+    every?: SickLeaveWhereInput
+    some?: SickLeaveWhereInput
+    none?: SickLeaveWhereInput
+  }
+
+  export type SickLeaveHistoryListRelationFilter = {
+    every?: SickLeaveHistoryWhereInput
+    some?: SickLeaveHistoryWhereInput
+    none?: SickLeaveHistoryWhereInput
+  }
+
+  export type CustomerStockMovementListRelationFilter = {
+    every?: CustomerStockMovementWhereInput
+    some?: CustomerStockMovementWhereInput
+    none?: CustomerStockMovementWhereInput
+  }
+
+  export type VacationCarryoverListRelationFilter = {
+    every?: VacationCarryoverWhereInput
+    some?: VacationCarryoverWhereInput
+    none?: VacationCarryoverWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -51992,6 +60072,22 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type SickLeaveOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SickLeaveHistoryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CustomerStockMovementOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type VacationCarryoverOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type UserCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
@@ -52000,12 +60096,20 @@ export namespace Prisma {
     role?: SortOrder
     staffKind?: SortOrder
     stagiaireUntil?: SortOrder
+    stagiaireDays?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     active?: SortOrder
+    inPlanning?: SortOrder
     gereedschapBeheer?: SortOrder
     keurmeester?: SortOrder
     overzichtAlleAssets?: SortOrder
+    kenteken?: SortOrder
+    weekUren?: SortOrder
+  }
+
+  export type UserAvgOrderByAggregateInput = {
+    weekUren?: SortOrder
   }
 
   export type UserMaxOrderByAggregateInput = {
@@ -52016,12 +60120,16 @@ export namespace Prisma {
     role?: SortOrder
     staffKind?: SortOrder
     stagiaireUntil?: SortOrder
+    stagiaireDays?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     active?: SortOrder
+    inPlanning?: SortOrder
     gereedschapBeheer?: SortOrder
     keurmeester?: SortOrder
     overzichtAlleAssets?: SortOrder
+    kenteken?: SortOrder
+    weekUren?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -52032,12 +60140,20 @@ export namespace Prisma {
     role?: SortOrder
     staffKind?: SortOrder
     stagiaireUntil?: SortOrder
+    stagiaireDays?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     active?: SortOrder
+    inPlanning?: SortOrder
     gereedschapBeheer?: SortOrder
     keurmeester?: SortOrder
     overzichtAlleAssets?: SortOrder
+    kenteken?: SortOrder
+    weekUren?: SortOrder
+  }
+
+  export type UserSumOrderByAggregateInput = {
+    weekUren?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -52112,9 +60228,97 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type FloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
+  }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type UserScalarRelationFilter = {
     is?: UserWhereInput
     isNot?: UserWhereInput
+  }
+
+  export type VacationCarryoverUserIdYearCompoundUniqueInput = {
+    userId: string
+    year: number
+  }
+
+  export type VacationCarryoverCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    year?: SortOrder
+    days?: SortOrder
+    setById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VacationCarryoverAvgOrderByAggregateInput = {
+    year?: SortOrder
+    days?: SortOrder
+  }
+
+  export type VacationCarryoverMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    year?: SortOrder
+    days?: SortOrder
+    setById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VacationCarryoverMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    year?: SortOrder
+    days?: SortOrder
+    setById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VacationCarryoverSumOrderByAggregateInput = {
+    year?: SortOrder
+    days?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type UserDocumentCountOrderByAggregateInput = {
@@ -52212,6 +60416,18 @@ export namespace Prisma {
     none?: ArchiveFolderWhereInput
   }
 
+  export type CustomerStockItemListRelationFilter = {
+    every?: CustomerStockItemWhereInput
+    some?: CustomerStockItemWhereInput
+    none?: CustomerStockItemWhereInput
+  }
+
+  export type PakbonListRelationFilter = {
+    every?: PakbonWhereInput
+    some?: PakbonWhereInput
+    none?: PakbonWhereInput
+  }
+
   export type AssignmentOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -52228,6 +60444,14 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type CustomerStockItemOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PakbonOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type CustomerCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
@@ -52239,6 +60463,7 @@ export namespace Prisma {
     color?: SortOrder
     formSchema?: SortOrder
     publicToken?: SortOrder
+    stockCountedAt?: SortOrder
   }
 
   export type CustomerMaxOrderByAggregateInput = {
@@ -52251,6 +60476,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     color?: SortOrder
     publicToken?: SortOrder
+    stockCountedAt?: SortOrder
   }
 
   export type CustomerMinOrderByAggregateInput = {
@@ -52263,6 +60489,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     color?: SortOrder
     publicToken?: SortOrder
+    stockCountedAt?: SortOrder
   }
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -52289,6 +60516,127 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedJsonNullableFilter<$PrismaModel>
     _max?: NestedJsonNullableFilter<$PrismaModel>
+  }
+
+  export type CustomerScalarRelationFilter = {
+    is?: CustomerWhereInput
+    isNot?: CustomerWhereInput
+  }
+
+  export type PakbonNullableScalarRelationFilter = {
+    is?: PakbonWhereInput | null
+    isNot?: PakbonWhereInput | null
+  }
+
+  export type CustomerStockItemCountOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    name?: SortOrder
+    articleCode?: SortOrder
+    brand?: SortOrder
+    type?: SortOrder
+    serialNumber?: SortOrder
+    description?: SortOrder
+    quantity?: SortOrder
+    countedAt?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    pakbonId?: SortOrder
+  }
+
+  export type CustomerStockItemAvgOrderByAggregateInput = {
+    quantity?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type CustomerStockItemMaxOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    name?: SortOrder
+    articleCode?: SortOrder
+    brand?: SortOrder
+    type?: SortOrder
+    serialNumber?: SortOrder
+    description?: SortOrder
+    quantity?: SortOrder
+    countedAt?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    pakbonId?: SortOrder
+  }
+
+  export type CustomerStockItemMinOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    name?: SortOrder
+    articleCode?: SortOrder
+    brand?: SortOrder
+    type?: SortOrder
+    serialNumber?: SortOrder
+    description?: SortOrder
+    quantity?: SortOrder
+    countedAt?: SortOrder
+    sortOrder?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    pakbonId?: SortOrder
+  }
+
+  export type CustomerStockItemSumOrderByAggregateInput = {
+    quantity?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type CustomerStockItemScalarRelationFilter = {
+    is?: CustomerStockItemWhereInput
+    isNot?: CustomerStockItemWhereInput
+  }
+
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
+  }
+
+  export type CustomerStockMovementCountOrderByAggregateInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    delta?: SortOrder
+    quantityAfter?: SortOrder
+    destination?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CustomerStockMovementAvgOrderByAggregateInput = {
+    delta?: SortOrder
+    quantityAfter?: SortOrder
+  }
+
+  export type CustomerStockMovementMaxOrderByAggregateInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    delta?: SortOrder
+    quantityAfter?: SortOrder
+    destination?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CustomerStockMovementMinOrderByAggregateInput = {
+    id?: SortOrder
+    itemId?: SortOrder
+    delta?: SortOrder
+    quantityAfter?: SortOrder
+    destination?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CustomerStockMovementSumOrderByAggregateInput = {
+    delta?: SortOrder
+    quantityAfter?: SortOrder
   }
 
   export type IntNullableFilter<$PrismaModel = never> = {
@@ -52368,11 +60716,6 @@ export namespace Prisma {
     _sum?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
-  export type CustomerScalarRelationFilter = {
-    is?: CustomerWhereInput
-    isNot?: CustomerWhereInput
   }
 
   export type AanvraagCountOrderByAggregateInput = {
@@ -52496,6 +60839,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: SortOrder
     termijn3Factuurnummer?: SortOrder
     termijn4Factuurnummer?: SortOrder
+    billingType?: SortOrder
     intakeTekst?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -52538,6 +60882,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: SortOrder
     termijn3Factuurnummer?: SortOrder
     termijn4Factuurnummer?: SortOrder
+    billingType?: SortOrder
     intakeTekst?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -52574,6 +60919,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: SortOrder
     termijn3Factuurnummer?: SortOrder
     termijn4Factuurnummer?: SortOrder
+    billingType?: SortOrder
     intakeTekst?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -52628,11 +60974,6 @@ export namespace Prisma {
     isNot?: ProjectWhereInput
   }
 
-  export type UserNullableScalarRelationFilter = {
-    is?: UserWhereInput | null
-    isNot?: UserWhereInput | null
-  }
-
   export type ProjectUurCountOrderByAggregateInput = {
     id?: SortOrder
     projectId?: SortOrder
@@ -52642,6 +60983,7 @@ export namespace Prisma {
     uren?: SortOrder
     omschrijving?: SortOrder
     kilometers?: SortOrder
+    reisuren?: SortOrder
     parkeerkosten?: SortOrder
     createdAt?: SortOrder
   }
@@ -52649,6 +60991,7 @@ export namespace Prisma {
   export type ProjectUurAvgOrderByAggregateInput = {
     uren?: SortOrder
     kilometers?: SortOrder
+    reisuren?: SortOrder
     parkeerkosten?: SortOrder
   }
 
@@ -52661,6 +61004,7 @@ export namespace Prisma {
     uren?: SortOrder
     omschrijving?: SortOrder
     kilometers?: SortOrder
+    reisuren?: SortOrder
     parkeerkosten?: SortOrder
     createdAt?: SortOrder
   }
@@ -52674,6 +61018,7 @@ export namespace Prisma {
     uren?: SortOrder
     omschrijving?: SortOrder
     kilometers?: SortOrder
+    reisuren?: SortOrder
     parkeerkosten?: SortOrder
     createdAt?: SortOrder
   }
@@ -52681,6 +61026,7 @@ export namespace Prisma {
   export type ProjectUurSumOrderByAggregateInput = {
     uren?: SortOrder
     kilometers?: SortOrder
+    reisuren?: SortOrder
     parkeerkosten?: SortOrder
   }
 
@@ -53182,17 +61528,6 @@ export namespace Prisma {
     kilometers?: SortOrder
   }
 
-  export type FloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
   export type WorkorderMaterialCountOrderByAggregateInput = {
     id?: SortOrder
     workorderId?: SortOrder
@@ -53232,33 +61567,6 @@ export namespace Prisma {
 
   export type WorkorderMaterialSumOrderByAggregateInput = {
     quantity?: SortOrder
-  }
-
-  export type FloatWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedFloatFilter<$PrismaModel>
-    _min?: NestedFloatFilter<$PrismaModel>
-    _max?: NestedFloatFilter<$PrismaModel>
-  }
-
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
   }
 
   export type WorkorderHardwareCountOrderByAggregateInput = {
@@ -53306,22 +61614,6 @@ export namespace Prisma {
 
   export type WorkorderHardwareSumOrderByAggregateInput = {
     quantity?: SortOrder
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type WorkorderPhotoCountOrderByAggregateInput = {
@@ -53388,6 +61680,7 @@ export namespace Prisma {
     originalName?: SortOrder
     contentType?: SortOrder
     createdAt?: SortOrder
+    customerId?: SortOrder
   }
 
   export type PakbonMaxOrderByAggregateInput = {
@@ -53397,6 +61690,7 @@ export namespace Prisma {
     originalName?: SortOrder
     contentType?: SortOrder
     createdAt?: SortOrder
+    customerId?: SortOrder
   }
 
   export type PakbonMinOrderByAggregateInput = {
@@ -53406,6 +61700,7 @@ export namespace Prisma {
     originalName?: SortOrder
     contentType?: SortOrder
     createdAt?: SortOrder
+    customerId?: SortOrder
   }
 
   export type PakbonScalarRelationFilter = {
@@ -54094,6 +62389,100 @@ export namespace Prisma {
     nextValue?: SortOrder
   }
 
+  export type SickLeaveCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    firstDay?: SortOrder
+    startTime?: SortOrder
+    scope?: SortOrder
+    hours?: SortOrder
+    expectedEnd?: SortOrder
+    recoveredAt?: SortOrder
+    recoveredTime?: SortOrder
+    status?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SickLeaveAvgOrderByAggregateInput = {
+    hours?: SortOrder
+  }
+
+  export type SickLeaveMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    firstDay?: SortOrder
+    startTime?: SortOrder
+    scope?: SortOrder
+    hours?: SortOrder
+    expectedEnd?: SortOrder
+    recoveredAt?: SortOrder
+    recoveredTime?: SortOrder
+    status?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SickLeaveMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    firstDay?: SortOrder
+    startTime?: SortOrder
+    scope?: SortOrder
+    hours?: SortOrder
+    expectedEnd?: SortOrder
+    recoveredAt?: SortOrder
+    recoveredTime?: SortOrder
+    status?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SickLeaveSumOrderByAggregateInput = {
+    hours?: SortOrder
+  }
+
+  export type SickLeaveScalarRelationFilter = {
+    is?: SickLeaveWhereInput
+    isNot?: SickLeaveWhereInput
+  }
+
+  export type SickLeaveHistoryCountOrderByAggregateInput = {
+    id?: SortOrder
+    sickLeaveId?: SortOrder
+    changedById?: SortOrder
+    action?: SortOrder
+    field?: SortOrder
+    oldValue?: SortOrder
+    newValue?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SickLeaveHistoryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    sickLeaveId?: SortOrder
+    changedById?: SortOrder
+    action?: SortOrder
+    field?: SortOrder
+    oldValue?: SortOrder
+    newValue?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SickLeaveHistoryMinOrderByAggregateInput = {
+    id?: SortOrder
+    sickLeaveId?: SortOrder
+    changedById?: SortOrder
+    action?: SortOrder
+    field?: SortOrder
+    oldValue?: SortOrder
+    newValue?: SortOrder
+    createdAt?: SortOrder
+  }
+
   export type AssignmentUserCreateNestedManyWithoutUserInput = {
     create?: XOR<AssignmentUserCreateWithoutUserInput, AssignmentUserUncheckedCreateWithoutUserInput> | AssignmentUserCreateWithoutUserInput[] | AssignmentUserUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AssignmentUserCreateOrConnectWithoutUserInput | AssignmentUserCreateOrConnectWithoutUserInput[]
@@ -54176,6 +62565,41 @@ export namespace Prisma {
     connectOrCreate?: UserDocumentCreateOrConnectWithoutUserInput | UserDocumentCreateOrConnectWithoutUserInput[]
     createMany?: UserDocumentCreateManyUserInputEnvelope
     connect?: UserDocumentWhereUniqueInput | UserDocumentWhereUniqueInput[]
+  }
+
+  export type SickLeaveCreateNestedManyWithoutUserInput = {
+    create?: XOR<SickLeaveCreateWithoutUserInput, SickLeaveUncheckedCreateWithoutUserInput> | SickLeaveCreateWithoutUserInput[] | SickLeaveUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutUserInput | SickLeaveCreateOrConnectWithoutUserInput[]
+    createMany?: SickLeaveCreateManyUserInputEnvelope
+    connect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+  }
+
+  export type SickLeaveCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<SickLeaveCreateWithoutCreatedByInput, SickLeaveUncheckedCreateWithoutCreatedByInput> | SickLeaveCreateWithoutCreatedByInput[] | SickLeaveUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutCreatedByInput | SickLeaveCreateOrConnectWithoutCreatedByInput[]
+    createMany?: SickLeaveCreateManyCreatedByInputEnvelope
+    connect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+  }
+
+  export type SickLeaveHistoryCreateNestedManyWithoutChangedByInput = {
+    create?: XOR<SickLeaveHistoryCreateWithoutChangedByInput, SickLeaveHistoryUncheckedCreateWithoutChangedByInput> | SickLeaveHistoryCreateWithoutChangedByInput[] | SickLeaveHistoryUncheckedCreateWithoutChangedByInput[]
+    connectOrCreate?: SickLeaveHistoryCreateOrConnectWithoutChangedByInput | SickLeaveHistoryCreateOrConnectWithoutChangedByInput[]
+    createMany?: SickLeaveHistoryCreateManyChangedByInputEnvelope
+    connect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+  }
+
+  export type CustomerStockMovementCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<CustomerStockMovementCreateWithoutCreatedByInput, CustomerStockMovementUncheckedCreateWithoutCreatedByInput> | CustomerStockMovementCreateWithoutCreatedByInput[] | CustomerStockMovementUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: CustomerStockMovementCreateOrConnectWithoutCreatedByInput | CustomerStockMovementCreateOrConnectWithoutCreatedByInput[]
+    createMany?: CustomerStockMovementCreateManyCreatedByInputEnvelope
+    connect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+  }
+
+  export type VacationCarryoverCreateNestedManyWithoutUserInput = {
+    create?: XOR<VacationCarryoverCreateWithoutUserInput, VacationCarryoverUncheckedCreateWithoutUserInput> | VacationCarryoverCreateWithoutUserInput[] | VacationCarryoverUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: VacationCarryoverCreateOrConnectWithoutUserInput | VacationCarryoverCreateOrConnectWithoutUserInput[]
+    createMany?: VacationCarryoverCreateManyUserInputEnvelope
+    connect?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
   }
 
   export type AssignmentUserUncheckedCreateNestedManyWithoutUserInput = {
@@ -54262,6 +62686,41 @@ export namespace Prisma {
     connect?: UserDocumentWhereUniqueInput | UserDocumentWhereUniqueInput[]
   }
 
+  export type SickLeaveUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<SickLeaveCreateWithoutUserInput, SickLeaveUncheckedCreateWithoutUserInput> | SickLeaveCreateWithoutUserInput[] | SickLeaveUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutUserInput | SickLeaveCreateOrConnectWithoutUserInput[]
+    createMany?: SickLeaveCreateManyUserInputEnvelope
+    connect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+  }
+
+  export type SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<SickLeaveCreateWithoutCreatedByInput, SickLeaveUncheckedCreateWithoutCreatedByInput> | SickLeaveCreateWithoutCreatedByInput[] | SickLeaveUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutCreatedByInput | SickLeaveCreateOrConnectWithoutCreatedByInput[]
+    createMany?: SickLeaveCreateManyCreatedByInputEnvelope
+    connect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+  }
+
+  export type SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput = {
+    create?: XOR<SickLeaveHistoryCreateWithoutChangedByInput, SickLeaveHistoryUncheckedCreateWithoutChangedByInput> | SickLeaveHistoryCreateWithoutChangedByInput[] | SickLeaveHistoryUncheckedCreateWithoutChangedByInput[]
+    connectOrCreate?: SickLeaveHistoryCreateOrConnectWithoutChangedByInput | SickLeaveHistoryCreateOrConnectWithoutChangedByInput[]
+    createMany?: SickLeaveHistoryCreateManyChangedByInputEnvelope
+    connect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+  }
+
+  export type CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<CustomerStockMovementCreateWithoutCreatedByInput, CustomerStockMovementUncheckedCreateWithoutCreatedByInput> | CustomerStockMovementCreateWithoutCreatedByInput[] | CustomerStockMovementUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: CustomerStockMovementCreateOrConnectWithoutCreatedByInput | CustomerStockMovementCreateOrConnectWithoutCreatedByInput[]
+    createMany?: CustomerStockMovementCreateManyCreatedByInputEnvelope
+    connect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+  }
+
+  export type VacationCarryoverUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<VacationCarryoverCreateWithoutUserInput, VacationCarryoverUncheckedCreateWithoutUserInput> | VacationCarryoverCreateWithoutUserInput[] | VacationCarryoverUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: VacationCarryoverCreateOrConnectWithoutUserInput | VacationCarryoverCreateOrConnectWithoutUserInput[]
+    createMany?: VacationCarryoverCreateManyUserInputEnvelope
+    connect?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -54280,6 +62739,14 @@ export namespace Prisma {
 
   export type BoolFieldUpdateOperationsInput = {
     set?: boolean
+  }
+
+  export type FloatFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
   }
 
   export type AssignmentUserUpdateManyWithoutUserNestedInput = {
@@ -54450,6 +62917,76 @@ export namespace Prisma {
     deleteMany?: UserDocumentScalarWhereInput | UserDocumentScalarWhereInput[]
   }
 
+  export type SickLeaveUpdateManyWithoutUserNestedInput = {
+    create?: XOR<SickLeaveCreateWithoutUserInput, SickLeaveUncheckedCreateWithoutUserInput> | SickLeaveCreateWithoutUserInput[] | SickLeaveUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutUserInput | SickLeaveCreateOrConnectWithoutUserInput[]
+    upsert?: SickLeaveUpsertWithWhereUniqueWithoutUserInput | SickLeaveUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: SickLeaveCreateManyUserInputEnvelope
+    set?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    disconnect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    delete?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    connect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    update?: SickLeaveUpdateWithWhereUniqueWithoutUserInput | SickLeaveUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: SickLeaveUpdateManyWithWhereWithoutUserInput | SickLeaveUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: SickLeaveScalarWhereInput | SickLeaveScalarWhereInput[]
+  }
+
+  export type SickLeaveUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<SickLeaveCreateWithoutCreatedByInput, SickLeaveUncheckedCreateWithoutCreatedByInput> | SickLeaveCreateWithoutCreatedByInput[] | SickLeaveUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutCreatedByInput | SickLeaveCreateOrConnectWithoutCreatedByInput[]
+    upsert?: SickLeaveUpsertWithWhereUniqueWithoutCreatedByInput | SickLeaveUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: SickLeaveCreateManyCreatedByInputEnvelope
+    set?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    disconnect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    delete?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    connect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    update?: SickLeaveUpdateWithWhereUniqueWithoutCreatedByInput | SickLeaveUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: SickLeaveUpdateManyWithWhereWithoutCreatedByInput | SickLeaveUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: SickLeaveScalarWhereInput | SickLeaveScalarWhereInput[]
+  }
+
+  export type SickLeaveHistoryUpdateManyWithoutChangedByNestedInput = {
+    create?: XOR<SickLeaveHistoryCreateWithoutChangedByInput, SickLeaveHistoryUncheckedCreateWithoutChangedByInput> | SickLeaveHistoryCreateWithoutChangedByInput[] | SickLeaveHistoryUncheckedCreateWithoutChangedByInput[]
+    connectOrCreate?: SickLeaveHistoryCreateOrConnectWithoutChangedByInput | SickLeaveHistoryCreateOrConnectWithoutChangedByInput[]
+    upsert?: SickLeaveHistoryUpsertWithWhereUniqueWithoutChangedByInput | SickLeaveHistoryUpsertWithWhereUniqueWithoutChangedByInput[]
+    createMany?: SickLeaveHistoryCreateManyChangedByInputEnvelope
+    set?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    disconnect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    delete?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    connect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    update?: SickLeaveHistoryUpdateWithWhereUniqueWithoutChangedByInput | SickLeaveHistoryUpdateWithWhereUniqueWithoutChangedByInput[]
+    updateMany?: SickLeaveHistoryUpdateManyWithWhereWithoutChangedByInput | SickLeaveHistoryUpdateManyWithWhereWithoutChangedByInput[]
+    deleteMany?: SickLeaveHistoryScalarWhereInput | SickLeaveHistoryScalarWhereInput[]
+  }
+
+  export type CustomerStockMovementUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<CustomerStockMovementCreateWithoutCreatedByInput, CustomerStockMovementUncheckedCreateWithoutCreatedByInput> | CustomerStockMovementCreateWithoutCreatedByInput[] | CustomerStockMovementUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: CustomerStockMovementCreateOrConnectWithoutCreatedByInput | CustomerStockMovementCreateOrConnectWithoutCreatedByInput[]
+    upsert?: CustomerStockMovementUpsertWithWhereUniqueWithoutCreatedByInput | CustomerStockMovementUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: CustomerStockMovementCreateManyCreatedByInputEnvelope
+    set?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    disconnect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    delete?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    connect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    update?: CustomerStockMovementUpdateWithWhereUniqueWithoutCreatedByInput | CustomerStockMovementUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: CustomerStockMovementUpdateManyWithWhereWithoutCreatedByInput | CustomerStockMovementUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: CustomerStockMovementScalarWhereInput | CustomerStockMovementScalarWhereInput[]
+  }
+
+  export type VacationCarryoverUpdateManyWithoutUserNestedInput = {
+    create?: XOR<VacationCarryoverCreateWithoutUserInput, VacationCarryoverUncheckedCreateWithoutUserInput> | VacationCarryoverCreateWithoutUserInput[] | VacationCarryoverUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: VacationCarryoverCreateOrConnectWithoutUserInput | VacationCarryoverCreateOrConnectWithoutUserInput[]
+    upsert?: VacationCarryoverUpsertWithWhereUniqueWithoutUserInput | VacationCarryoverUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: VacationCarryoverCreateManyUserInputEnvelope
+    set?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
+    disconnect?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
+    delete?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
+    connect?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
+    update?: VacationCarryoverUpdateWithWhereUniqueWithoutUserInput | VacationCarryoverUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: VacationCarryoverUpdateManyWithWhereWithoutUserInput | VacationCarryoverUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: VacationCarryoverScalarWhereInput | VacationCarryoverScalarWhereInput[]
+  }
+
   export type AssignmentUserUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<AssignmentUserCreateWithoutUserInput, AssignmentUserUncheckedCreateWithoutUserInput> | AssignmentUserCreateWithoutUserInput[] | AssignmentUserUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AssignmentUserCreateOrConnectWithoutUserInput | AssignmentUserCreateOrConnectWithoutUserInput[]
@@ -54618,6 +63155,98 @@ export namespace Prisma {
     deleteMany?: UserDocumentScalarWhereInput | UserDocumentScalarWhereInput[]
   }
 
+  export type SickLeaveUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<SickLeaveCreateWithoutUserInput, SickLeaveUncheckedCreateWithoutUserInput> | SickLeaveCreateWithoutUserInput[] | SickLeaveUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutUserInput | SickLeaveCreateOrConnectWithoutUserInput[]
+    upsert?: SickLeaveUpsertWithWhereUniqueWithoutUserInput | SickLeaveUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: SickLeaveCreateManyUserInputEnvelope
+    set?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    disconnect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    delete?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    connect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    update?: SickLeaveUpdateWithWhereUniqueWithoutUserInput | SickLeaveUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: SickLeaveUpdateManyWithWhereWithoutUserInput | SickLeaveUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: SickLeaveScalarWhereInput | SickLeaveScalarWhereInput[]
+  }
+
+  export type SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<SickLeaveCreateWithoutCreatedByInput, SickLeaveUncheckedCreateWithoutCreatedByInput> | SickLeaveCreateWithoutCreatedByInput[] | SickLeaveUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutCreatedByInput | SickLeaveCreateOrConnectWithoutCreatedByInput[]
+    upsert?: SickLeaveUpsertWithWhereUniqueWithoutCreatedByInput | SickLeaveUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: SickLeaveCreateManyCreatedByInputEnvelope
+    set?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    disconnect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    delete?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    connect?: SickLeaveWhereUniqueInput | SickLeaveWhereUniqueInput[]
+    update?: SickLeaveUpdateWithWhereUniqueWithoutCreatedByInput | SickLeaveUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: SickLeaveUpdateManyWithWhereWithoutCreatedByInput | SickLeaveUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: SickLeaveScalarWhereInput | SickLeaveScalarWhereInput[]
+  }
+
+  export type SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput = {
+    create?: XOR<SickLeaveHistoryCreateWithoutChangedByInput, SickLeaveHistoryUncheckedCreateWithoutChangedByInput> | SickLeaveHistoryCreateWithoutChangedByInput[] | SickLeaveHistoryUncheckedCreateWithoutChangedByInput[]
+    connectOrCreate?: SickLeaveHistoryCreateOrConnectWithoutChangedByInput | SickLeaveHistoryCreateOrConnectWithoutChangedByInput[]
+    upsert?: SickLeaveHistoryUpsertWithWhereUniqueWithoutChangedByInput | SickLeaveHistoryUpsertWithWhereUniqueWithoutChangedByInput[]
+    createMany?: SickLeaveHistoryCreateManyChangedByInputEnvelope
+    set?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    disconnect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    delete?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    connect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    update?: SickLeaveHistoryUpdateWithWhereUniqueWithoutChangedByInput | SickLeaveHistoryUpdateWithWhereUniqueWithoutChangedByInput[]
+    updateMany?: SickLeaveHistoryUpdateManyWithWhereWithoutChangedByInput | SickLeaveHistoryUpdateManyWithWhereWithoutChangedByInput[]
+    deleteMany?: SickLeaveHistoryScalarWhereInput | SickLeaveHistoryScalarWhereInput[]
+  }
+
+  export type CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<CustomerStockMovementCreateWithoutCreatedByInput, CustomerStockMovementUncheckedCreateWithoutCreatedByInput> | CustomerStockMovementCreateWithoutCreatedByInput[] | CustomerStockMovementUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: CustomerStockMovementCreateOrConnectWithoutCreatedByInput | CustomerStockMovementCreateOrConnectWithoutCreatedByInput[]
+    upsert?: CustomerStockMovementUpsertWithWhereUniqueWithoutCreatedByInput | CustomerStockMovementUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: CustomerStockMovementCreateManyCreatedByInputEnvelope
+    set?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    disconnect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    delete?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    connect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    update?: CustomerStockMovementUpdateWithWhereUniqueWithoutCreatedByInput | CustomerStockMovementUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: CustomerStockMovementUpdateManyWithWhereWithoutCreatedByInput | CustomerStockMovementUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: CustomerStockMovementScalarWhereInput | CustomerStockMovementScalarWhereInput[]
+  }
+
+  export type VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<VacationCarryoverCreateWithoutUserInput, VacationCarryoverUncheckedCreateWithoutUserInput> | VacationCarryoverCreateWithoutUserInput[] | VacationCarryoverUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: VacationCarryoverCreateOrConnectWithoutUserInput | VacationCarryoverCreateOrConnectWithoutUserInput[]
+    upsert?: VacationCarryoverUpsertWithWhereUniqueWithoutUserInput | VacationCarryoverUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: VacationCarryoverCreateManyUserInputEnvelope
+    set?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
+    disconnect?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
+    delete?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
+    connect?: VacationCarryoverWhereUniqueInput | VacationCarryoverWhereUniqueInput[]
+    update?: VacationCarryoverUpdateWithWhereUniqueWithoutUserInput | VacationCarryoverUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: VacationCarryoverUpdateManyWithWhereWithoutUserInput | VacationCarryoverUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: VacationCarryoverScalarWhereInput | VacationCarryoverScalarWhereInput[]
+  }
+
+  export type UserCreateNestedOneWithoutVacationCarryoversInput = {
+    create?: XOR<UserCreateWithoutVacationCarryoversInput, UserUncheckedCreateWithoutVacationCarryoversInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVacationCarryoversInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type UserUpdateOneRequiredWithoutVacationCarryoversNestedInput = {
+    create?: XOR<UserCreateWithoutVacationCarryoversInput, UserUncheckedCreateWithoutVacationCarryoversInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVacationCarryoversInput
+    upsert?: UserUpsertWithoutVacationCarryoversInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutVacationCarryoversInput, UserUpdateWithoutVacationCarryoversInput>, UserUncheckedUpdateWithoutVacationCarryoversInput>
+  }
+
   export type UserCreateNestedOneWithoutDocumentsInput = {
     create?: XOR<UserCreateWithoutDocumentsInput, UserUncheckedCreateWithoutDocumentsInput>
     connectOrCreate?: UserCreateOrConnectWithoutDocumentsInput
@@ -54667,6 +63296,20 @@ export namespace Prisma {
     connect?: ArchiveFolderWhereUniqueInput | ArchiveFolderWhereUniqueInput[]
   }
 
+  export type CustomerStockItemCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<CustomerStockItemCreateWithoutCustomerInput, CustomerStockItemUncheckedCreateWithoutCustomerInput> | CustomerStockItemCreateWithoutCustomerInput[] | CustomerStockItemUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutCustomerInput | CustomerStockItemCreateOrConnectWithoutCustomerInput[]
+    createMany?: CustomerStockItemCreateManyCustomerInputEnvelope
+    connect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+  }
+
+  export type PakbonCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<PakbonCreateWithoutCustomerInput, PakbonUncheckedCreateWithoutCustomerInput> | PakbonCreateWithoutCustomerInput[] | PakbonUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: PakbonCreateOrConnectWithoutCustomerInput | PakbonCreateOrConnectWithoutCustomerInput[]
+    createMany?: PakbonCreateManyCustomerInputEnvelope
+    connect?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
+  }
+
   export type AssignmentUncheckedCreateNestedManyWithoutCustomerInput = {
     create?: XOR<AssignmentCreateWithoutCustomerInput, AssignmentUncheckedCreateWithoutCustomerInput> | AssignmentCreateWithoutCustomerInput[] | AssignmentUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: AssignmentCreateOrConnectWithoutCustomerInput | AssignmentCreateOrConnectWithoutCustomerInput[]
@@ -54700,6 +63343,20 @@ export namespace Prisma {
     connectOrCreate?: ArchiveFolderCreateOrConnectWithoutCustomerInput | ArchiveFolderCreateOrConnectWithoutCustomerInput[]
     createMany?: ArchiveFolderCreateManyCustomerInputEnvelope
     connect?: ArchiveFolderWhereUniqueInput | ArchiveFolderWhereUniqueInput[]
+  }
+
+  export type CustomerStockItemUncheckedCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<CustomerStockItemCreateWithoutCustomerInput, CustomerStockItemUncheckedCreateWithoutCustomerInput> | CustomerStockItemCreateWithoutCustomerInput[] | CustomerStockItemUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutCustomerInput | CustomerStockItemCreateOrConnectWithoutCustomerInput[]
+    createMany?: CustomerStockItemCreateManyCustomerInputEnvelope
+    connect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+  }
+
+  export type PakbonUncheckedCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<PakbonCreateWithoutCustomerInput, PakbonUncheckedCreateWithoutCustomerInput> | PakbonCreateWithoutCustomerInput[] | PakbonUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: PakbonCreateOrConnectWithoutCustomerInput | PakbonCreateOrConnectWithoutCustomerInput[]
+    createMany?: PakbonCreateManyCustomerInputEnvelope
+    connect?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
   }
 
   export type AssignmentUpdateManyWithoutCustomerNestedInput = {
@@ -54772,6 +63429,34 @@ export namespace Prisma {
     deleteMany?: ArchiveFolderScalarWhereInput | ArchiveFolderScalarWhereInput[]
   }
 
+  export type CustomerStockItemUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<CustomerStockItemCreateWithoutCustomerInput, CustomerStockItemUncheckedCreateWithoutCustomerInput> | CustomerStockItemCreateWithoutCustomerInput[] | CustomerStockItemUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutCustomerInput | CustomerStockItemCreateOrConnectWithoutCustomerInput[]
+    upsert?: CustomerStockItemUpsertWithWhereUniqueWithoutCustomerInput | CustomerStockItemUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: CustomerStockItemCreateManyCustomerInputEnvelope
+    set?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    disconnect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    delete?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    connect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    update?: CustomerStockItemUpdateWithWhereUniqueWithoutCustomerInput | CustomerStockItemUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: CustomerStockItemUpdateManyWithWhereWithoutCustomerInput | CustomerStockItemUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: CustomerStockItemScalarWhereInput | CustomerStockItemScalarWhereInput[]
+  }
+
+  export type PakbonUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<PakbonCreateWithoutCustomerInput, PakbonUncheckedCreateWithoutCustomerInput> | PakbonCreateWithoutCustomerInput[] | PakbonUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: PakbonCreateOrConnectWithoutCustomerInput | PakbonCreateOrConnectWithoutCustomerInput[]
+    upsert?: PakbonUpsertWithWhereUniqueWithoutCustomerInput | PakbonUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: PakbonCreateManyCustomerInputEnvelope
+    set?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
+    disconnect?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
+    delete?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
+    connect?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
+    update?: PakbonUpdateWithWhereUniqueWithoutCustomerInput | PakbonUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: PakbonUpdateManyWithWhereWithoutCustomerInput | PakbonUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: PakbonScalarWhereInput | PakbonScalarWhereInput[]
+  }
+
   export type AssignmentUncheckedUpdateManyWithoutCustomerNestedInput = {
     create?: XOR<AssignmentCreateWithoutCustomerInput, AssignmentUncheckedCreateWithoutCustomerInput> | AssignmentCreateWithoutCustomerInput[] | AssignmentUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: AssignmentCreateOrConnectWithoutCustomerInput | AssignmentCreateOrConnectWithoutCustomerInput[]
@@ -54840,6 +63525,136 @@ export namespace Prisma {
     update?: ArchiveFolderUpdateWithWhereUniqueWithoutCustomerInput | ArchiveFolderUpdateWithWhereUniqueWithoutCustomerInput[]
     updateMany?: ArchiveFolderUpdateManyWithWhereWithoutCustomerInput | ArchiveFolderUpdateManyWithWhereWithoutCustomerInput[]
     deleteMany?: ArchiveFolderScalarWhereInput | ArchiveFolderScalarWhereInput[]
+  }
+
+  export type CustomerStockItemUncheckedUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<CustomerStockItemCreateWithoutCustomerInput, CustomerStockItemUncheckedCreateWithoutCustomerInput> | CustomerStockItemCreateWithoutCustomerInput[] | CustomerStockItemUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutCustomerInput | CustomerStockItemCreateOrConnectWithoutCustomerInput[]
+    upsert?: CustomerStockItemUpsertWithWhereUniqueWithoutCustomerInput | CustomerStockItemUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: CustomerStockItemCreateManyCustomerInputEnvelope
+    set?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    disconnect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    delete?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    connect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    update?: CustomerStockItemUpdateWithWhereUniqueWithoutCustomerInput | CustomerStockItemUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: CustomerStockItemUpdateManyWithWhereWithoutCustomerInput | CustomerStockItemUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: CustomerStockItemScalarWhereInput | CustomerStockItemScalarWhereInput[]
+  }
+
+  export type PakbonUncheckedUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<PakbonCreateWithoutCustomerInput, PakbonUncheckedCreateWithoutCustomerInput> | PakbonCreateWithoutCustomerInput[] | PakbonUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: PakbonCreateOrConnectWithoutCustomerInput | PakbonCreateOrConnectWithoutCustomerInput[]
+    upsert?: PakbonUpsertWithWhereUniqueWithoutCustomerInput | PakbonUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: PakbonCreateManyCustomerInputEnvelope
+    set?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
+    disconnect?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
+    delete?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
+    connect?: PakbonWhereUniqueInput | PakbonWhereUniqueInput[]
+    update?: PakbonUpdateWithWhereUniqueWithoutCustomerInput | PakbonUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: PakbonUpdateManyWithWhereWithoutCustomerInput | PakbonUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: PakbonScalarWhereInput | PakbonScalarWhereInput[]
+  }
+
+  export type CustomerCreateNestedOneWithoutStockItemsInput = {
+    create?: XOR<CustomerCreateWithoutStockItemsInput, CustomerUncheckedCreateWithoutStockItemsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutStockItemsInput
+    connect?: CustomerWhereUniqueInput
+  }
+
+  export type CustomerStockMovementCreateNestedManyWithoutItemInput = {
+    create?: XOR<CustomerStockMovementCreateWithoutItemInput, CustomerStockMovementUncheckedCreateWithoutItemInput> | CustomerStockMovementCreateWithoutItemInput[] | CustomerStockMovementUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: CustomerStockMovementCreateOrConnectWithoutItemInput | CustomerStockMovementCreateOrConnectWithoutItemInput[]
+    createMany?: CustomerStockMovementCreateManyItemInputEnvelope
+    connect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+  }
+
+  export type PakbonCreateNestedOneWithoutStockItemsInput = {
+    create?: XOR<PakbonCreateWithoutStockItemsInput, PakbonUncheckedCreateWithoutStockItemsInput>
+    connectOrCreate?: PakbonCreateOrConnectWithoutStockItemsInput
+    connect?: PakbonWhereUniqueInput
+  }
+
+  export type CustomerStockMovementUncheckedCreateNestedManyWithoutItemInput = {
+    create?: XOR<CustomerStockMovementCreateWithoutItemInput, CustomerStockMovementUncheckedCreateWithoutItemInput> | CustomerStockMovementCreateWithoutItemInput[] | CustomerStockMovementUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: CustomerStockMovementCreateOrConnectWithoutItemInput | CustomerStockMovementCreateOrConnectWithoutItemInput[]
+    createMany?: CustomerStockMovementCreateManyItemInputEnvelope
+    connect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+  }
+
+  export type CustomerUpdateOneRequiredWithoutStockItemsNestedInput = {
+    create?: XOR<CustomerCreateWithoutStockItemsInput, CustomerUncheckedCreateWithoutStockItemsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutStockItemsInput
+    upsert?: CustomerUpsertWithoutStockItemsInput
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutStockItemsInput, CustomerUpdateWithoutStockItemsInput>, CustomerUncheckedUpdateWithoutStockItemsInput>
+  }
+
+  export type CustomerStockMovementUpdateManyWithoutItemNestedInput = {
+    create?: XOR<CustomerStockMovementCreateWithoutItemInput, CustomerStockMovementUncheckedCreateWithoutItemInput> | CustomerStockMovementCreateWithoutItemInput[] | CustomerStockMovementUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: CustomerStockMovementCreateOrConnectWithoutItemInput | CustomerStockMovementCreateOrConnectWithoutItemInput[]
+    upsert?: CustomerStockMovementUpsertWithWhereUniqueWithoutItemInput | CustomerStockMovementUpsertWithWhereUniqueWithoutItemInput[]
+    createMany?: CustomerStockMovementCreateManyItemInputEnvelope
+    set?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    disconnect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    delete?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    connect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    update?: CustomerStockMovementUpdateWithWhereUniqueWithoutItemInput | CustomerStockMovementUpdateWithWhereUniqueWithoutItemInput[]
+    updateMany?: CustomerStockMovementUpdateManyWithWhereWithoutItemInput | CustomerStockMovementUpdateManyWithWhereWithoutItemInput[]
+    deleteMany?: CustomerStockMovementScalarWhereInput | CustomerStockMovementScalarWhereInput[]
+  }
+
+  export type PakbonUpdateOneWithoutStockItemsNestedInput = {
+    create?: XOR<PakbonCreateWithoutStockItemsInput, PakbonUncheckedCreateWithoutStockItemsInput>
+    connectOrCreate?: PakbonCreateOrConnectWithoutStockItemsInput
+    upsert?: PakbonUpsertWithoutStockItemsInput
+    disconnect?: PakbonWhereInput | boolean
+    delete?: PakbonWhereInput | boolean
+    connect?: PakbonWhereUniqueInput
+    update?: XOR<XOR<PakbonUpdateToOneWithWhereWithoutStockItemsInput, PakbonUpdateWithoutStockItemsInput>, PakbonUncheckedUpdateWithoutStockItemsInput>
+  }
+
+  export type CustomerStockMovementUncheckedUpdateManyWithoutItemNestedInput = {
+    create?: XOR<CustomerStockMovementCreateWithoutItemInput, CustomerStockMovementUncheckedCreateWithoutItemInput> | CustomerStockMovementCreateWithoutItemInput[] | CustomerStockMovementUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: CustomerStockMovementCreateOrConnectWithoutItemInput | CustomerStockMovementCreateOrConnectWithoutItemInput[]
+    upsert?: CustomerStockMovementUpsertWithWhereUniqueWithoutItemInput | CustomerStockMovementUpsertWithWhereUniqueWithoutItemInput[]
+    createMany?: CustomerStockMovementCreateManyItemInputEnvelope
+    set?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    disconnect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    delete?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    connect?: CustomerStockMovementWhereUniqueInput | CustomerStockMovementWhereUniqueInput[]
+    update?: CustomerStockMovementUpdateWithWhereUniqueWithoutItemInput | CustomerStockMovementUpdateWithWhereUniqueWithoutItemInput[]
+    updateMany?: CustomerStockMovementUpdateManyWithWhereWithoutItemInput | CustomerStockMovementUpdateManyWithWhereWithoutItemInput[]
+    deleteMany?: CustomerStockMovementScalarWhereInput | CustomerStockMovementScalarWhereInput[]
+  }
+
+  export type CustomerStockItemCreateNestedOneWithoutMovementsInput = {
+    create?: XOR<CustomerStockItemCreateWithoutMovementsInput, CustomerStockItemUncheckedCreateWithoutMovementsInput>
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutMovementsInput
+    connect?: CustomerStockItemWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutStockMovementsInput = {
+    create?: XOR<UserCreateWithoutStockMovementsInput, UserUncheckedCreateWithoutStockMovementsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutStockMovementsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type CustomerStockItemUpdateOneRequiredWithoutMovementsNestedInput = {
+    create?: XOR<CustomerStockItemCreateWithoutMovementsInput, CustomerStockItemUncheckedCreateWithoutMovementsInput>
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutMovementsInput
+    upsert?: CustomerStockItemUpsertWithoutMovementsInput
+    connect?: CustomerStockItemWhereUniqueInput
+    update?: XOR<XOR<CustomerStockItemUpdateToOneWithWhereWithoutMovementsInput, CustomerStockItemUpdateWithoutMovementsInput>, CustomerStockItemUncheckedUpdateWithoutMovementsInput>
+  }
+
+  export type UserUpdateOneWithoutStockMovementsNestedInput = {
+    create?: XOR<UserCreateWithoutStockMovementsInput, UserUncheckedCreateWithoutStockMovementsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutStockMovementsInput
+    upsert?: UserUpsertWithoutStockMovementsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutStockMovementsInput, UserUpdateWithoutStockMovementsInput>, UserUncheckedUpdateWithoutStockMovementsInput>
   }
 
   export type ArchiveFolderCreateNestedOneWithoutFilesInput = {
@@ -55860,14 +64675,6 @@ export namespace Prisma {
     connect?: WorkorderWhereUniqueInput
   }
 
-  export type FloatFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
   export type WorkorderUpdateOneRequiredWithoutMaterialsNestedInput = {
     create?: XOR<WorkorderCreateWithoutMaterialsInput, WorkorderUncheckedCreateWithoutMaterialsInput>
     connectOrCreate?: WorkorderCreateOrConnectWithoutMaterialsInput
@@ -55880,14 +64687,6 @@ export namespace Prisma {
     create?: XOR<WorkorderCreateWithoutHardwareInput, WorkorderUncheckedCreateWithoutHardwareInput>
     connectOrCreate?: WorkorderCreateOrConnectWithoutHardwareInput
     connect?: WorkorderWhereUniqueInput
-  }
-
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type WorkorderUpdateOneRequiredWithoutHardwareNestedInput = {
@@ -55926,6 +64725,12 @@ export namespace Prisma {
     update?: XOR<XOR<WorkorderUpdateToOneWithWhereWithoutAttachmentsInput, WorkorderUpdateWithoutAttachmentsInput>, WorkorderUncheckedUpdateWithoutAttachmentsInput>
   }
 
+  export type CustomerCreateNestedOneWithoutPakbonnenInput = {
+    create?: XOR<CustomerCreateWithoutPakbonnenInput, CustomerUncheckedCreateWithoutPakbonnenInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutPakbonnenInput
+    connect?: CustomerWhereUniqueInput
+  }
+
   export type PakbonWorkorderCreateNestedManyWithoutPakbonInput = {
     create?: XOR<PakbonWorkorderCreateWithoutPakbonInput, PakbonWorkorderUncheckedCreateWithoutPakbonInput> | PakbonWorkorderCreateWithoutPakbonInput[] | PakbonWorkorderUncheckedCreateWithoutPakbonInput[]
     connectOrCreate?: PakbonWorkorderCreateOrConnectWithoutPakbonInput | PakbonWorkorderCreateOrConnectWithoutPakbonInput[]
@@ -55933,11 +64738,35 @@ export namespace Prisma {
     connect?: PakbonWorkorderWhereUniqueInput | PakbonWorkorderWhereUniqueInput[]
   }
 
+  export type CustomerStockItemCreateNestedManyWithoutPakbonInput = {
+    create?: XOR<CustomerStockItemCreateWithoutPakbonInput, CustomerStockItemUncheckedCreateWithoutPakbonInput> | CustomerStockItemCreateWithoutPakbonInput[] | CustomerStockItemUncheckedCreateWithoutPakbonInput[]
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutPakbonInput | CustomerStockItemCreateOrConnectWithoutPakbonInput[]
+    createMany?: CustomerStockItemCreateManyPakbonInputEnvelope
+    connect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+  }
+
   export type PakbonWorkorderUncheckedCreateNestedManyWithoutPakbonInput = {
     create?: XOR<PakbonWorkorderCreateWithoutPakbonInput, PakbonWorkorderUncheckedCreateWithoutPakbonInput> | PakbonWorkorderCreateWithoutPakbonInput[] | PakbonWorkorderUncheckedCreateWithoutPakbonInput[]
     connectOrCreate?: PakbonWorkorderCreateOrConnectWithoutPakbonInput | PakbonWorkorderCreateOrConnectWithoutPakbonInput[]
     createMany?: PakbonWorkorderCreateManyPakbonInputEnvelope
     connect?: PakbonWorkorderWhereUniqueInput | PakbonWorkorderWhereUniqueInput[]
+  }
+
+  export type CustomerStockItemUncheckedCreateNestedManyWithoutPakbonInput = {
+    create?: XOR<CustomerStockItemCreateWithoutPakbonInput, CustomerStockItemUncheckedCreateWithoutPakbonInput> | CustomerStockItemCreateWithoutPakbonInput[] | CustomerStockItemUncheckedCreateWithoutPakbonInput[]
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutPakbonInput | CustomerStockItemCreateOrConnectWithoutPakbonInput[]
+    createMany?: CustomerStockItemCreateManyPakbonInputEnvelope
+    connect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+  }
+
+  export type CustomerUpdateOneWithoutPakbonnenNestedInput = {
+    create?: XOR<CustomerCreateWithoutPakbonnenInput, CustomerUncheckedCreateWithoutPakbonnenInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutPakbonnenInput
+    upsert?: CustomerUpsertWithoutPakbonnenInput
+    disconnect?: CustomerWhereInput | boolean
+    delete?: CustomerWhereInput | boolean
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutPakbonnenInput, CustomerUpdateWithoutPakbonnenInput>, CustomerUncheckedUpdateWithoutPakbonnenInput>
   }
 
   export type PakbonWorkorderUpdateManyWithoutPakbonNestedInput = {
@@ -55954,6 +64783,20 @@ export namespace Prisma {
     deleteMany?: PakbonWorkorderScalarWhereInput | PakbonWorkorderScalarWhereInput[]
   }
 
+  export type CustomerStockItemUpdateManyWithoutPakbonNestedInput = {
+    create?: XOR<CustomerStockItemCreateWithoutPakbonInput, CustomerStockItemUncheckedCreateWithoutPakbonInput> | CustomerStockItemCreateWithoutPakbonInput[] | CustomerStockItemUncheckedCreateWithoutPakbonInput[]
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutPakbonInput | CustomerStockItemCreateOrConnectWithoutPakbonInput[]
+    upsert?: CustomerStockItemUpsertWithWhereUniqueWithoutPakbonInput | CustomerStockItemUpsertWithWhereUniqueWithoutPakbonInput[]
+    createMany?: CustomerStockItemCreateManyPakbonInputEnvelope
+    set?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    disconnect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    delete?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    connect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    update?: CustomerStockItemUpdateWithWhereUniqueWithoutPakbonInput | CustomerStockItemUpdateWithWhereUniqueWithoutPakbonInput[]
+    updateMany?: CustomerStockItemUpdateManyWithWhereWithoutPakbonInput | CustomerStockItemUpdateManyWithWhereWithoutPakbonInput[]
+    deleteMany?: CustomerStockItemScalarWhereInput | CustomerStockItemScalarWhereInput[]
+  }
+
   export type PakbonWorkorderUncheckedUpdateManyWithoutPakbonNestedInput = {
     create?: XOR<PakbonWorkorderCreateWithoutPakbonInput, PakbonWorkorderUncheckedCreateWithoutPakbonInput> | PakbonWorkorderCreateWithoutPakbonInput[] | PakbonWorkorderUncheckedCreateWithoutPakbonInput[]
     connectOrCreate?: PakbonWorkorderCreateOrConnectWithoutPakbonInput | PakbonWorkorderCreateOrConnectWithoutPakbonInput[]
@@ -55966,6 +64809,20 @@ export namespace Prisma {
     update?: PakbonWorkorderUpdateWithWhereUniqueWithoutPakbonInput | PakbonWorkorderUpdateWithWhereUniqueWithoutPakbonInput[]
     updateMany?: PakbonWorkorderUpdateManyWithWhereWithoutPakbonInput | PakbonWorkorderUpdateManyWithWhereWithoutPakbonInput[]
     deleteMany?: PakbonWorkorderScalarWhereInput | PakbonWorkorderScalarWhereInput[]
+  }
+
+  export type CustomerStockItemUncheckedUpdateManyWithoutPakbonNestedInput = {
+    create?: XOR<CustomerStockItemCreateWithoutPakbonInput, CustomerStockItemUncheckedCreateWithoutPakbonInput> | CustomerStockItemCreateWithoutPakbonInput[] | CustomerStockItemUncheckedCreateWithoutPakbonInput[]
+    connectOrCreate?: CustomerStockItemCreateOrConnectWithoutPakbonInput | CustomerStockItemCreateOrConnectWithoutPakbonInput[]
+    upsert?: CustomerStockItemUpsertWithWhereUniqueWithoutPakbonInput | CustomerStockItemUpsertWithWhereUniqueWithoutPakbonInput[]
+    createMany?: CustomerStockItemCreateManyPakbonInputEnvelope
+    set?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    disconnect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    delete?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    connect?: CustomerStockItemWhereUniqueInput | CustomerStockItemWhereUniqueInput[]
+    update?: CustomerStockItemUpdateWithWhereUniqueWithoutPakbonInput | CustomerStockItemUpdateWithWhereUniqueWithoutPakbonInput[]
+    updateMany?: CustomerStockItemUpdateManyWithWhereWithoutPakbonInput | CustomerStockItemUpdateManyWithWhereWithoutPakbonInput[]
+    deleteMany?: CustomerStockItemScalarWhereInput | CustomerStockItemScalarWhereInput[]
   }
 
   export type PakbonCreateNestedOneWithoutWorkordersInput = {
@@ -56470,6 +65327,104 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutToolInspectionsInput, UserUpdateWithoutToolInspectionsInput>, UserUncheckedUpdateWithoutToolInspectionsInput>
   }
 
+  export type UserCreateNestedOneWithoutSickLeavesInput = {
+    create?: XOR<UserCreateWithoutSickLeavesInput, UserUncheckedCreateWithoutSickLeavesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSickLeavesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutSickLeavesRegisteredInput = {
+    create?: XOR<UserCreateWithoutSickLeavesRegisteredInput, UserUncheckedCreateWithoutSickLeavesRegisteredInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSickLeavesRegisteredInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type SickLeaveHistoryCreateNestedManyWithoutSickLeaveInput = {
+    create?: XOR<SickLeaveHistoryCreateWithoutSickLeaveInput, SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput> | SickLeaveHistoryCreateWithoutSickLeaveInput[] | SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput[]
+    connectOrCreate?: SickLeaveHistoryCreateOrConnectWithoutSickLeaveInput | SickLeaveHistoryCreateOrConnectWithoutSickLeaveInput[]
+    createMany?: SickLeaveHistoryCreateManySickLeaveInputEnvelope
+    connect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+  }
+
+  export type SickLeaveHistoryUncheckedCreateNestedManyWithoutSickLeaveInput = {
+    create?: XOR<SickLeaveHistoryCreateWithoutSickLeaveInput, SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput> | SickLeaveHistoryCreateWithoutSickLeaveInput[] | SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput[]
+    connectOrCreate?: SickLeaveHistoryCreateOrConnectWithoutSickLeaveInput | SickLeaveHistoryCreateOrConnectWithoutSickLeaveInput[]
+    createMany?: SickLeaveHistoryCreateManySickLeaveInputEnvelope
+    connect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneRequiredWithoutSickLeavesNestedInput = {
+    create?: XOR<UserCreateWithoutSickLeavesInput, UserUncheckedCreateWithoutSickLeavesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSickLeavesInput
+    upsert?: UserUpsertWithoutSickLeavesInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSickLeavesInput, UserUpdateWithoutSickLeavesInput>, UserUncheckedUpdateWithoutSickLeavesInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutSickLeavesRegisteredNestedInput = {
+    create?: XOR<UserCreateWithoutSickLeavesRegisteredInput, UserUncheckedCreateWithoutSickLeavesRegisteredInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSickLeavesRegisteredInput
+    upsert?: UserUpsertWithoutSickLeavesRegisteredInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSickLeavesRegisteredInput, UserUpdateWithoutSickLeavesRegisteredInput>, UserUncheckedUpdateWithoutSickLeavesRegisteredInput>
+  }
+
+  export type SickLeaveHistoryUpdateManyWithoutSickLeaveNestedInput = {
+    create?: XOR<SickLeaveHistoryCreateWithoutSickLeaveInput, SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput> | SickLeaveHistoryCreateWithoutSickLeaveInput[] | SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput[]
+    connectOrCreate?: SickLeaveHistoryCreateOrConnectWithoutSickLeaveInput | SickLeaveHistoryCreateOrConnectWithoutSickLeaveInput[]
+    upsert?: SickLeaveHistoryUpsertWithWhereUniqueWithoutSickLeaveInput | SickLeaveHistoryUpsertWithWhereUniqueWithoutSickLeaveInput[]
+    createMany?: SickLeaveHistoryCreateManySickLeaveInputEnvelope
+    set?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    disconnect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    delete?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    connect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    update?: SickLeaveHistoryUpdateWithWhereUniqueWithoutSickLeaveInput | SickLeaveHistoryUpdateWithWhereUniqueWithoutSickLeaveInput[]
+    updateMany?: SickLeaveHistoryUpdateManyWithWhereWithoutSickLeaveInput | SickLeaveHistoryUpdateManyWithWhereWithoutSickLeaveInput[]
+    deleteMany?: SickLeaveHistoryScalarWhereInput | SickLeaveHistoryScalarWhereInput[]
+  }
+
+  export type SickLeaveHistoryUncheckedUpdateManyWithoutSickLeaveNestedInput = {
+    create?: XOR<SickLeaveHistoryCreateWithoutSickLeaveInput, SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput> | SickLeaveHistoryCreateWithoutSickLeaveInput[] | SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput[]
+    connectOrCreate?: SickLeaveHistoryCreateOrConnectWithoutSickLeaveInput | SickLeaveHistoryCreateOrConnectWithoutSickLeaveInput[]
+    upsert?: SickLeaveHistoryUpsertWithWhereUniqueWithoutSickLeaveInput | SickLeaveHistoryUpsertWithWhereUniqueWithoutSickLeaveInput[]
+    createMany?: SickLeaveHistoryCreateManySickLeaveInputEnvelope
+    set?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    disconnect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    delete?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    connect?: SickLeaveHistoryWhereUniqueInput | SickLeaveHistoryWhereUniqueInput[]
+    update?: SickLeaveHistoryUpdateWithWhereUniqueWithoutSickLeaveInput | SickLeaveHistoryUpdateWithWhereUniqueWithoutSickLeaveInput[]
+    updateMany?: SickLeaveHistoryUpdateManyWithWhereWithoutSickLeaveInput | SickLeaveHistoryUpdateManyWithWhereWithoutSickLeaveInput[]
+    deleteMany?: SickLeaveHistoryScalarWhereInput | SickLeaveHistoryScalarWhereInput[]
+  }
+
+  export type SickLeaveCreateNestedOneWithoutHistoryInput = {
+    create?: XOR<SickLeaveCreateWithoutHistoryInput, SickLeaveUncheckedCreateWithoutHistoryInput>
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutHistoryInput
+    connect?: SickLeaveWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutSickLeaveHistoryEditsInput = {
+    create?: XOR<UserCreateWithoutSickLeaveHistoryEditsInput, UserUncheckedCreateWithoutSickLeaveHistoryEditsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSickLeaveHistoryEditsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type SickLeaveUpdateOneRequiredWithoutHistoryNestedInput = {
+    create?: XOR<SickLeaveCreateWithoutHistoryInput, SickLeaveUncheckedCreateWithoutHistoryInput>
+    connectOrCreate?: SickLeaveCreateOrConnectWithoutHistoryInput
+    upsert?: SickLeaveUpsertWithoutHistoryInput
+    connect?: SickLeaveWhereUniqueInput
+    update?: XOR<XOR<SickLeaveUpdateToOneWithWhereWithoutHistoryInput, SickLeaveUpdateWithoutHistoryInput>, SickLeaveUncheckedUpdateWithoutHistoryInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutSickLeaveHistoryEditsNestedInput = {
+    create?: XOR<UserCreateWithoutSickLeaveHistoryEditsInput, UserUncheckedCreateWithoutSickLeaveHistoryEditsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSickLeaveHistoryEditsInput
+    upsert?: UserUpsertWithoutSickLeaveHistoryEditsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSickLeaveHistoryEditsInput, UserUpdateWithoutSickLeaveHistoryEditsInput>, UserUncheckedUpdateWithoutSickLeaveHistoryEditsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -56523,6 +65478,17 @@ export namespace Prisma {
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
   }
 
   export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
@@ -56615,6 +65581,38 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedBoolFilter<$PrismaModel>
     _max?: NestedBoolFilter<$PrismaModel>
+  }
+
+  export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
+  }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -56752,49 +65750,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBytesNullableFilter<$PrismaModel>
     _max?: NestedBytesNullableFilter<$PrismaModel>
-  }
-
-  export type NestedFloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
-  export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedFloatFilter<$PrismaModel>
-    _min?: NestedFloatFilter<$PrismaModel>
-    _max?: NestedFloatFilter<$PrismaModel>
-  }
-
-  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
   }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -57026,6 +65981,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     project: ProjectCreateNestedOneWithoutUrenInput
@@ -57040,6 +65996,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
   }
@@ -57060,6 +66017,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     project: ProjectCreateNestedOneWithoutUrenInput
@@ -57074,6 +66032,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
   }
@@ -57358,6 +66317,176 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type SickLeaveCreateWithoutUserInput = {
+    id?: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutSickLeavesRegisteredInput
+    history?: SickLeaveHistoryCreateNestedManyWithoutSickLeaveInput
+  }
+
+  export type SickLeaveUncheckedCreateWithoutUserInput = {
+    id?: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    history?: SickLeaveHistoryUncheckedCreateNestedManyWithoutSickLeaveInput
+  }
+
+  export type SickLeaveCreateOrConnectWithoutUserInput = {
+    where: SickLeaveWhereUniqueInput
+    create: XOR<SickLeaveCreateWithoutUserInput, SickLeaveUncheckedCreateWithoutUserInput>
+  }
+
+  export type SickLeaveCreateManyUserInputEnvelope = {
+    data: SickLeaveCreateManyUserInput | SickLeaveCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SickLeaveCreateWithoutCreatedByInput = {
+    id?: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutSickLeavesInput
+    history?: SickLeaveHistoryCreateNestedManyWithoutSickLeaveInput
+  }
+
+  export type SickLeaveUncheckedCreateWithoutCreatedByInput = {
+    id?: string
+    userId: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    history?: SickLeaveHistoryUncheckedCreateNestedManyWithoutSickLeaveInput
+  }
+
+  export type SickLeaveCreateOrConnectWithoutCreatedByInput = {
+    where: SickLeaveWhereUniqueInput
+    create: XOR<SickLeaveCreateWithoutCreatedByInput, SickLeaveUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type SickLeaveCreateManyCreatedByInputEnvelope = {
+    data: SickLeaveCreateManyCreatedByInput | SickLeaveCreateManyCreatedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SickLeaveHistoryCreateWithoutChangedByInput = {
+    id?: string
+    action: string
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+    createdAt?: Date | string
+    sickLeave: SickLeaveCreateNestedOneWithoutHistoryInput
+  }
+
+  export type SickLeaveHistoryUncheckedCreateWithoutChangedByInput = {
+    id?: string
+    sickLeaveId: string
+    action: string
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SickLeaveHistoryCreateOrConnectWithoutChangedByInput = {
+    where: SickLeaveHistoryWhereUniqueInput
+    create: XOR<SickLeaveHistoryCreateWithoutChangedByInput, SickLeaveHistoryUncheckedCreateWithoutChangedByInput>
+  }
+
+  export type SickLeaveHistoryCreateManyChangedByInputEnvelope = {
+    data: SickLeaveHistoryCreateManyChangedByInput | SickLeaveHistoryCreateManyChangedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CustomerStockMovementCreateWithoutCreatedByInput = {
+    id?: string
+    delta: number
+    quantityAfter: number
+    destination?: string | null
+    createdAt?: Date | string
+    item: CustomerStockItemCreateNestedOneWithoutMovementsInput
+  }
+
+  export type CustomerStockMovementUncheckedCreateWithoutCreatedByInput = {
+    id?: string
+    itemId: string
+    delta: number
+    quantityAfter: number
+    destination?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CustomerStockMovementCreateOrConnectWithoutCreatedByInput = {
+    where: CustomerStockMovementWhereUniqueInput
+    create: XOR<CustomerStockMovementCreateWithoutCreatedByInput, CustomerStockMovementUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type CustomerStockMovementCreateManyCreatedByInputEnvelope = {
+    data: CustomerStockMovementCreateManyCreatedByInput | CustomerStockMovementCreateManyCreatedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type VacationCarryoverCreateWithoutUserInput = {
+    id?: string
+    year: number
+    days: number
+    setById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VacationCarryoverUncheckedCreateWithoutUserInput = {
+    id?: string
+    year: number
+    days: number
+    setById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VacationCarryoverCreateOrConnectWithoutUserInput = {
+    where: VacationCarryoverWhereUniqueInput
+    create: XOR<VacationCarryoverCreateWithoutUserInput, VacationCarryoverUncheckedCreateWithoutUserInput>
+  }
+
+  export type VacationCarryoverCreateManyUserInputEnvelope = {
+    data: VacationCarryoverCreateManyUserInput | VacationCarryoverCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AssignmentUserUpsertWithWhereUniqueWithoutUserInput = {
     where: AssignmentUserWhereUniqueInput
     update: XOR<AssignmentUserUpdateWithoutUserInput, AssignmentUserUncheckedUpdateWithoutUserInput>
@@ -57535,6 +66664,7 @@ export namespace Prisma {
     uren?: DecimalFilter<"ProjectUur"> | Decimal | DecimalJsLike | number | string
     omschrijving?: StringNullableFilter<"ProjectUur"> | string | null
     kilometers?: FloatNullableFilter<"ProjectUur"> | number | null
+    reisuren?: FloatNullableFilter<"ProjectUur"> | number | null
     parkeerkosten?: DecimalNullableFilter<"ProjectUur"> | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFilter<"ProjectUur"> | Date | string
   }
@@ -57732,7 +66862,146 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"UserDocument"> | Date | string
   }
 
-  export type UserCreateWithoutDocumentsInput = {
+  export type SickLeaveUpsertWithWhereUniqueWithoutUserInput = {
+    where: SickLeaveWhereUniqueInput
+    update: XOR<SickLeaveUpdateWithoutUserInput, SickLeaveUncheckedUpdateWithoutUserInput>
+    create: XOR<SickLeaveCreateWithoutUserInput, SickLeaveUncheckedCreateWithoutUserInput>
+  }
+
+  export type SickLeaveUpdateWithWhereUniqueWithoutUserInput = {
+    where: SickLeaveWhereUniqueInput
+    data: XOR<SickLeaveUpdateWithoutUserInput, SickLeaveUncheckedUpdateWithoutUserInput>
+  }
+
+  export type SickLeaveUpdateManyWithWhereWithoutUserInput = {
+    where: SickLeaveScalarWhereInput
+    data: XOR<SickLeaveUpdateManyMutationInput, SickLeaveUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type SickLeaveScalarWhereInput = {
+    AND?: SickLeaveScalarWhereInput | SickLeaveScalarWhereInput[]
+    OR?: SickLeaveScalarWhereInput[]
+    NOT?: SickLeaveScalarWhereInput | SickLeaveScalarWhereInput[]
+    id?: StringFilter<"SickLeave"> | string
+    userId?: StringFilter<"SickLeave"> | string
+    firstDay?: DateTimeFilter<"SickLeave"> | Date | string
+    startTime?: StringFilter<"SickLeave"> | string
+    scope?: StringFilter<"SickLeave"> | string
+    hours?: FloatNullableFilter<"SickLeave"> | number | null
+    expectedEnd?: DateTimeNullableFilter<"SickLeave"> | Date | string | null
+    recoveredAt?: DateTimeNullableFilter<"SickLeave"> | Date | string | null
+    recoveredTime?: StringNullableFilter<"SickLeave"> | string | null
+    status?: StringFilter<"SickLeave"> | string
+    createdById?: StringFilter<"SickLeave"> | string
+    createdAt?: DateTimeFilter<"SickLeave"> | Date | string
+    updatedAt?: DateTimeFilter<"SickLeave"> | Date | string
+  }
+
+  export type SickLeaveUpsertWithWhereUniqueWithoutCreatedByInput = {
+    where: SickLeaveWhereUniqueInput
+    update: XOR<SickLeaveUpdateWithoutCreatedByInput, SickLeaveUncheckedUpdateWithoutCreatedByInput>
+    create: XOR<SickLeaveCreateWithoutCreatedByInput, SickLeaveUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type SickLeaveUpdateWithWhereUniqueWithoutCreatedByInput = {
+    where: SickLeaveWhereUniqueInput
+    data: XOR<SickLeaveUpdateWithoutCreatedByInput, SickLeaveUncheckedUpdateWithoutCreatedByInput>
+  }
+
+  export type SickLeaveUpdateManyWithWhereWithoutCreatedByInput = {
+    where: SickLeaveScalarWhereInput
+    data: XOR<SickLeaveUpdateManyMutationInput, SickLeaveUncheckedUpdateManyWithoutCreatedByInput>
+  }
+
+  export type SickLeaveHistoryUpsertWithWhereUniqueWithoutChangedByInput = {
+    where: SickLeaveHistoryWhereUniqueInput
+    update: XOR<SickLeaveHistoryUpdateWithoutChangedByInput, SickLeaveHistoryUncheckedUpdateWithoutChangedByInput>
+    create: XOR<SickLeaveHistoryCreateWithoutChangedByInput, SickLeaveHistoryUncheckedCreateWithoutChangedByInput>
+  }
+
+  export type SickLeaveHistoryUpdateWithWhereUniqueWithoutChangedByInput = {
+    where: SickLeaveHistoryWhereUniqueInput
+    data: XOR<SickLeaveHistoryUpdateWithoutChangedByInput, SickLeaveHistoryUncheckedUpdateWithoutChangedByInput>
+  }
+
+  export type SickLeaveHistoryUpdateManyWithWhereWithoutChangedByInput = {
+    where: SickLeaveHistoryScalarWhereInput
+    data: XOR<SickLeaveHistoryUpdateManyMutationInput, SickLeaveHistoryUncheckedUpdateManyWithoutChangedByInput>
+  }
+
+  export type SickLeaveHistoryScalarWhereInput = {
+    AND?: SickLeaveHistoryScalarWhereInput | SickLeaveHistoryScalarWhereInput[]
+    OR?: SickLeaveHistoryScalarWhereInput[]
+    NOT?: SickLeaveHistoryScalarWhereInput | SickLeaveHistoryScalarWhereInput[]
+    id?: StringFilter<"SickLeaveHistory"> | string
+    sickLeaveId?: StringFilter<"SickLeaveHistory"> | string
+    changedById?: StringFilter<"SickLeaveHistory"> | string
+    action?: StringFilter<"SickLeaveHistory"> | string
+    field?: StringNullableFilter<"SickLeaveHistory"> | string | null
+    oldValue?: StringNullableFilter<"SickLeaveHistory"> | string | null
+    newValue?: StringNullableFilter<"SickLeaveHistory"> | string | null
+    createdAt?: DateTimeFilter<"SickLeaveHistory"> | Date | string
+  }
+
+  export type CustomerStockMovementUpsertWithWhereUniqueWithoutCreatedByInput = {
+    where: CustomerStockMovementWhereUniqueInput
+    update: XOR<CustomerStockMovementUpdateWithoutCreatedByInput, CustomerStockMovementUncheckedUpdateWithoutCreatedByInput>
+    create: XOR<CustomerStockMovementCreateWithoutCreatedByInput, CustomerStockMovementUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type CustomerStockMovementUpdateWithWhereUniqueWithoutCreatedByInput = {
+    where: CustomerStockMovementWhereUniqueInput
+    data: XOR<CustomerStockMovementUpdateWithoutCreatedByInput, CustomerStockMovementUncheckedUpdateWithoutCreatedByInput>
+  }
+
+  export type CustomerStockMovementUpdateManyWithWhereWithoutCreatedByInput = {
+    where: CustomerStockMovementScalarWhereInput
+    data: XOR<CustomerStockMovementUpdateManyMutationInput, CustomerStockMovementUncheckedUpdateManyWithoutCreatedByInput>
+  }
+
+  export type CustomerStockMovementScalarWhereInput = {
+    AND?: CustomerStockMovementScalarWhereInput | CustomerStockMovementScalarWhereInput[]
+    OR?: CustomerStockMovementScalarWhereInput[]
+    NOT?: CustomerStockMovementScalarWhereInput | CustomerStockMovementScalarWhereInput[]
+    id?: StringFilter<"CustomerStockMovement"> | string
+    itemId?: StringFilter<"CustomerStockMovement"> | string
+    delta?: IntFilter<"CustomerStockMovement"> | number
+    quantityAfter?: IntFilter<"CustomerStockMovement"> | number
+    destination?: StringNullableFilter<"CustomerStockMovement"> | string | null
+    createdById?: StringNullableFilter<"CustomerStockMovement"> | string | null
+    createdAt?: DateTimeFilter<"CustomerStockMovement"> | Date | string
+  }
+
+  export type VacationCarryoverUpsertWithWhereUniqueWithoutUserInput = {
+    where: VacationCarryoverWhereUniqueInput
+    update: XOR<VacationCarryoverUpdateWithoutUserInput, VacationCarryoverUncheckedUpdateWithoutUserInput>
+    create: XOR<VacationCarryoverCreateWithoutUserInput, VacationCarryoverUncheckedCreateWithoutUserInput>
+  }
+
+  export type VacationCarryoverUpdateWithWhereUniqueWithoutUserInput = {
+    where: VacationCarryoverWhereUniqueInput
+    data: XOR<VacationCarryoverUpdateWithoutUserInput, VacationCarryoverUncheckedUpdateWithoutUserInput>
+  }
+
+  export type VacationCarryoverUpdateManyWithWhereWithoutUserInput = {
+    where: VacationCarryoverScalarWhereInput
+    data: XOR<VacationCarryoverUpdateManyMutationInput, VacationCarryoverUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type VacationCarryoverScalarWhereInput = {
+    AND?: VacationCarryoverScalarWhereInput | VacationCarryoverScalarWhereInput[]
+    OR?: VacationCarryoverScalarWhereInput[]
+    NOT?: VacationCarryoverScalarWhereInput | VacationCarryoverScalarWhereInput[]
+    id?: StringFilter<"VacationCarryover"> | string
+    userId?: StringFilter<"VacationCarryover"> | string
+    year?: IntFilter<"VacationCarryover"> | number
+    days?: FloatFilter<"VacationCarryover"> | number
+    setById?: StringNullableFilter<"VacationCarryover"> | string | null
+    createdAt?: DateTimeFilter<"VacationCarryover"> | Date | string
+    updatedAt?: DateTimeFilter<"VacationCarryover"> | Date | string
+  }
+
+  export type UserCreateWithoutVacationCarryoversInput = {
     id?: string
     name?: string | null
     email: string
@@ -57740,12 +67009,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -57757,9 +67030,14 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetCreateNestedManyWithoutAssignedUserInput
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
   }
 
-  export type UserUncheckedCreateWithoutDocumentsInput = {
+  export type UserUncheckedCreateWithoutVacationCarryoversInput = {
     id?: string
     name?: string | null
     email: string
@@ -57767,12 +67045,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -57784,6 +67066,171 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetUncheckedCreateNestedManyWithoutAssignedUserInput
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserCreateOrConnectWithoutVacationCarryoversInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutVacationCarryoversInput, UserUncheckedCreateWithoutVacationCarryoversInput>
+  }
+
+  export type UserUpsertWithoutVacationCarryoversInput = {
+    update: XOR<UserUpdateWithoutVacationCarryoversInput, UserUncheckedUpdateWithoutVacationCarryoversInput>
+    create: XOR<UserCreateWithoutVacationCarryoversInput, UserUncheckedCreateWithoutVacationCarryoversInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutVacationCarryoversInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutVacationCarryoversInput, UserUncheckedUpdateWithoutVacationCarryoversInput>
+  }
+
+  export type UserUpdateWithoutVacationCarryoversInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutVacationCarryoversInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUncheckedUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUncheckedUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUncheckedUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUncheckedUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUncheckedUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type UserCreateWithoutDocumentsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserCreateNestedManyWithoutUserInput
+    workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutDocumentsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
+    workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionUncheckedCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurUncheckedCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurUncheckedCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventUncheckedCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventUncheckedCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetUncheckedCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutDocumentsInput = {
@@ -57810,12 +67257,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -57827,6 +67278,11 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetUpdateManyWithoutAssignedUserNestedInput
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutDocumentsInput = {
@@ -57837,12 +67293,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -57854,6 +67314,11 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetUncheckedUpdateManyWithoutAssignedUserNestedInput
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AssignmentCreateWithoutCustomerInput = {
@@ -57930,6 +67395,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -57970,6 +67436,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -58208,6 +67675,82 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type CustomerStockItemCreateWithoutCustomerInput = {
+    id?: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    movements?: CustomerStockMovementCreateNestedManyWithoutItemInput
+    pakbon?: PakbonCreateNestedOneWithoutStockItemsInput
+  }
+
+  export type CustomerStockItemUncheckedCreateWithoutCustomerInput = {
+    id?: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    pakbonId?: string | null
+    movements?: CustomerStockMovementUncheckedCreateNestedManyWithoutItemInput
+  }
+
+  export type CustomerStockItemCreateOrConnectWithoutCustomerInput = {
+    where: CustomerStockItemWhereUniqueInput
+    create: XOR<CustomerStockItemCreateWithoutCustomerInput, CustomerStockItemUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type CustomerStockItemCreateManyCustomerInputEnvelope = {
+    data: CustomerStockItemCreateManyCustomerInput | CustomerStockItemCreateManyCustomerInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PakbonCreateWithoutCustomerInput = {
+    id?: string
+    url: string
+    filename?: string | null
+    originalName?: string | null
+    contentType?: string | null
+    createdAt?: Date | string
+    workorders?: PakbonWorkorderCreateNestedManyWithoutPakbonInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutPakbonInput
+  }
+
+  export type PakbonUncheckedCreateWithoutCustomerInput = {
+    id?: string
+    url: string
+    filename?: string | null
+    originalName?: string | null
+    contentType?: string | null
+    createdAt?: Date | string
+    workorders?: PakbonWorkorderUncheckedCreateNestedManyWithoutPakbonInput
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutPakbonInput
+  }
+
+  export type PakbonCreateOrConnectWithoutCustomerInput = {
+    where: PakbonWhereUniqueInput
+    create: XOR<PakbonCreateWithoutCustomerInput, PakbonUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type PakbonCreateManyCustomerInputEnvelope = {
+    data: PakbonCreateManyCustomerInput | PakbonCreateManyCustomerInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AssignmentUpsertWithWhereUniqueWithoutCustomerInput = {
     where: AssignmentWhereUniqueInput
     update: XOR<AssignmentUpdateWithoutCustomerInput, AssignmentUncheckedUpdateWithoutCustomerInput>
@@ -58292,6 +67835,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: StringNullableFilter<"Project"> | string | null
     termijn3Factuurnummer?: StringNullableFilter<"Project"> | string | null
     termijn4Factuurnummer?: StringNullableFilter<"Project"> | string | null
+    billingType?: StringFilter<"Project"> | string
     intakeTekst?: StringNullableFilter<"Project"> | string | null
     createdAt?: DateTimeFilter<"Project"> | Date | string
     updatedAt?: DateTimeFilter<"Project"> | Date | string
@@ -58386,6 +67930,515 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ArchiveFolder"> | Date | string
   }
 
+  export type CustomerStockItemUpsertWithWhereUniqueWithoutCustomerInput = {
+    where: CustomerStockItemWhereUniqueInput
+    update: XOR<CustomerStockItemUpdateWithoutCustomerInput, CustomerStockItemUncheckedUpdateWithoutCustomerInput>
+    create: XOR<CustomerStockItemCreateWithoutCustomerInput, CustomerStockItemUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type CustomerStockItemUpdateWithWhereUniqueWithoutCustomerInput = {
+    where: CustomerStockItemWhereUniqueInput
+    data: XOR<CustomerStockItemUpdateWithoutCustomerInput, CustomerStockItemUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type CustomerStockItemUpdateManyWithWhereWithoutCustomerInput = {
+    where: CustomerStockItemScalarWhereInput
+    data: XOR<CustomerStockItemUpdateManyMutationInput, CustomerStockItemUncheckedUpdateManyWithoutCustomerInput>
+  }
+
+  export type CustomerStockItemScalarWhereInput = {
+    AND?: CustomerStockItemScalarWhereInput | CustomerStockItemScalarWhereInput[]
+    OR?: CustomerStockItemScalarWhereInput[]
+    NOT?: CustomerStockItemScalarWhereInput | CustomerStockItemScalarWhereInput[]
+    id?: StringFilter<"CustomerStockItem"> | string
+    customerId?: StringFilter<"CustomerStockItem"> | string
+    name?: StringFilter<"CustomerStockItem"> | string
+    articleCode?: StringNullableFilter<"CustomerStockItem"> | string | null
+    brand?: StringNullableFilter<"CustomerStockItem"> | string | null
+    type?: StringNullableFilter<"CustomerStockItem"> | string | null
+    serialNumber?: StringNullableFilter<"CustomerStockItem"> | string | null
+    description?: StringNullableFilter<"CustomerStockItem"> | string | null
+    quantity?: IntFilter<"CustomerStockItem"> | number
+    countedAt?: DateTimeNullableFilter<"CustomerStockItem"> | Date | string | null
+    sortOrder?: IntFilter<"CustomerStockItem"> | number
+    createdAt?: DateTimeFilter<"CustomerStockItem"> | Date | string
+    updatedAt?: DateTimeFilter<"CustomerStockItem"> | Date | string
+    pakbonId?: StringNullableFilter<"CustomerStockItem"> | string | null
+  }
+
+  export type PakbonUpsertWithWhereUniqueWithoutCustomerInput = {
+    where: PakbonWhereUniqueInput
+    update: XOR<PakbonUpdateWithoutCustomerInput, PakbonUncheckedUpdateWithoutCustomerInput>
+    create: XOR<PakbonCreateWithoutCustomerInput, PakbonUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type PakbonUpdateWithWhereUniqueWithoutCustomerInput = {
+    where: PakbonWhereUniqueInput
+    data: XOR<PakbonUpdateWithoutCustomerInput, PakbonUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type PakbonUpdateManyWithWhereWithoutCustomerInput = {
+    where: PakbonScalarWhereInput
+    data: XOR<PakbonUpdateManyMutationInput, PakbonUncheckedUpdateManyWithoutCustomerInput>
+  }
+
+  export type PakbonScalarWhereInput = {
+    AND?: PakbonScalarWhereInput | PakbonScalarWhereInput[]
+    OR?: PakbonScalarWhereInput[]
+    NOT?: PakbonScalarWhereInput | PakbonScalarWhereInput[]
+    id?: StringFilter<"Pakbon"> | string
+    url?: StringFilter<"Pakbon"> | string
+    filename?: StringNullableFilter<"Pakbon"> | string | null
+    originalName?: StringNullableFilter<"Pakbon"> | string | null
+    contentType?: StringNullableFilter<"Pakbon"> | string | null
+    createdAt?: DateTimeFilter<"Pakbon"> | Date | string
+    customerId?: StringNullableFilter<"Pakbon"> | string | null
+  }
+
+  export type CustomerCreateWithoutStockItemsInput = {
+    id?: string
+    name: string
+    email?: string | null
+    phone?: string | null
+    address?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    color?: string
+    formSchema?: NullableJsonNullValueInput | InputJsonValue
+    publicToken?: string | null
+    stockCountedAt?: Date | string | null
+    assignments?: AssignmentCreateNestedManyWithoutCustomerInput
+    projects?: ProjectCreateNestedManyWithoutCustomerInput
+    workorders?: WorkorderCreateNestedManyWithoutCustomerInput
+    aanvragen?: AanvraagCreateNestedManyWithoutCustomerInput
+    archiveFolders?: ArchiveFolderCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutStockItemsInput = {
+    id?: string
+    name: string
+    email?: string | null
+    phone?: string | null
+    address?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    color?: string
+    formSchema?: NullableJsonNullValueInput | InputJsonValue
+    publicToken?: string | null
+    stockCountedAt?: Date | string | null
+    assignments?: AssignmentUncheckedCreateNestedManyWithoutCustomerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCustomerInput
+    workorders?: WorkorderUncheckedCreateNestedManyWithoutCustomerInput
+    aanvragen?: AanvraagUncheckedCreateNestedManyWithoutCustomerInput
+    archiveFolders?: ArchiveFolderUncheckedCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutStockItemsInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutStockItemsInput, CustomerUncheckedCreateWithoutStockItemsInput>
+  }
+
+  export type CustomerStockMovementCreateWithoutItemInput = {
+    id?: string
+    delta: number
+    quantityAfter: number
+    destination?: string | null
+    createdAt?: Date | string
+    createdBy?: UserCreateNestedOneWithoutStockMovementsInput
+  }
+
+  export type CustomerStockMovementUncheckedCreateWithoutItemInput = {
+    id?: string
+    delta: number
+    quantityAfter: number
+    destination?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CustomerStockMovementCreateOrConnectWithoutItemInput = {
+    where: CustomerStockMovementWhereUniqueInput
+    create: XOR<CustomerStockMovementCreateWithoutItemInput, CustomerStockMovementUncheckedCreateWithoutItemInput>
+  }
+
+  export type CustomerStockMovementCreateManyItemInputEnvelope = {
+    data: CustomerStockMovementCreateManyItemInput | CustomerStockMovementCreateManyItemInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PakbonCreateWithoutStockItemsInput = {
+    id?: string
+    url: string
+    filename?: string | null
+    originalName?: string | null
+    contentType?: string | null
+    createdAt?: Date | string
+    customer?: CustomerCreateNestedOneWithoutPakbonnenInput
+    workorders?: PakbonWorkorderCreateNestedManyWithoutPakbonInput
+  }
+
+  export type PakbonUncheckedCreateWithoutStockItemsInput = {
+    id?: string
+    url: string
+    filename?: string | null
+    originalName?: string | null
+    contentType?: string | null
+    createdAt?: Date | string
+    customerId?: string | null
+    workorders?: PakbonWorkorderUncheckedCreateNestedManyWithoutPakbonInput
+  }
+
+  export type PakbonCreateOrConnectWithoutStockItemsInput = {
+    where: PakbonWhereUniqueInput
+    create: XOR<PakbonCreateWithoutStockItemsInput, PakbonUncheckedCreateWithoutStockItemsInput>
+  }
+
+  export type CustomerUpsertWithoutStockItemsInput = {
+    update: XOR<CustomerUpdateWithoutStockItemsInput, CustomerUncheckedUpdateWithoutStockItemsInput>
+    create: XOR<CustomerCreateWithoutStockItemsInput, CustomerUncheckedCreateWithoutStockItemsInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutStockItemsInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutStockItemsInput, CustomerUncheckedUpdateWithoutStockItemsInput>
+  }
+
+  export type CustomerUpdateWithoutStockItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    color?: StringFieldUpdateOperationsInput | string
+    formSchema?: NullableJsonNullValueInput | InputJsonValue
+    publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assignments?: AssignmentUpdateManyWithoutCustomerNestedInput
+    projects?: ProjectUpdateManyWithoutCustomerNestedInput
+    workorders?: WorkorderUpdateManyWithoutCustomerNestedInput
+    aanvragen?: AanvraagUpdateManyWithoutCustomerNestedInput
+    archiveFolders?: ArchiveFolderUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutStockItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    color?: StringFieldUpdateOperationsInput | string
+    formSchema?: NullableJsonNullValueInput | InputJsonValue
+    publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assignments?: AssignmentUncheckedUpdateManyWithoutCustomerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCustomerNestedInput
+    workorders?: WorkorderUncheckedUpdateManyWithoutCustomerNestedInput
+    aanvragen?: AanvraagUncheckedUpdateManyWithoutCustomerNestedInput
+    archiveFolders?: ArchiveFolderUncheckedUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerStockMovementUpsertWithWhereUniqueWithoutItemInput = {
+    where: CustomerStockMovementWhereUniqueInput
+    update: XOR<CustomerStockMovementUpdateWithoutItemInput, CustomerStockMovementUncheckedUpdateWithoutItemInput>
+    create: XOR<CustomerStockMovementCreateWithoutItemInput, CustomerStockMovementUncheckedCreateWithoutItemInput>
+  }
+
+  export type CustomerStockMovementUpdateWithWhereUniqueWithoutItemInput = {
+    where: CustomerStockMovementWhereUniqueInput
+    data: XOR<CustomerStockMovementUpdateWithoutItemInput, CustomerStockMovementUncheckedUpdateWithoutItemInput>
+  }
+
+  export type CustomerStockMovementUpdateManyWithWhereWithoutItemInput = {
+    where: CustomerStockMovementScalarWhereInput
+    data: XOR<CustomerStockMovementUpdateManyMutationInput, CustomerStockMovementUncheckedUpdateManyWithoutItemInput>
+  }
+
+  export type PakbonUpsertWithoutStockItemsInput = {
+    update: XOR<PakbonUpdateWithoutStockItemsInput, PakbonUncheckedUpdateWithoutStockItemsInput>
+    create: XOR<PakbonCreateWithoutStockItemsInput, PakbonUncheckedCreateWithoutStockItemsInput>
+    where?: PakbonWhereInput
+  }
+
+  export type PakbonUpdateToOneWithWhereWithoutStockItemsInput = {
+    where?: PakbonWhereInput
+    data: XOR<PakbonUpdateWithoutStockItemsInput, PakbonUncheckedUpdateWithoutStockItemsInput>
+  }
+
+  export type PakbonUpdateWithoutStockItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    filename?: NullableStringFieldUpdateOperationsInput | string | null
+    originalName?: NullableStringFieldUpdateOperationsInput | string | null
+    contentType?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneWithoutPakbonnenNestedInput
+    workorders?: PakbonWorkorderUpdateManyWithoutPakbonNestedInput
+  }
+
+  export type PakbonUncheckedUpdateWithoutStockItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    filename?: NullableStringFieldUpdateOperationsInput | string | null
+    originalName?: NullableStringFieldUpdateOperationsInput | string | null
+    contentType?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    workorders?: PakbonWorkorderUncheckedUpdateManyWithoutPakbonNestedInput
+  }
+
+  export type CustomerStockItemCreateWithoutMovementsInput = {
+    id?: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutStockItemsInput
+    pakbon?: PakbonCreateNestedOneWithoutStockItemsInput
+  }
+
+  export type CustomerStockItemUncheckedCreateWithoutMovementsInput = {
+    id?: string
+    customerId: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    pakbonId?: string | null
+  }
+
+  export type CustomerStockItemCreateOrConnectWithoutMovementsInput = {
+    where: CustomerStockItemWhereUniqueInput
+    create: XOR<CustomerStockItemCreateWithoutMovementsInput, CustomerStockItemUncheckedCreateWithoutMovementsInput>
+  }
+
+  export type UserCreateWithoutStockMovementsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserCreateNestedManyWithoutUserInput
+    workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutStockMovementsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
+    workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionUncheckedCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurUncheckedCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurUncheckedCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventUncheckedCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventUncheckedCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetUncheckedCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutStockMovementsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutStockMovementsInput, UserUncheckedCreateWithoutStockMovementsInput>
+  }
+
+  export type CustomerStockItemUpsertWithoutMovementsInput = {
+    update: XOR<CustomerStockItemUpdateWithoutMovementsInput, CustomerStockItemUncheckedUpdateWithoutMovementsInput>
+    create: XOR<CustomerStockItemCreateWithoutMovementsInput, CustomerStockItemUncheckedCreateWithoutMovementsInput>
+    where?: CustomerStockItemWhereInput
+  }
+
+  export type CustomerStockItemUpdateToOneWithWhereWithoutMovementsInput = {
+    where?: CustomerStockItemWhereInput
+    data: XOR<CustomerStockItemUpdateWithoutMovementsInput, CustomerStockItemUncheckedUpdateWithoutMovementsInput>
+  }
+
+  export type CustomerStockItemUpdateWithoutMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutStockItemsNestedInput
+    pakbon?: PakbonUpdateOneWithoutStockItemsNestedInput
+  }
+
+  export type CustomerStockItemUncheckedUpdateWithoutMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pakbonId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type UserUpsertWithoutStockMovementsInput = {
+    update: XOR<UserUpdateWithoutStockMovementsInput, UserUncheckedUpdateWithoutStockMovementsInput>
+    create: XOR<UserCreateWithoutStockMovementsInput, UserUncheckedCreateWithoutStockMovementsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutStockMovementsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutStockMovementsInput, UserUncheckedUpdateWithoutStockMovementsInput>
+  }
+
+  export type UserUpdateWithoutStockMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutStockMovementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUncheckedUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUncheckedUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUncheckedUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUncheckedUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUncheckedUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
+  }
+
   export type ArchiveFolderCreateWithoutFilesInput = {
     id?: string
     kind: string
@@ -58473,10 +68526,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentCreateNestedManyWithoutCustomerInput
     projects?: ProjectCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutAanvragenInput = {
@@ -58490,10 +68546,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentUncheckedCreateNestedManyWithoutCustomerInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderUncheckedCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutAanvragenInput = {
@@ -58523,10 +68582,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUpdateManyWithoutCustomerNestedInput
     projects?: ProjectUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutAanvragenInput = {
@@ -58540,10 +68602,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUncheckedUpdateManyWithoutCustomerNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUncheckedUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerCreateWithoutProjectsInput = {
@@ -58557,10 +68622,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutProjectsInput = {
@@ -58574,10 +68642,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentUncheckedCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagUncheckedCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderUncheckedCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutProjectsInput = {
@@ -58719,6 +68790,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
     user: UserCreateNestedOneWithoutProjectUrenInput
@@ -58733,6 +68805,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
   }
@@ -58875,10 +68948,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutProjectsInput = {
@@ -58892,10 +68968,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUncheckedUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUncheckedUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUncheckedUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type WorkorderUpsertWithWhereUniqueWithoutProjectInput = {
@@ -59036,6 +69115,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -59077,6 +69157,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -59099,12 +69180,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -59116,6 +69201,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutProjectUrenInput = {
@@ -59126,12 +69216,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -59143,6 +69237,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutProjectUrenInput = {
@@ -59158,12 +69257,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -59175,6 +69278,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutProjectUrenGeboektInput = {
@@ -59185,12 +69293,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -59202,6 +69314,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutProjectUrenGeboektInput = {
@@ -59250,6 +69367,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59291,6 +69409,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59319,12 +69438,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -59336,6 +69459,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutProjectUrenInput = {
@@ -59346,12 +69474,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -59363,6 +69495,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutProjectUrenGeboektInput = {
@@ -59384,12 +69521,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -59401,6 +69542,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutProjectUrenGeboektInput = {
@@ -59411,12 +69557,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -59428,6 +69578,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProjectCreateWithoutMaterialenInput = {
@@ -59460,6 +69615,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -59501,6 +69657,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -59556,6 +69713,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59597,6 +69755,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59636,6 +69795,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -59677,6 +69837,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -59732,6 +69893,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59773,6 +69935,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59816,12 +69979,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
     forms?: FormSubmissionCreateNestedManyWithoutUserInput
@@ -59833,6 +70000,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutWorkordersInput = {
@@ -59843,12 +70015,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
     forms?: FormSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -59860,6 +70036,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutWorkordersInput = {
@@ -59936,6 +70117,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -59977,6 +70159,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -60002,10 +70185,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentCreateNestedManyWithoutCustomerInput
     projects?: ProjectCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutWorkordersInput = {
@@ -60019,10 +70205,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentUncheckedCreateNestedManyWithoutCustomerInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagUncheckedCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderUncheckedCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutWorkordersInput = {
@@ -60345,12 +70534,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
     forms?: FormSubmissionUpdateManyWithoutUserNestedInput
@@ -60362,6 +70555,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkordersInput = {
@@ -60372,12 +70570,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
     forms?: FormSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -60389,6 +70591,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AssignmentUpsertWithoutWorkordersInput = {
@@ -60477,6 +70684,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -60518,6 +70726,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -60549,10 +70758,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUpdateManyWithoutCustomerNestedInput
     projects?: ProjectUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutWorkordersInput = {
@@ -60566,10 +70778,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUncheckedUpdateManyWithoutCustomerNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUncheckedUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUncheckedUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type WorkorderHardwareUpsertWithWhereUniqueWithoutWorkorderInput = {
@@ -60976,10 +71191,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentCreateNestedManyWithoutCustomerInput
     projects?: ProjectCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutArchiveFoldersInput = {
@@ -60993,10 +71211,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     assignments?: AssignmentUncheckedCreateNestedManyWithoutCustomerInput
     projects?: ProjectUncheckedCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagUncheckedCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutArchiveFoldersInput = {
@@ -61238,10 +71459,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUpdateManyWithoutCustomerNestedInput
     projects?: ProjectUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutArchiveFoldersInput = {
@@ -61255,10 +71479,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     assignments?: AssignmentUncheckedUpdateManyWithoutCustomerNestedInput
     projects?: ProjectUncheckedUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUncheckedUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type WorkorderUpsertWithoutArchiveFolderInput = {
@@ -62650,6 +72877,51 @@ export namespace Prisma {
     archiveFolder?: ArchiveFolderUncheckedUpdateOneWithoutWorkorderNestedInput
   }
 
+  export type CustomerCreateWithoutPakbonnenInput = {
+    id?: string
+    name: string
+    email?: string | null
+    phone?: string | null
+    address?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    color?: string
+    formSchema?: NullableJsonNullValueInput | InputJsonValue
+    publicToken?: string | null
+    stockCountedAt?: Date | string | null
+    assignments?: AssignmentCreateNestedManyWithoutCustomerInput
+    projects?: ProjectCreateNestedManyWithoutCustomerInput
+    workorders?: WorkorderCreateNestedManyWithoutCustomerInput
+    aanvragen?: AanvraagCreateNestedManyWithoutCustomerInput
+    archiveFolders?: ArchiveFolderCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutPakbonnenInput = {
+    id?: string
+    name: string
+    email?: string | null
+    phone?: string | null
+    address?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    color?: string
+    formSchema?: NullableJsonNullValueInput | InputJsonValue
+    publicToken?: string | null
+    stockCountedAt?: Date | string | null
+    assignments?: AssignmentUncheckedCreateNestedManyWithoutCustomerInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutCustomerInput
+    workorders?: WorkorderUncheckedCreateNestedManyWithoutCustomerInput
+    aanvragen?: AanvraagUncheckedCreateNestedManyWithoutCustomerInput
+    archiveFolders?: ArchiveFolderUncheckedCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutPakbonnenInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutPakbonnenInput, CustomerUncheckedCreateWithoutPakbonnenInput>
+  }
+
   export type PakbonWorkorderCreateWithoutPakbonInput = {
     createdAt?: Date | string
     workorder: WorkorderCreateNestedOneWithoutPakbonnenInput
@@ -62670,6 +72942,101 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type CustomerStockItemCreateWithoutPakbonInput = {
+    id?: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutStockItemsInput
+    movements?: CustomerStockMovementCreateNestedManyWithoutItemInput
+  }
+
+  export type CustomerStockItemUncheckedCreateWithoutPakbonInput = {
+    id?: string
+    customerId: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    movements?: CustomerStockMovementUncheckedCreateNestedManyWithoutItemInput
+  }
+
+  export type CustomerStockItemCreateOrConnectWithoutPakbonInput = {
+    where: CustomerStockItemWhereUniqueInput
+    create: XOR<CustomerStockItemCreateWithoutPakbonInput, CustomerStockItemUncheckedCreateWithoutPakbonInput>
+  }
+
+  export type CustomerStockItemCreateManyPakbonInputEnvelope = {
+    data: CustomerStockItemCreateManyPakbonInput | CustomerStockItemCreateManyPakbonInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CustomerUpsertWithoutPakbonnenInput = {
+    update: XOR<CustomerUpdateWithoutPakbonnenInput, CustomerUncheckedUpdateWithoutPakbonnenInput>
+    create: XOR<CustomerCreateWithoutPakbonnenInput, CustomerUncheckedCreateWithoutPakbonnenInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutPakbonnenInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutPakbonnenInput, CustomerUncheckedUpdateWithoutPakbonnenInput>
+  }
+
+  export type CustomerUpdateWithoutPakbonnenInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    color?: StringFieldUpdateOperationsInput | string
+    formSchema?: NullableJsonNullValueInput | InputJsonValue
+    publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assignments?: AssignmentUpdateManyWithoutCustomerNestedInput
+    projects?: ProjectUpdateManyWithoutCustomerNestedInput
+    workorders?: WorkorderUpdateManyWithoutCustomerNestedInput
+    aanvragen?: AanvraagUpdateManyWithoutCustomerNestedInput
+    archiveFolders?: ArchiveFolderUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutPakbonnenInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    color?: StringFieldUpdateOperationsInput | string
+    formSchema?: NullableJsonNullValueInput | InputJsonValue
+    publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    assignments?: AssignmentUncheckedUpdateManyWithoutCustomerNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutCustomerNestedInput
+    workorders?: WorkorderUncheckedUpdateManyWithoutCustomerNestedInput
+    aanvragen?: AanvraagUncheckedUpdateManyWithoutCustomerNestedInput
+    archiveFolders?: ArchiveFolderUncheckedUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
   export type PakbonWorkorderUpsertWithWhereUniqueWithoutPakbonInput = {
     where: PakbonWorkorderWhereUniqueInput
     update: XOR<PakbonWorkorderUpdateWithoutPakbonInput, PakbonWorkorderUncheckedUpdateWithoutPakbonInput>
@@ -62686,6 +73053,22 @@ export namespace Prisma {
     data: XOR<PakbonWorkorderUpdateManyMutationInput, PakbonWorkorderUncheckedUpdateManyWithoutPakbonInput>
   }
 
+  export type CustomerStockItemUpsertWithWhereUniqueWithoutPakbonInput = {
+    where: CustomerStockItemWhereUniqueInput
+    update: XOR<CustomerStockItemUpdateWithoutPakbonInput, CustomerStockItemUncheckedUpdateWithoutPakbonInput>
+    create: XOR<CustomerStockItemCreateWithoutPakbonInput, CustomerStockItemUncheckedCreateWithoutPakbonInput>
+  }
+
+  export type CustomerStockItemUpdateWithWhereUniqueWithoutPakbonInput = {
+    where: CustomerStockItemWhereUniqueInput
+    data: XOR<CustomerStockItemUpdateWithoutPakbonInput, CustomerStockItemUncheckedUpdateWithoutPakbonInput>
+  }
+
+  export type CustomerStockItemUpdateManyWithWhereWithoutPakbonInput = {
+    where: CustomerStockItemScalarWhereInput
+    data: XOR<CustomerStockItemUpdateManyMutationInput, CustomerStockItemUncheckedUpdateManyWithoutPakbonInput>
+  }
+
   export type PakbonCreateWithoutWorkordersInput = {
     id?: string
     url: string
@@ -62693,6 +73076,8 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    customer?: CustomerCreateNestedOneWithoutPakbonnenInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutPakbonInput
   }
 
   export type PakbonUncheckedCreateWithoutWorkordersInput = {
@@ -62702,6 +73087,8 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     createdAt?: Date | string
+    customerId?: string | null
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutPakbonInput
   }
 
   export type PakbonCreateOrConnectWithoutWorkordersInput = {
@@ -62850,6 +73237,8 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneWithoutPakbonnenNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutPakbonNestedInput
   }
 
   export type PakbonUncheckedUpdateWithoutWorkordersInput = {
@@ -62859,6 +73248,8 @@ export namespace Prisma {
     originalName?: NullableStringFieldUpdateOperationsInput | string | null
     contentType?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableStringFieldUpdateOperationsInput | string | null
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutPakbonNestedInput
   }
 
   export type WorkorderUpsertWithoutPakbonnenInput = {
@@ -63851,10 +74242,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     projects?: ProjectCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutAssignmentsInput = {
@@ -63868,10 +74262,13 @@ export namespace Prisma {
     color?: string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: string | null
+    stockCountedAt?: Date | string | null
     projects?: ProjectUncheckedCreateNestedManyWithoutCustomerInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutCustomerInput
     aanvragen?: AanvraagUncheckedCreateNestedManyWithoutCustomerInput
     archiveFolders?: ArchiveFolderUncheckedCreateNestedManyWithoutCustomerInput
+    stockItems?: CustomerStockItemUncheckedCreateNestedManyWithoutCustomerInput
+    pakbonnen?: PakbonUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutAssignmentsInput = {
@@ -64077,10 +74474,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     projects?: ProjectUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutAssignmentsInput = {
@@ -64094,10 +74494,13 @@ export namespace Prisma {
     color?: StringFieldUpdateOperationsInput | string
     formSchema?: NullableJsonNullValueInput | InputJsonValue
     publicToken?: NullableStringFieldUpdateOperationsInput | string | null
+    stockCountedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     projects?: ProjectUncheckedUpdateManyWithoutCustomerNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutCustomerNestedInput
     aanvragen?: AanvraagUncheckedUpdateManyWithoutCustomerNestedInput
     archiveFolders?: ArchiveFolderUncheckedUpdateManyWithoutCustomerNestedInput
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutCustomerNestedInput
+    pakbonnen?: PakbonUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type AssignmentUserUpsertWithWhereUniqueWithoutAssignmentInput = {
@@ -64207,12 +74610,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
     forms?: FormSubmissionCreateNestedManyWithoutUserInput
@@ -64224,6 +74631,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAssignmentsInput = {
@@ -64234,12 +74646,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
     forms?: FormSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -64251,6 +74667,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAssignmentsInput = {
@@ -64322,12 +74743,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
     forms?: FormSubmissionUpdateManyWithoutUserNestedInput
@@ -64339,6 +74764,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAssignmentsInput = {
@@ -64349,12 +74779,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
     forms?: FormSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -64366,6 +74800,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AssignmentCreateWithoutInvoicesInput = {
@@ -64460,12 +74899,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -64477,6 +74920,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutFormsInput = {
@@ -64487,12 +74935,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -64504,6 +74956,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutFormsInput = {
@@ -64530,12 +74987,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -64547,6 +75008,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutFormsInput = {
@@ -64557,12 +75023,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -64574,6 +75044,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutPlanningEventsAssignedInput = {
@@ -64584,12 +75059,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -64601,6 +75080,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPlanningEventsAssignedInput = {
@@ -64611,12 +75095,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -64628,6 +75116,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPlanningEventsAssignedInput = {
@@ -64643,12 +75136,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -64660,6 +75157,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPlanningEventsCreatedInput = {
@@ -64670,12 +75172,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -64687,6 +75193,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPlanningEventsCreatedInput = {
@@ -64724,6 +75235,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -64765,6 +75277,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -64798,12 +75311,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -64815,6 +75332,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPlanningEventsAssignedInput = {
@@ -64825,12 +75347,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -64842,6 +75368,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutPlanningEventsCreatedInput = {
@@ -64863,12 +75394,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -64880,6 +75415,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPlanningEventsCreatedInput = {
@@ -64890,12 +75430,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -64907,6 +75451,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProjectUpsertWithoutPlanningEventsInput = {
@@ -64950,6 +75499,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -64991,6 +75541,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -65131,12 +75682,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     forms?: FormSubmissionCreateNestedManyWithoutUserInput
@@ -65148,6 +75703,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutExtraWorkordersInput = {
@@ -65158,12 +75718,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     forms?: FormSubmissionUncheckedCreateNestedManyWithoutUserInput
@@ -65175,6 +75739,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutExtraWorkordersInput = {
@@ -65330,12 +75899,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     forms?: FormSubmissionUpdateManyWithoutUserNestedInput
@@ -65347,6 +75920,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutExtraWorkordersInput = {
@@ -65357,12 +75935,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     forms?: FormSubmissionUncheckedUpdateManyWithoutUserNestedInput
@@ -65374,6 +75956,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutToolAssetsAssignedInput = {
@@ -65384,12 +75971,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -65401,6 +75992,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutToolAssetsAssignedInput = {
@@ -65411,12 +76007,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -65428,6 +76028,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutToolAssetsAssignedInput = {
@@ -65443,12 +76048,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -65460,6 +76069,11 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetCreateNestedManyWithoutAssignedUserInput
     toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutToolAssetsCreatedInput = {
@@ -65470,12 +76084,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -65487,6 +76105,11 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetUncheckedCreateNestedManyWithoutAssignedUserInput
     toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutToolAssetsCreatedInput = {
@@ -65547,12 +76170,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -65564,6 +76191,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutToolAssetsAssignedInput = {
@@ -65574,12 +76206,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -65591,6 +76227,11 @@ export namespace Prisma {
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutToolAssetsCreatedInput = {
@@ -65612,12 +76253,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -65629,6 +76274,11 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetUpdateManyWithoutAssignedUserNestedInput
     toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutToolAssetsCreatedInput = {
@@ -65639,12 +76289,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -65656,6 +76310,11 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetUncheckedUpdateManyWithoutAssignedUserNestedInput
     toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ToolInspectionUpsertWithWhereUniqueWithoutAssetInput = {
@@ -65729,12 +76388,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserCreateNestedManyWithoutUserInput
     workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
@@ -65746,6 +76409,11 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetCreateNestedManyWithoutAssignedUserInput
     toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
     documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutToolInspectionsInput = {
@@ -65756,12 +76424,16 @@ export namespace Prisma {
     role?: string
     staffKind?: string
     stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     active?: boolean
+    inPlanning?: boolean
     gereedschapBeheer?: boolean
     keurmeester?: boolean
     overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
     assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
     workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
     extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
@@ -65773,6 +76445,11 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetUncheckedCreateNestedManyWithoutAssignedUserInput
     toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
     documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutToolInspectionsInput = {
@@ -65852,12 +76529,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
@@ -65869,6 +76550,11 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetUpdateManyWithoutAssignedUserNestedInput
     toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
     documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutToolInspectionsInput = {
@@ -65879,12 +76565,16 @@ export namespace Prisma {
     role?: StringFieldUpdateOperationsInput | string
     staffKind?: StringFieldUpdateOperationsInput | string
     stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
     gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
     keurmeester?: BoolFieldUpdateOperationsInput | boolean
     overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
     assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
     workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
     extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
@@ -65896,6 +76586,617 @@ export namespace Prisma {
     toolAssetsAssigned?: ToolAssetUncheckedUpdateManyWithoutAssignedUserNestedInput
     toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
     documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutSickLeavesInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserCreateNestedManyWithoutUserInput
+    workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutSickLeavesInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
+    workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionUncheckedCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurUncheckedCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurUncheckedCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventUncheckedCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventUncheckedCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetUncheckedCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutSickLeavesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSickLeavesInput, UserUncheckedCreateWithoutSickLeavesInput>
+  }
+
+  export type UserCreateWithoutSickLeavesRegisteredInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserCreateNestedManyWithoutUserInput
+    workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutSickLeavesRegisteredInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
+    workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionUncheckedCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurUncheckedCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurUncheckedCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventUncheckedCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventUncheckedCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetUncheckedCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedCreateNestedManyWithoutChangedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutSickLeavesRegisteredInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSickLeavesRegisteredInput, UserUncheckedCreateWithoutSickLeavesRegisteredInput>
+  }
+
+  export type SickLeaveHistoryCreateWithoutSickLeaveInput = {
+    id?: string
+    action: string
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+    createdAt?: Date | string
+    changedBy: UserCreateNestedOneWithoutSickLeaveHistoryEditsInput
+  }
+
+  export type SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput = {
+    id?: string
+    changedById: string
+    action: string
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SickLeaveHistoryCreateOrConnectWithoutSickLeaveInput = {
+    where: SickLeaveHistoryWhereUniqueInput
+    create: XOR<SickLeaveHistoryCreateWithoutSickLeaveInput, SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput>
+  }
+
+  export type SickLeaveHistoryCreateManySickLeaveInputEnvelope = {
+    data: SickLeaveHistoryCreateManySickLeaveInput | SickLeaveHistoryCreateManySickLeaveInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutSickLeavesInput = {
+    update: XOR<UserUpdateWithoutSickLeavesInput, UserUncheckedUpdateWithoutSickLeavesInput>
+    create: XOR<UserCreateWithoutSickLeavesInput, UserUncheckedCreateWithoutSickLeavesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSickLeavesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSickLeavesInput, UserUncheckedUpdateWithoutSickLeavesInput>
+  }
+
+  export type UserUpdateWithoutSickLeavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSickLeavesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUncheckedUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUncheckedUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUncheckedUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUncheckedUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUncheckedUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUpsertWithoutSickLeavesRegisteredInput = {
+    update: XOR<UserUpdateWithoutSickLeavesRegisteredInput, UserUncheckedUpdateWithoutSickLeavesRegisteredInput>
+    create: XOR<UserCreateWithoutSickLeavesRegisteredInput, UserUncheckedCreateWithoutSickLeavesRegisteredInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSickLeavesRegisteredInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSickLeavesRegisteredInput, UserUncheckedUpdateWithoutSickLeavesRegisteredInput>
+  }
+
+  export type UserUpdateWithoutSickLeavesRegisteredInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSickLeavesRegisteredInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUncheckedUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUncheckedUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUncheckedUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUncheckedUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUncheckedUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaveHistoryEdits?: SickLeaveHistoryUncheckedUpdateManyWithoutChangedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type SickLeaveHistoryUpsertWithWhereUniqueWithoutSickLeaveInput = {
+    where: SickLeaveHistoryWhereUniqueInput
+    update: XOR<SickLeaveHistoryUpdateWithoutSickLeaveInput, SickLeaveHistoryUncheckedUpdateWithoutSickLeaveInput>
+    create: XOR<SickLeaveHistoryCreateWithoutSickLeaveInput, SickLeaveHistoryUncheckedCreateWithoutSickLeaveInput>
+  }
+
+  export type SickLeaveHistoryUpdateWithWhereUniqueWithoutSickLeaveInput = {
+    where: SickLeaveHistoryWhereUniqueInput
+    data: XOR<SickLeaveHistoryUpdateWithoutSickLeaveInput, SickLeaveHistoryUncheckedUpdateWithoutSickLeaveInput>
+  }
+
+  export type SickLeaveHistoryUpdateManyWithWhereWithoutSickLeaveInput = {
+    where: SickLeaveHistoryScalarWhereInput
+    data: XOR<SickLeaveHistoryUpdateManyMutationInput, SickLeaveHistoryUncheckedUpdateManyWithoutSickLeaveInput>
+  }
+
+  export type SickLeaveCreateWithoutHistoryInput = {
+    id?: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutSickLeavesInput
+    createdBy: UserCreateNestedOneWithoutSickLeavesRegisteredInput
+  }
+
+  export type SickLeaveUncheckedCreateWithoutHistoryInput = {
+    id?: string
+    userId: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SickLeaveCreateOrConnectWithoutHistoryInput = {
+    where: SickLeaveWhereUniqueInput
+    create: XOR<SickLeaveCreateWithoutHistoryInput, SickLeaveUncheckedCreateWithoutHistoryInput>
+  }
+
+  export type UserCreateWithoutSickLeaveHistoryEditsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserCreateNestedManyWithoutUserInput
+    workorders?: WorkorderCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveCreateNestedManyWithoutCreatedByInput
+    stockMovements?: CustomerStockMovementCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutSickLeaveHistoryEditsInput = {
+    id?: string
+    name?: string | null
+    email: string
+    password: string
+    role?: string
+    staffKind?: string
+    stagiaireUntil?: Date | string | null
+    stagiaireDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    active?: boolean
+    inPlanning?: boolean
+    gereedschapBeheer?: boolean
+    keurmeester?: boolean
+    overzichtAlleAssets?: boolean
+    kenteken?: string | null
+    weekUren?: number
+    assignments?: AssignmentUserUncheckedCreateNestedManyWithoutUserInput
+    workorders?: WorkorderUncheckedCreateNestedManyWithoutAssignedUserInput
+    extraWorkorders?: WorkorderEngineerUncheckedCreateNestedManyWithoutUserInput
+    forms?: FormSubmissionUncheckedCreateNestedManyWithoutUserInput
+    projectUren?: ProjectUurUncheckedCreateNestedManyWithoutUserInput
+    projectUrenGeboekt?: ProjectUurUncheckedCreateNestedManyWithoutBookedByInput
+    planningEventsAssigned?: PlanningEventUncheckedCreateNestedManyWithoutAssignedUserInput
+    planningEventsCreated?: PlanningEventUncheckedCreateNestedManyWithoutCreatedByInput
+    toolAssetsAssigned?: ToolAssetUncheckedCreateNestedManyWithoutAssignedUserInput
+    toolAssetsCreated?: ToolAssetUncheckedCreateNestedManyWithoutCreatedByInput
+    toolInspections?: ToolInspectionUncheckedCreateNestedManyWithoutInspectorInput
+    documents?: UserDocumentUncheckedCreateNestedManyWithoutUserInput
+    sickLeaves?: SickLeaveUncheckedCreateNestedManyWithoutUserInput
+    sickLeavesRegistered?: SickLeaveUncheckedCreateNestedManyWithoutCreatedByInput
+    stockMovements?: CustomerStockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+    vacationCarryovers?: VacationCarryoverUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutSickLeaveHistoryEditsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSickLeaveHistoryEditsInput, UserUncheckedCreateWithoutSickLeaveHistoryEditsInput>
+  }
+
+  export type SickLeaveUpsertWithoutHistoryInput = {
+    update: XOR<SickLeaveUpdateWithoutHistoryInput, SickLeaveUncheckedUpdateWithoutHistoryInput>
+    create: XOR<SickLeaveCreateWithoutHistoryInput, SickLeaveUncheckedCreateWithoutHistoryInput>
+    where?: SickLeaveWhereInput
+  }
+
+  export type SickLeaveUpdateToOneWithWhereWithoutHistoryInput = {
+    where?: SickLeaveWhereInput
+    data: XOR<SickLeaveUpdateWithoutHistoryInput, SickLeaveUncheckedUpdateWithoutHistoryInput>
+  }
+
+  export type SickLeaveUpdateWithoutHistoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutSickLeavesNestedInput
+    createdBy?: UserUpdateOneRequiredWithoutSickLeavesRegisteredNestedInput
+  }
+
+  export type SickLeaveUncheckedUpdateWithoutHistoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserUpsertWithoutSickLeaveHistoryEditsInput = {
+    update: XOR<UserUpdateWithoutSickLeaveHistoryEditsInput, UserUncheckedUpdateWithoutSickLeaveHistoryEditsInput>
+    create: XOR<UserCreateWithoutSickLeaveHistoryEditsInput, UserUncheckedCreateWithoutSickLeaveHistoryEditsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSickLeaveHistoryEditsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSickLeaveHistoryEditsInput, UserUncheckedUpdateWithoutSickLeaveHistoryEditsInput>
+  }
+
+  export type UserUpdateWithoutSickLeaveHistoryEditsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUpdateManyWithoutCreatedByNestedInput
+    stockMovements?: CustomerStockMovementUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSickLeaveHistoryEditsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    staffKind?: StringFieldUpdateOperationsInput | string
+    stagiaireUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stagiaireDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    active?: BoolFieldUpdateOperationsInput | boolean
+    inPlanning?: BoolFieldUpdateOperationsInput | boolean
+    gereedschapBeheer?: BoolFieldUpdateOperationsInput | boolean
+    keurmeester?: BoolFieldUpdateOperationsInput | boolean
+    overzichtAlleAssets?: BoolFieldUpdateOperationsInput | boolean
+    kenteken?: NullableStringFieldUpdateOperationsInput | string | null
+    weekUren?: FloatFieldUpdateOperationsInput | number
+    assignments?: AssignmentUserUncheckedUpdateManyWithoutUserNestedInput
+    workorders?: WorkorderUncheckedUpdateManyWithoutAssignedUserNestedInput
+    extraWorkorders?: WorkorderEngineerUncheckedUpdateManyWithoutUserNestedInput
+    forms?: FormSubmissionUncheckedUpdateManyWithoutUserNestedInput
+    projectUren?: ProjectUurUncheckedUpdateManyWithoutUserNestedInput
+    projectUrenGeboekt?: ProjectUurUncheckedUpdateManyWithoutBookedByNestedInput
+    planningEventsAssigned?: PlanningEventUncheckedUpdateManyWithoutAssignedUserNestedInput
+    planningEventsCreated?: PlanningEventUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolAssetsAssigned?: ToolAssetUncheckedUpdateManyWithoutAssignedUserNestedInput
+    toolAssetsCreated?: ToolAssetUncheckedUpdateManyWithoutCreatedByNestedInput
+    toolInspections?: ToolInspectionUncheckedUpdateManyWithoutInspectorNestedInput
+    documents?: UserDocumentUncheckedUpdateManyWithoutUserNestedInput
+    sickLeaves?: SickLeaveUncheckedUpdateManyWithoutUserNestedInput
+    sickLeavesRegistered?: SickLeaveUncheckedUpdateManyWithoutCreatedByNestedInput
+    stockMovements?: CustomerStockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+    vacationCarryovers?: VacationCarryoverUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AssignmentUserCreateManyUserInput = {
@@ -65975,6 +77276,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
   }
@@ -65987,6 +77289,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
   }
@@ -66090,6 +77393,64 @@ export namespace Prisma {
     originalName?: string | null
     contentType?: string | null
     expiryNotifiedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SickLeaveCreateManyUserInput = {
+    id?: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SickLeaveCreateManyCreatedByInput = {
+    id?: string
+    userId: string
+    firstDay: Date | string
+    startTime?: string
+    scope?: string
+    hours?: number | null
+    expectedEnd?: Date | string | null
+    recoveredAt?: Date | string | null
+    recoveredTime?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SickLeaveHistoryCreateManyChangedByInput = {
+    id?: string
+    sickLeaveId: string
+    action: string
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CustomerStockMovementCreateManyCreatedByInput = {
+    id?: string
+    itemId: string
+    delta: number
+    quantityAfter: number
+    destination?: string | null
+    createdAt?: Date | string
+  }
+
+  export type VacationCarryoverCreateManyUserInput = {
+    id?: string
+    year: number
+    days: number
+    setById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -66329,6 +77690,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     project?: ProjectUpdateOneRequiredWithoutUrenNestedInput
@@ -66343,6 +77705,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -66355,6 +77718,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -66365,6 +77729,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     project?: ProjectUpdateOneRequiredWithoutUrenNestedInput
@@ -66379,6 +77744,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -66391,6 +77757,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -66708,6 +78075,184 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SickLeaveUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutSickLeavesRegisteredNestedInput
+    history?: SickLeaveHistoryUpdateManyWithoutSickLeaveNestedInput
+  }
+
+  export type SickLeaveUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    history?: SickLeaveHistoryUncheckedUpdateManyWithoutSickLeaveNestedInput
+  }
+
+  export type SickLeaveUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SickLeaveUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutSickLeavesNestedInput
+    history?: SickLeaveHistoryUpdateManyWithoutSickLeaveNestedInput
+  }
+
+  export type SickLeaveUncheckedUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    history?: SickLeaveHistoryUncheckedUpdateManyWithoutSickLeaveNestedInput
+  }
+
+  export type SickLeaveUncheckedUpdateManyWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    firstDay?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    hours?: NullableFloatFieldUpdateOperationsInput | number | null
+    expectedEnd?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recoveredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SickLeaveHistoryUpdateWithoutChangedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sickLeave?: SickLeaveUpdateOneRequiredWithoutHistoryNestedInput
+  }
+
+  export type SickLeaveHistoryUncheckedUpdateWithoutChangedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sickLeaveId?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SickLeaveHistoryUncheckedUpdateManyWithoutChangedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sickLeaveId?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomerStockMovementUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    item?: CustomerStockItemUpdateOneRequiredWithoutMovementsNestedInput
+  }
+
+  export type CustomerStockMovementUncheckedUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomerStockMovementUncheckedUpdateManyWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    itemId?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacationCarryoverUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    days?: FloatFieldUpdateOperationsInput | number
+    setById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacationCarryoverUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    days?: FloatFieldUpdateOperationsInput | number
+    setById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacationCarryoverUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    days?: FloatFieldUpdateOperationsInput | number
+    setById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type AssignmentCreateManyCustomerInput = {
     id?: string
     number: string
@@ -66752,6 +78297,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: string | null
     termijn3Factuurnummer?: string | null
     termijn4Factuurnummer?: string | null
+    billingType?: string
     intakeTekst?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -66838,6 +78384,31 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type CustomerStockItemCreateManyCustomerInput = {
+    id?: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    pakbonId?: string | null
+  }
+
+  export type PakbonCreateManyCustomerInput = {
+    id?: string
+    url: string
+    filename?: string | null
+    originalName?: string | null
+    contentType?: string | null
+    createdAt?: Date | string
+  }
+
   export type AssignmentUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     number?: StringFieldUpdateOperationsInput | string
@@ -66916,6 +78487,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -66956,6 +78528,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -66996,6 +78569,7 @@ export namespace Prisma {
     termijn2Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn3Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
     termijn4Factuurnummer?: NullableStringFieldUpdateOperationsInput | string | null
+    billingType?: StringFieldUpdateOperationsInput | string
     intakeTekst?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -67270,6 +78844,123 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type CustomerStockItemUpdateWithoutCustomerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    movements?: CustomerStockMovementUpdateManyWithoutItemNestedInput
+    pakbon?: PakbonUpdateOneWithoutStockItemsNestedInput
+  }
+
+  export type CustomerStockItemUncheckedUpdateWithoutCustomerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pakbonId?: NullableStringFieldUpdateOperationsInput | string | null
+    movements?: CustomerStockMovementUncheckedUpdateManyWithoutItemNestedInput
+  }
+
+  export type CustomerStockItemUncheckedUpdateManyWithoutCustomerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pakbonId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type PakbonUpdateWithoutCustomerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    filename?: NullableStringFieldUpdateOperationsInput | string | null
+    originalName?: NullableStringFieldUpdateOperationsInput | string | null
+    contentType?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    workorders?: PakbonWorkorderUpdateManyWithoutPakbonNestedInput
+    stockItems?: CustomerStockItemUpdateManyWithoutPakbonNestedInput
+  }
+
+  export type PakbonUncheckedUpdateWithoutCustomerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    filename?: NullableStringFieldUpdateOperationsInput | string | null
+    originalName?: NullableStringFieldUpdateOperationsInput | string | null
+    contentType?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    workorders?: PakbonWorkorderUncheckedUpdateManyWithoutPakbonNestedInput
+    stockItems?: CustomerStockItemUncheckedUpdateManyWithoutPakbonNestedInput
+  }
+
+  export type PakbonUncheckedUpdateManyWithoutCustomerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    filename?: NullableStringFieldUpdateOperationsInput | string | null
+    originalName?: NullableStringFieldUpdateOperationsInput | string | null
+    contentType?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomerStockMovementCreateManyItemInput = {
+    id?: string
+    delta: number
+    quantityAfter: number
+    destination?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CustomerStockMovementUpdateWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneWithoutStockMovementsNestedInput
+  }
+
+  export type CustomerStockMovementUncheckedUpdateWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomerStockMovementUncheckedUpdateManyWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    delta?: IntFieldUpdateOperationsInput | number
+    quantityAfter?: IntFieldUpdateOperationsInput | number
+    destination?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type WorkorderCreateManyProjectInput = {
     id?: string
     title: string
@@ -67326,6 +79017,7 @@ export namespace Prisma {
     uren: Decimal | DecimalJsLike | number | string
     omschrijving?: string | null
     kilometers?: number | null
+    reisuren?: number | null
     parkeerkosten?: Decimal | DecimalJsLike | number | string | null
     createdAt?: Date | string
   }
@@ -67540,6 +79232,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutProjectUrenNestedInput
@@ -67554,6 +79247,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -67566,6 +79260,7 @@ export namespace Prisma {
     uren?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     omschrijving?: NullableStringFieldUpdateOperationsInput | string | null
     kilometers?: NullableFloatFieldUpdateOperationsInput | number | null
+    reisuren?: NullableFloatFieldUpdateOperationsInput | number | null
     parkeerkosten?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -68093,6 +79788,22 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type CustomerStockItemCreateManyPakbonInput = {
+    id?: string
+    customerId: string
+    name: string
+    articleCode?: string | null
+    brand?: string | null
+    type?: string | null
+    serialNumber?: string | null
+    description?: string | null
+    quantity?: number
+    countedAt?: Date | string | null
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type PakbonWorkorderUpdateWithoutPakbonInput = {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     workorder?: WorkorderUpdateOneRequiredWithoutPakbonnenNestedInput
@@ -68106,6 +79817,56 @@ export namespace Prisma {
   export type PakbonWorkorderUncheckedUpdateManyWithoutPakbonInput = {
     workorderId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomerStockItemUpdateWithoutPakbonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutStockItemsNestedInput
+    movements?: CustomerStockMovementUpdateManyWithoutItemNestedInput
+  }
+
+  export type CustomerStockItemUncheckedUpdateWithoutPakbonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    movements?: CustomerStockMovementUncheckedUpdateManyWithoutItemNestedInput
+  }
+
+  export type CustomerStockItemUncheckedUpdateManyWithoutPakbonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    articleCode?: NullableStringFieldUpdateOperationsInput | string | null
+    brand?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: NullableStringFieldUpdateOperationsInput | string | null
+    serialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    countedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type WorkorderFormCreateManyFormTypeInput = {
@@ -68455,6 +80216,46 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     validUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     pdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SickLeaveHistoryCreateManySickLeaveInput = {
+    id?: string
+    changedById: string
+    action: string
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+    createdAt?: Date | string
+  }
+
+  export type SickLeaveHistoryUpdateWithoutSickLeaveInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    changedBy?: UserUpdateOneRequiredWithoutSickLeaveHistoryEditsNestedInput
+  }
+
+  export type SickLeaveHistoryUncheckedUpdateWithoutSickLeaveInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    changedById?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SickLeaveHistoryUncheckedUpdateManyWithoutSickLeaveInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    changedById?: StringFieldUpdateOperationsInput | string
+    action?: StringFieldUpdateOperationsInput | string
+    field?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableStringFieldUpdateOperationsInput | string | null
+    newValue?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

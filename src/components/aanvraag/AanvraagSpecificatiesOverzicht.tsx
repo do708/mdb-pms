@@ -3,8 +3,13 @@
 import type { ReactNode } from "react";
 import {
     isProjectHardwareBesteld,
+    isProjectHardwareOpVoorraad,
     normalizeProjectHardwareStatuses,
 } from "@/lib/aanvraag/hardwareStatus";
+import {
+    formatMdbVoorraadKeuze,
+    parseMdbVoorraadKeuzes,
+} from "@/lib/aanvraag/mdbVoorraadKeuzes";
 import {
     META_KEYS,
     ONDERDEEL_META,
@@ -619,11 +624,13 @@ export default function AanvraagSpecificatiesOverzicht({
     const hardwareStatus = specs.projectHardwareStatus;
     const hardwareBesteldLegacy = str(specs.projectHardwareBesteld);
     const hardwareLevering = str(specs.projectHardwareLevering);
+    const mdbKeuzes = parseMdbVoorraadKeuzes(specs.mdbVoorraadKeuzes);
     const hasHardware =
         projectHardware
         || hardwareStatus
         || hardwareBesteldLegacy
-        || hardwareLevering;
+        || hardwareLevering
+        || mdbKeuzes.length > 0;
 
     const bijlageLijst = Array.isArray(bijlagen) ? bijlagen : [];
 
@@ -891,6 +898,16 @@ export default function AanvraagSpecificatiesOverzicht({
                                             {hardwareLevering}
                                         </span>
                                     </p>
+                                ) : null}
+                                {isProjectHardwareOpVoorraad(hardwareStatus)
+                                && mdbKeuzes.length > 0 ? (
+                                    <ul className="space-y-0.5 text-[11px] text-gray-700">
+                                        {mdbKeuzes.map((keuze) => (
+                                            <li key={keuze.itemId}>
+                                                {formatMdbVoorraadKeuze(keuze)}
+                                            </li>
+                                        ))}
+                                    </ul>
                                 ) : null}
                             </>
                         ) : hardwareBesteldLegacy ? (

@@ -6,6 +6,7 @@ import {
     type VoorraadItemDto,
     type VoorraadItemFields,
 } from "@/lib/voorraad/serialize";
+import { parseSerialNumbers } from "@/lib/voorraad/serials";
 
 function nlDate(iso: string) {
     const d = new Date(iso);
@@ -54,6 +55,20 @@ function sortValue(item: VoorraadItemDto, key: SortKey): string | number {
     return (item[key] || "").trim();
 }
 
+function uniqueValues(values: string[]): string[] {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const raw of values) {
+        const v = raw.trim();
+        if (!v) continue;
+        const key = v.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(v);
+    }
+    return out.sort((a, b) => a.localeCompare(b, "nl", { sensitivity: "base" }));
+}
+
 function compareItems(
     a: VoorraadItemDto,
     b: VoorraadItemDto,
@@ -95,7 +110,11 @@ export default function VoorraadLijst({
 }: {
     items: VoorraadItemDto[];
     canEdit: boolean;
-    onAdd?: (fields: VoorraadItemFields, quantity: number) => Promise<void>;
+    onAdd?: (
+        fields: VoorraadItemFields,
+        quantity: number,
+        serialNumbers?: string[]
+    ) => Promise<void>;
     onUpdate?: (id: string, fields: VoorraadItemFields) => Promise<void>;
     onAdjust?: (
         id: string,
@@ -112,7 +131,8 @@ export default function VoorraadLijst({
 }) {
     const [search, setSearch] = useState("");
     const [draft, setDraft] = useState<VoorraadItemFields>(emptyFields);
-    const [newQty, setNewQty] = useState("0");
+    const [newQty, setNewQty] = useState("1");
+    const [serialDraft, setSerialDraft] = useState("");
     const [openHistory, setOpenHistory] = useState<string | null>(null);
     const [modal, setModal] = useState<{
         id: string;
@@ -164,11 +184,26 @@ export default function VoorraadLijst({
         ) {
             return;
         }
-        const qty = Math.max(0, Math.round(Number(newQty) || 0));
-        await onAdd(draft, qty);
+        const serials = parseSerialNumbers(serialDraft || draft.serialNumber);
+        const qty = serials.length
+            ? serials.length
+            : Math.max(0, Math.round(Number(newQty) || 0));
+        await onAdd(
+            { ...draft, serialNumber: serials[0] || "" },
+            qty,
+            serials
+        );
         setDraft(emptyFields);
-        setNewQty("0");
+        setSerialDraft("");
+        setNewQty("1");
     }
+
+    const suggesties = {
+        articleCode: uniqueValues(items.map((i) => i.articleCode)),
+        brand: uniqueValues(items.map((i) => i.brand)),
+        type: uniqueValues(items.map((i) => i.type)),
+    };
+    const serialCount = parseSerialNumbers(serialDraft).length;
 
     function openUse(item: VoorraadItemDto, mode: "out" | "in") {
         setModal({
@@ -259,7 +294,12 @@ export default function VoorraadLijst({
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         Artikel toevoegen
                     </p>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-7">
+                    <p className="mb-2 text-xs text-slate-500">
+                        Met serienummer: plak één of meer nummers (komma of
+                        nieuwe regel). Elk nummer wordt één stuk. Zonder
+                        serienummer vul je het aantal in.
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
                         <input
                             value={draft.articleCode}
                             onChange={(e) =>
@@ -269,6 +309,7 @@ export default function VoorraadLijst({
                                 }))
                             }
                             placeholder="Artikelcode"
+                            list="voorraad-codes"
                             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-mono"
                         />
                         <input
@@ -277,6 +318,7 @@ export default function VoorraadLijst({
                                 setDraft((d) => ({ ...d, brand: e.target.value }))
                             }
                             placeholder="Merk"
+                            list="voorraad-merken"
                             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                         />
                         <input
@@ -285,17 +327,7 @@ export default function VoorraadLijst({
                                 setDraft((d) => ({ ...d, type: e.target.value }))
                             }
                             placeholder="Type"
-                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-                        />
-                        <input
-                            value={draft.serialNumber}
-                            onChange={(e) =>
-                                setDraft((d) => ({
-                                    ...d,
-                                    serialNumber: e.target.value,
-                                }))
-                            }
-                            placeholder="Serienummer"
+                            list="voorraad-types"
                             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                         />
                         <input
@@ -307,17 +339,23 @@ export default function VoorraadLijst({
                                 }))
                             }
                             placeholder="Omschrijving"
-                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm lg:col-span-1 sm:col-span-2"
-                        />
-                        <input
-                            type="number"
-                            min={0}
-                            value={newQty}
-                            onChange={(e) => setNewQty(e.target.value)}
-                            placeholder="Aantal"
                             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-                            title="Aantal"
                         />
+                        {serialCount === 0 ? (
+                            <input
+                                type="number"
+                                min={0}
+                                value={newQty}
+                                onChange={(e) => setNewQty(e.target.value)}
+                                placeholder="Aantal"
+                                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                                title="Aantal"
+                            />
+                        ) : (
+                            <p className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
+                                {serialCount} stuk{serialCount === 1 ? "" : "s"}
+                            </p>
+                        )}
                         <button
                             type="button"
                             disabled={
@@ -334,6 +372,28 @@ export default function VoorraadLijst({
                             Toevoegen
                         </button>
                     </div>
+                    <textarea
+                        value={serialDraft}
+                        onChange={(e) => setSerialDraft(e.target.value)}
+                        placeholder="Serienummers (één per regel of komma)"
+                        rows={serialCount > 1 ? 3 : 2}
+                        className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                    />
+                    <datalist id="voorraad-codes">
+                        {suggesties.articleCode.map((v) => (
+                            <option key={v} value={v} />
+                        ))}
+                    </datalist>
+                    <datalist id="voorraad-merken">
+                        {suggesties.brand.map((v) => (
+                            <option key={v} value={v} />
+                        ))}
+                    </datalist>
+                    <datalist id="voorraad-types">
+                        {suggesties.type.map((v) => (
+                            <option key={v} value={v} />
+                        ))}
+                    </datalist>
                 </div>
             ) : null}
 

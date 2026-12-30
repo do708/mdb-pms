@@ -6,6 +6,9 @@ import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
 import VoorraadAfdruk from "@/components/voorraad/VoorraadAfdruk";
 import { printVoorraadlijst } from "@/lib/voorraad/print";
 import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
+import PakbonnenBlok, {
+    type VoorraadPakbonDto,
+} from "@/components/voorraad/PakbonnenBlok";
 
 function VoorraadPublicInner() {
     const params = useSearchParams();
@@ -15,6 +18,7 @@ function VoorraadPublicInner() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
     const [countedAt, setCountedAt] = useState<string | null>(null);
+    const [pakbonnen, setPakbonnen] = useState<VoorraadPakbonDto[]>([]);
 
     useEffect(() => {
         if (!token) {
@@ -32,6 +36,7 @@ function VoorraadPublicInner() {
                 setName(data.customer?.name || "");
                 setItems(data.items || []);
                 setCountedAt(data.stockCountedAt || null);
+                setPakbonnen(Array.isArray(data.pakbonnen) ? data.pakbonnen : []);
             })
             .catch(() => setError("Laden mislukt"))
             .finally(() => setLoading(false));
@@ -70,6 +75,7 @@ function VoorraadPublicInner() {
                     </h1>
                     <p className="mt-1 text-sm text-slate-600">{name}</p>
                 </div>
+                <PakbonnenBlok pakbonnen={pakbonnen} />
                 <VoorraadLijst
                     items={items}
                     canEdit={false}

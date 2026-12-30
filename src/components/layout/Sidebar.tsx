@@ -130,7 +130,7 @@ const menu:MenuItem[] = [
         name:"Pakbon uploaden",
         href:"/pakbonnen",
         icon:FileText,
-        title:"Pakbonnen uploaden en koppelen aan klussen",
+        title:"Pakbonnen uploaden, koppelen aan de opdrachtgever en op de voorraadlijst zetten",
         roles:["admin","office","magazijn"]
     },
 

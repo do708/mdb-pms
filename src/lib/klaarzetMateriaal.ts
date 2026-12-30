@@ -52,6 +52,7 @@ export type VoorraadGebruikPick = {
     itemId:string;
     label:string;
     quantity:number;
+    serialNumber?:string;
 };
 
 export type MateriaalSoortKey =
@@ -96,10 +97,17 @@ export function parseVoorraadPicks(value:unknown):VoorraadGebruikPick[] {
         const itemId = typeof rec.itemId === "string" ? rec.itemId : "";
         const label = typeof rec.label === "string" ? rec.label.trim() : "";
         const quantity = Math.round(Number(rec.quantity));
+        const serialNumber =
+            typeof rec.serialNumber === "string" ? rec.serialNumber.trim() : "";
         if(!itemId || !label || !Number.isFinite(quantity) || quantity < 1){
             continue;
         }
-        out.push({ itemId, label, quantity });
+        out.push({
+            itemId,
+            label,
+            quantity,
+            ...(serialNumber ? { serialNumber } : {}),
+        });
     }
     return out;
 }

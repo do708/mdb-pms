@@ -4,9 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { ensurePakbonTables } from "@/lib/prismaEnsure";
 import { contentTypeForFilename } from "@/lib/attachments/contentType";
-import { createPakbonForWorkorders } from "@/lib/documents/attachPakbon";
+import { createPakbonForCustomer } from "@/lib/documents/attachPakbon";
 import { uploadPakbonToNas } from "@/lib/documents/pakbonStorage";
 import { isNasConfigured } from "@/lib/nas/synologyConfig";
+import { VOORRAAD_EDIT_ROLES } from "@/lib/voorraad/roles";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -18,12 +19,13 @@ const workorderSelect = {
     status: true,
     plannedDate: true,
     city: true,
-    customer: { select: { name: true } },
+    customerId: true,
+    customer: { select: { id: true, name: true } },
     assignedUser: { select: { name: true } },
 } as const;
 
 export async function GET() {
-    const guard = await requireApiRole(["admin", "office", "magazijn"]);
+    const guard = await requireApiRole([...VOORRAAD_EDIT_ROLES]);
 
     if (!guard.ok) {
         return guard.response;
@@ -32,7 +34,7 @@ export async function GET() {
     try {
         await ensurePakbonTables();
 
-        const [workorders, teKoppelen] = await Promise.all([
+        const [workorders, teKoppelen, customers, pakbonnen] = await Promise.all([
             prisma.workorder.findMany({
                 where: {
                     NOT: { status: { in: ["gefactureerd"] } },
@@ -43,7 +45,10 @@ export async function GET() {
                 select: workorderSelect,
             }),
             prisma.pakbon.findMany({
-                where: { workorders: { none: {} } },
+                where: {
+                    customerId: null,
+                    workorders: { none: {} },
+                },
                 orderBy: { createdAt: "desc" },
                 select: {
                     id: true,
@@ -52,9 +57,40 @@ export async function GET() {
                     createdAt: true,
                 },
             }),
+            prisma.customer.findMany({
+                orderBy: { name: "asc" },
+                select: { id: true, name: true },
+            }),
+            prisma.pakbon.findMany({
+                where: { customerId: { not: null } },
+                orderBy: { createdAt: "desc" },
+                take: 40,
+                select: {
+                    id: true,
+                    originalName: true,
+                    filename: true,
+                    createdAt: true,
+                    customerId: true,
+                    customer: { select: { id: true, name: true } },
+                    _count: { select: { stockItems: true } },
+                },
+            }),
         ]);
 
-        return NextResponse.json({ workorders, teKoppelen });
+        return NextResponse.json({
+            workorders,
+            teKoppelen,
+            customers,
+            pakbonnen: pakbonnen.map((row) => ({
+                id: row.id,
+                originalName: row.originalName,
+                filename: row.filename,
+                createdAt: row.createdAt,
+                customerId: row.customerId,
+                customerName: row.customer?.name ?? null,
+                artikelCount: row._count.stockItems,
+            })),
+        });
     } catch (error) {
         console.error("PAKBONNEN LIST ERROR", error);
         const workorders = await prisma.workorder.findMany({
@@ -63,12 +99,17 @@ export async function GET() {
             take: 250,
             select: workorderSelect,
         });
-        return NextResponse.json({ workorders, teKoppelen: [] });
+        return NextResponse.json({
+            workorders,
+            teKoppelen: [],
+            customers: [],
+            pakbonnen: [],
+        });
     }
 }
 
 export async function POST(request: NextRequest) {
-    const guard = await requireApiRole(["admin", "office", "magazijn"]);
+    const guard = await requireApiRole([...VOORRAAD_EDIT_ROLES]);
 
     if (!guard.ok) {
         return guard.response;
@@ -85,8 +126,12 @@ export async function POST(request: NextRequest) {
     }
 
     try {
+        await ensurePakbonTables();
         const form = await request.formData();
         const file = form.get("file");
+        const customerIdRaw = form.get("customerId");
+        const customerId =
+            typeof customerIdRaw === "string" ? customerIdRaw.trim() : "";
         const idsRaw = form.getAll("workorderIds").flatMap((value) =>
             typeof value === "string"
                 ? value.split(",").map((part) => part.trim()).filter(Boolean)
@@ -100,46 +145,70 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const workorderIds = [...new Set(idsRaw)];
-
-        if (workorderIds.length === 0) {
+        if (!customerId) {
             return NextResponse.json(
-                { error: "Selecteer minstens één klus" },
+                { error: "Kies eerst een opdrachtgever" },
                 { status: 400 }
             );
         }
 
-        const found = await prisma.workorder.findMany({
-            where: { id: { in: workorderIds } },
-            select: { id: true },
+        const customer = await prisma.customer.findUnique({
+            where: { id: customerId },
+            select: { id: true, name: true },
         });
-
-        if (found.length !== workorderIds.length) {
+        if (!customer) {
             return NextResponse.json(
-                { error: "Een of meer klussen zijn niet gevonden" },
-                { status: 400 }
+                { error: "Opdrachtgever niet gevonden" },
+                { status: 404 }
             );
+        }
+
+        const workorderIds = [...new Set(idsRaw)];
+
+        if (workorderIds.length > 0) {
+            const found = await prisma.workorder.findMany({
+                where: { id: { in: workorderIds } },
+                select: { id: true, customerId: true },
+            });
+
+            if (found.length !== workorderIds.length) {
+                return NextResponse.json(
+                    { error: "Een of meer klussen zijn niet gevonden" },
+                    { status: 400 }
+                );
+            }
+            if (found.some((row) => row.customerId && row.customerId !== customerId)) {
+                return NextResponse.json(
+                    { error: "Een klus hoort bij een andere opdrachtgever" },
+                    { status: 400 }
+                );
+            }
         }
 
         const buffer = Buffer.from(await file.arrayBuffer());
         const url = await uploadPakbonToNas(
-            "gedeeld",
+            customer.name || "gedeeld",
             file.name,
             buffer,
             file.type || contentTypeForFilename(file.name)
         );
 
-        const pakbon = await createPakbonForWorkorders(workorderIds, {
-            url,
-            originalName: file.name,
-            filename: file.name,
-            contentType: file.type || contentTypeForFilename(file.name),
-        });
+        const pakbon = await createPakbonForCustomer(
+            customerId,
+            {
+                url,
+                originalName: file.name,
+                filename: file.name,
+                contentType: file.type || contentTypeForFilename(file.name),
+            },
+            workorderIds
+        );
 
         return NextResponse.json({
             success: true,
             url,
             pakbonId: pakbon.id,
+            customerId,
             workorderIds,
             count: workorderIds.length,
         });

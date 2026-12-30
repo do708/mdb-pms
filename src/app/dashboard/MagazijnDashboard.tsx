@@ -63,7 +63,7 @@ export default function MagazijnDashboard() {
         <PageShell>
             <PageHeader
                 title="Magazijn"
-                subtitle="Klussen zonder pakbon. Upload één pakbon en koppel die aan een of meer klussen."
+                subtitle="Upload een pakbon, koppel die aan de opdrachtgever en zet de artikelen op de voorraadlijst."
                 actions={
                     <Link
                         href="/pakbonnen"

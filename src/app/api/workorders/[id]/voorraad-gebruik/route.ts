@@ -124,6 +124,19 @@ export async function POST(
             );
         }
 
+        const stockRow = await prisma.customerStockItem.findUnique({
+            where: { id: itemId },
+            select: { serialNumber: true, quantity: true },
+        });
+        const serialNumber = (stockRow?.serialNumber || "").trim();
+        const boekAantal = serialNumber ? 1 : quantity;
+        if (serialNumber && (stockRow?.quantity ?? 0) < 1) {
+            return NextResponse.json(
+                { error: "Dit serienummer is niet meer op voorraad" },
+                { status: 400 }
+            );
+        }
+
         const workorder = await prisma.workorder.findUnique({
             where: { id },
             select: {
@@ -168,7 +181,7 @@ export async function POST(
         const result = await applyCustomerStockDelta({
             customerId,
             itemId,
-            delta: -quantity,
+            delta: -boekAantal,
             destination,
             userId: guard.user.id,
         });
@@ -181,10 +194,14 @@ export async function POST(
 
         const stock = result.item!;
         const merged = mergeOpleverData(workorder.formData);
+        const pickLabel = serialNumber
+            ? `${stockItemLabel(stock)} · S/N ${serialNumber}`
+            : stockItemLabel(stock);
         const nextKm = appendVoorraadPick(merged.klaarzetMateriaal, soort, {
             itemId: stock.id,
-            label: stockItemLabel(stock),
-            quantity,
+            label: pickLabel,
+            quantity: boekAantal,
+            ...(serialNumber ? { serialNumber } : {}),
         });
 
         await prisma.workorder.update({

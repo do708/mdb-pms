@@ -3,8 +3,12 @@ import { randomBytes } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
+import { ensurePakbonTables } from "@/lib/prismaEnsure";
 import { ensureCustomerStockTables } from "@/lib/voorraad/ensure";
 import { serializeStockItem } from "@/lib/voorraad/serialize";
+import { createCustomerStockItems } from "@/lib/voorraad/createStockItems";
+import { serializePakbonListItem } from "@/lib/documents/servePakbon";
+import { VOORRAAD_EDIT_ROLES } from "@/lib/voorraad/roles";
 
 import { customerVoorraadUrl } from "@/lib/customers/publicLinks";
 
@@ -27,11 +31,12 @@ export async function GET(
     _request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const guard = await requireApiRole(["admin", "office"]);
+    const guard = await requireApiRole([...VOORRAAD_EDIT_ROLES]);
     if (!guard.ok) return guard.response;
 
     try {
         await ensureCustomerStockTables();
+        await ensurePakbonTables();
         const { id } = await params;
         const customer = await prisma.customer.findUnique({
             where: { id },
@@ -49,19 +54,31 @@ export async function GET(
             );
         }
 
-        const items = await prisma.customerStockItem.findMany({
-            where: { customerId: id },
-            orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-            include: {
-                movements: {
-                    orderBy: { createdAt: "desc" },
-                    take: 25,
-                    include: {
-                        createdBy: { select: { name: true } },
+        const [items, pakbonnen] = await Promise.all([
+            prisma.customerStockItem.findMany({
+                where: { customerId: id },
+                orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+                include: {
+                    movements: {
+                        orderBy: { createdAt: "desc" },
+                        take: 25,
+                        include: {
+                            createdBy: { select: { name: true } },
+                        },
                     },
                 },
-            },
-        });
+            }),
+            prisma.pakbon.findMany({
+                where: { customerId: id },
+                orderBy: { createdAt: "desc" },
+                select: {
+                    id: true,
+                    originalName: true,
+                    filename: true,
+                    createdAt: true,
+                },
+            }),
+        ]);
 
         const link = await ensureCustomerVoorraadUrl(id, customer.publicToken);
 
@@ -70,6 +87,12 @@ export async function GET(
             voorraadUrl: link,
             stockCountedAt: customer.stockCountedAt?.toISOString() ?? null,
             items: items.map(serializeStockItem),
+            pakbonnen: pakbonnen.map((pakbon) =>
+                serializePakbonListItem(
+                    pakbon,
+                    `/api/customers/${id}/pakbonnen/${pakbon.id}`
+                )
+            ),
         });
     } catch (error) {
         console.error("VOORRAAD GET", error);
@@ -84,11 +107,12 @@ export async function POST(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const guard = await requireApiRole(["admin", "office"]);
+    const guard = await requireApiRole([...VOORRAAD_EDIT_ROLES]);
     if (!guard.ok) return guard.response;
 
     try {
         await ensureCustomerStockTables();
+        await ensurePakbonTables();
         const { id } = await params;
         const customer = await prisma.customer.findUnique({
             where: { id },
@@ -107,83 +131,42 @@ export async function POST(
             brand?: unknown;
             type?: unknown;
             serialNumber?: unknown;
+            serialNumbers?: unknown;
             description?: unknown;
             quantity?: unknown;
+            pakbonId?: unknown;
         };
-        const articleCode =
-            typeof body.articleCode === "string" ? body.articleCode.trim() : "";
-        const brand = typeof body.brand === "string" ? body.brand.trim() : "";
-        const type = typeof body.type === "string" ? body.type.trim() : "";
-        const serialNumber =
-            typeof body.serialNumber === "string"
-                ? body.serialNumber.trim()
-                : "";
-        const description =
-            typeof body.description === "string"
-                ? body.description.trim()
-                : "";
-        const name =
-            [brand, type].filter(Boolean).join(" ")
-            || articleCode
-            || (typeof body.name === "string" ? body.name.trim() : "")
-            || description;
-        if (!brand && !type && !articleCode && !name) {
+
+        const result = await createCustomerStockItems({
+            customerId: id,
+            userId: guard.user.id,
+            name: typeof body.name === "string" ? body.name : "",
+            articleCode:
+                typeof body.articleCode === "string" ? body.articleCode : "",
+            brand: typeof body.brand === "string" ? body.brand : "",
+            type: typeof body.type === "string" ? body.type : "",
+            serialNumber:
+                typeof body.serialNumber === "string" ? body.serialNumber : "",
+            serialNumbers: body.serialNumbers,
+            description:
+                typeof body.description === "string" ? body.description : "",
+            quantity: body.quantity,
+            pakbonId:
+                typeof body.pakbonId === "string" ? body.pakbonId : null,
+        });
+
+        if ("error" in result && result.error) {
             return NextResponse.json(
-                { error: "Vul minstens artikelcode, merk of type in" },
-                { status: 400 }
+                { error: result.error },
+                { status: result.status }
             );
         }
 
-        const quantityRaw = Number(body.quantity);
-        const quantity =
-            Number.isFinite(quantityRaw) && quantityRaw >= 0
-                ? Math.round(quantityRaw)
-                : 0;
-
-        const last = await prisma.customerStockItem.findFirst({
-            where: { customerId: id },
-            orderBy: { sortOrder: "desc" },
-            select: { sortOrder: true },
-        });
-
-        const created = await prisma.customerStockItem.create({
-            data: {
-                customerId: id,
-                name: name || "Artikel",
-                articleCode: articleCode || null,
-                brand: brand || null,
-                type: type || null,
-                serialNumber: serialNumber || null,
-                description: description || null,
-                quantity,
-                sortOrder: (last?.sortOrder ?? 0) + 1,
-            },
-        });
-
-        if (quantity > 0) {
-            await prisma.customerStockMovement.create({
-                data: {
-                    itemId: created.id,
-                    delta: quantity,
-                    quantityAfter: quantity,
-                    destination: "Beginstock",
-                    createdById: guard.user.id,
-                },
-            });
+        const items = result.items ?? [];
+        if (items.length === 1) {
+            return NextResponse.json(items[0], { status: 201 });
         }
-
-        const item = await prisma.customerStockItem.findUnique({
-            where: { id: created.id },
-            include: {
-                movements: {
-                    orderBy: { createdAt: "desc" },
-                    take: 25,
-                    include: { createdBy: { select: { name: true } } },
-                },
-            },
-        });
-
-        return NextResponse.json(serializeStockItem(item!), { status: 201 });
+        return NextResponse.json({ items }, { status: 201 });
     } catch (error) {
         console.error("VOORRAAD POST", error);
         return NextResponse.json(
@@ -197,7 +180,7 @@ export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const guard = await requireApiRole(["admin", "office"]);
+    const guard = await requireApiRole([...VOORRAAD_EDIT_ROLES]);
     if (!guard.ok) return guard.response;
 
     try {

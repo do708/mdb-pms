@@ -298,9 +298,6 @@ export default function EngineerWorkorderPage(){
             versterkersVoorraadPicks:[] as {itemId:string;label:string;quantity:number}[]
         });
 
-    const [pakbonUploaden,setPakbonUploaden] =
-        useState(false);
-
     const [pakbonnen,setPakbonnen] =
         useState<{
             id:string;
@@ -1832,96 +1829,6 @@ async function completeWorkorder(){
                             <p className="text-xs text-gray-500">
                                 Materiaal
                             </p>
-
-                            <label className={`
-                                shrink-0 rounded border px-2 py-1
-                                text-[11px] font-semibold cursor-pointer
-                                ${
-                                    pakbonUploaden
-                                    ? "border-gray-200 text-gray-400 bg-white"
-                                    : "border-sky-200 text-sky-700 bg-white hover:bg-sky-50"
-                                }
-                            `}>
-
-                                {
-                                    pakbonUploaden
-                                    ?
-                                    "Bezig..."
-                                    :
-                                    (
-                                        (pakbonnen.length > 0 || materiaal.pakbonUrl)
-                                        ?
-                                        "Pakbon toevoegen"
-                                        :
-                                        "Pakbon uploaden"
-                                    )
-                                }
-
-                                <input
-                                    type="file"
-                                    className="hidden"
-                                    onChange={async (e)=>{
-
-                                        const file =
-                                            e.target.files?.[0];
-
-                                        if(!file){ return; }
-
-                                        setPakbonUploaden(true);
-
-                                        try {
-
-                                            const body =
-                                                new FormData();
-
-                                            body.append("file",file);
-
-                                            const res =
-                                                await fetch(
-                                                    `/api/workorders/${id}/pakbon`,
-                                                    {
-                                                        method:"POST",
-                                                        body
-                                                    }
-                                                );
-
-                                            const data =
-                                                await res.json();
-
-                                            if(res.ok && data.url){
-                                                setMateriaal(m=>({
-                                                    ...m,
-                                                    pakbonUrl:data.url
-                                                }));
-                                                if(data.pakbonId && data.viewUrl){
-                                                    setPakbonnen(prev=>[
-                                                        ...prev,
-                                                        {
-                                                            id:data.pakbonId,
-                                                            originalName:file.name,
-                                                            filename:file.name,
-                                                            viewUrl:data.viewUrl
-                                                        }
-                                                    ]);
-                                                }
-                                            } else {
-                                                alert(
-                                                    data?.error
-                                                    ?
-                                                    `Upload mislukt: ${data.error}`
-                                                    :
-                                                    "Upload mislukt"
-                                                );
-                                            }
-
-                                        } finally {
-                                            setPakbonUploaden(false);
-                                        }
-
-                                    }}
-                                />
-
-                            </label>
                         </div>
 
 

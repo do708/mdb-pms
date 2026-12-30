@@ -8,6 +8,9 @@ import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
 import VoorraadAfdruk from "@/components/voorraad/VoorraadAfdruk";
 import { printVoorraadlijst } from "@/lib/voorraad/print";
 import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
+import PakbonnenBlok, {
+    type VoorraadPakbonDto,
+} from "@/components/voorraad/PakbonnenBlok";
 
 export default function CustomerVoorraadPage() {
     const params = useParams();
@@ -20,6 +23,7 @@ export default function CustomerVoorraadPage() {
     const [copied, setCopied] = useState(false);
     const [error, setError] = useState("");
     const [countedAt, setCountedAt] = useState<string | null>(null);
+    const [pakbonnen, setPakbonnen] = useState<VoorraadPakbonDto[]>([]);
 
     const load = useCallback(async () => {
         const res = await fetch(`/api/customers/${id}/voorraad`);
@@ -33,6 +37,7 @@ export default function CustomerVoorraadPage() {
         setItems(data.items || []);
         setLink(data.voorraadUrl || "");
         setCountedAt(data.stockCountedAt || null);
+        setPakbonnen(Array.isArray(data.pakbonnen) ? data.pakbonnen : []);
         setError("");
         setLoading(false);
     }, [id]);
@@ -60,14 +65,15 @@ export default function CustomerVoorraadPage() {
             serialNumber: string;
             description: string;
         },
-        quantity: number
+        quantity: number,
+        serialNumbers?: string[]
     ) {
         setBusy(true);
         try {
             const res = await fetch(`/api/customers/${id}/voorraad`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...fields, quantity }),
+                body: JSON.stringify({ ...fields, quantity, serialNumbers }),
             });
             const data = await res.json();
             if (!res.ok) {
@@ -186,6 +192,8 @@ export default function CustomerVoorraadPage() {
             {loading ? (
                 <p className="text-sm text-slate-500">Voorraad laden…</p>
             ) : (
+                <>
+                <PakbonnenBlok pakbonnen={pakbonnen} />
                 <VoorraadLijst
                     items={items}
                     canEdit
@@ -205,6 +213,7 @@ export default function CustomerVoorraadPage() {
                     onDelete={remove}
                     onDeleteLog={removeLog}
                 />
+                </>
             )}
             </div>
             <VoorraadAfdruk

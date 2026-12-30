@@ -52,7 +52,8 @@ export type PakbonRecordInput = {
 
 export async function createPakbonForWorkorders(
     workorderIds: string[],
-    file: PakbonRecordInput
+    file: PakbonRecordInput,
+    customerId?: string | null
 ) {
     const uniqueIds = [...new Set(workorderIds)];
 
@@ -62,9 +63,12 @@ export async function createPakbonForWorkorders(
             originalName: file.originalName || null,
             filename: file.filename || null,
             contentType: file.contentType || null,
-            workorders: {
-                create: uniqueIds.map((workorderId) => ({ workorderId })),
-            },
+            customerId: customerId || null,
+            workorders: uniqueIds.length
+                ? {
+                      create: uniqueIds.map((workorderId) => ({ workorderId })),
+                  }
+                : undefined,
         },
     });
 
@@ -73,6 +77,14 @@ export async function createPakbonForWorkorders(
     }
 
     return pakbon;
+}
+
+export async function createPakbonForCustomer(
+    customerId: string,
+    file: PakbonRecordInput,
+    workorderIds: string[] = []
+) {
+    return createPakbonForWorkorders(workorderIds, file, customerId);
 }
 
 export async function linkPakbonToWorkorders(

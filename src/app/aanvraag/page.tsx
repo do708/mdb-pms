@@ -39,8 +39,11 @@ import {
     PROJECT_HARDWARE_STATUS_OPTIONS,
     ProjectHardwareStatus,
     isProjectHardwareBesteld,
+    isProjectHardwareOpVoorraad,
     toggleProjectHardwareStatus,
 } from "@/lib/aanvraag/hardwareStatus";
+import MdbVoorraadKiezer from "@/components/aanvraag/MdbVoorraadKiezer";
+import type { MdbVoorraadKeuze } from "@/lib/aanvraag/mdbVoorraadKeuzes";
 import { splitStreetAddress } from "@/lib/workorders/address";
 
 
@@ -173,6 +176,10 @@ function AanvraagFormulier(){
         ProjectHardwareStatus[]
     >([]);
     const [projectHardwareLevering,setProjectHardwareLevering] = useState("");
+    const [mdbVoorraadKeuzes,setMdbVoorraadKeuzes] = useState<
+        MdbVoorraadKeuze[]
+    >([]);
+    const [mdbVoorraadAantal,setMdbVoorraadAantal] = useState(0);
     const [opmerkingen,setOpmerkingen] = useState("");
 
     const [aanvragerNaam,setAanvragerNaam] = useState("");
@@ -555,6 +562,16 @@ function AanvraagFormulier(){
                 );
                 return;
             }
+            if(
+                isProjectHardwareOpVoorraad(projectHardwareStatus)
+                && mdbVoorraadAantal > 0
+                && mdbVoorraadKeuzes.length === 0
+            ){
+                setFout(
+                    "Klik de producten aan die bij MDB op voorraad liggen."
+                );
+                return;
+            }
         }
 
         setVersturenBezig(true);
@@ -654,6 +671,12 @@ function AanvraagFormulier(){
                                         )
                                             ? projectHardwareLevering
                                             : "",
+                                    mdbVoorraadKeuzes:
+                                        isProjectHardwareOpVoorraad(
+                                            projectHardwareStatus
+                                        )
+                                            ? mdbVoorraadKeuzes
+                                            : [],
                                     storing:{
                                         omschrijving:storingOmschrijving,
                                         hardwareVervangen,
@@ -1230,6 +1253,13 @@ function AanvraagFormulier(){
                                                             ""
                                                         );
                                                     }
+                                                    if(
+                                                        !isProjectHardwareOpVoorraad(
+                                                            next
+                                                        )
+                                                    ){
+                                                        setMdbVoorraadKeuzes([]);
+                                                    }
                                                 }}
                                                 className={
                                                     "flex min-h-14 w-full items-center gap-2.5 rounded-lg border-2 px-3 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 "
@@ -1255,6 +1285,15 @@ function AanvraagFormulier(){
                                         );
                                     })}
                                 </div>
+
+                                {isProjectHardwareOpVoorraad(projectHardwareStatus) ? (
+                                    <MdbVoorraadKiezer
+                                        token={token}
+                                        keuzes={mdbVoorraadKeuzes}
+                                        onChange={setMdbVoorraadKeuzes}
+                                        onItemCount={setMdbVoorraadAantal}
+                                    />
+                                ) : null}
 
                                 {isProjectHardwareBesteld(projectHardwareStatus) ? (
                                     <div className="rounded-lg border border-sky-100 bg-sky-50/50 p-2.5 space-y-1.5">

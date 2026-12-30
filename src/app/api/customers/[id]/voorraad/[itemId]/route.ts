@@ -4,12 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { ensureCustomerStockTables } from "@/lib/voorraad/ensure";
 import { serializeStockItem } from "@/lib/voorraad/serialize";
+import { serialKey } from "@/lib/voorraad/serials";
+import { VOORRAAD_EDIT_ROLES } from "@/lib/voorraad/roles";
 
 export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ id: string; itemId: string }> }
 ) {
-    const guard = await requireApiRole(["admin", "office"]);
+    const guard = await requireApiRole([...VOORRAAD_EDIT_ROLES]);
     if (!guard.ok) return guard.response;
 
     try {
@@ -82,6 +84,26 @@ export async function PATCH(
                     { error: "Vul minstens artikelcode, merk of type in" },
                     { status: 400 }
                 );
+            }
+            if (serialNumber) {
+                const others = await prisma.customerStockItem.findMany({
+                    where: {
+                        customerId: id,
+                        id: { not: itemId },
+                        serialNumber: { not: null },
+                    },
+                    select: { serialNumber: true },
+                });
+                if (
+                    others.some(
+                        (row) => serialKey(row.serialNumber) === serialKey(serialNumber)
+                    )
+                ) {
+                    return NextResponse.json(
+                        { error: `Serienummer al op de lijst: ${serialNumber}` },
+                        { status: 400 }
+                    );
+                }
             }
             const updated = await prisma.customerStockItem.update({
                 where: { id: itemId },
@@ -203,7 +225,7 @@ export async function DELETE(
     _request: Request,
     { params }: { params: Promise<{ id: string; itemId: string }> }
 ) {
-    const guard = await requireApiRole(["admin", "office"]);
+    const guard = await requireApiRole([...VOORRAAD_EDIT_ROLES]);
     if (!guard.ok) return guard.response;
 
     try {

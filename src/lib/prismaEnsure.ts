@@ -136,9 +136,26 @@ export async function ensurePakbonTables(): Promise<void> {
                 "originalName" TEXT,
                 "contentType" TEXT,
                 "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                "customerId" TEXT,
                 CONSTRAINT "Pakbon_pkey" PRIMARY KEY ("id")
             )
         `);
+        await prisma.$executeRawUnsafe(
+            `ALTER TABLE "Pakbon" ADD COLUMN IF NOT EXISTS "customerId" TEXT`
+        );
+        await prisma.$executeRawUnsafe(
+            `CREATE INDEX IF NOT EXISTS "Pakbon_customerId_idx" ON "Pakbon"("customerId")`
+        );
+        try {
+            await prisma.$executeRawUnsafe(`
+                ALTER TABLE "Pakbon"
+                ADD CONSTRAINT "Pakbon_customerId_fkey"
+                FOREIGN KEY ("customerId") REFERENCES "Customer"("id")
+                ON DELETE SET NULL ON UPDATE CASCADE
+            `);
+        } catch {
+            // constraint bestaat al
+        }
         await prisma.$executeRawUnsafe(`
             CREATE TABLE IF NOT EXISTS "PakbonWorkorder" (
                 "pakbonId" TEXT NOT NULL,
@@ -170,6 +187,16 @@ export async function ensurePakbonTables(): Promise<void> {
             `);
         } catch {
             // constraint bestaat al
+        }
+        try {
+            await prisma.$executeRawUnsafe(`
+                ALTER TABLE "CustomerStockItem"
+                ADD CONSTRAINT "CustomerStockItem_pakbonId_fkey"
+                FOREIGN KEY ("pakbonId") REFERENCES "Pakbon"("id")
+                ON DELETE SET NULL ON UPDATE CASCADE
+            `);
+        } catch {
+            // constraint bestaat al of kolom nog niet
         }
         pakbonTabellenKlaar = true;
     } catch (error) {

@@ -8,38 +8,67 @@ datasource db {
 }
 
 model User {
-  id                     String              @id @default(cuid())
+  id                     String                  @id @default(cuid())
   name                   String?
-  email                  String              @unique
+  email                  String                  @unique
   password               String
   /// admin | office | engineer | magazijn
-  role                   String              @default("user")
+  role                   String                  @default("user")
   /// monteur | inlener | stagiaire — alleen relevant bij role=engineer
-  staffKind              String              @default("monteur")
+  staffKind              String                  @default("monteur")
   /// Laatste dag dat stagiair inplanbaar is (alleen bij staffKind=stagiaire)
   stagiaireUntil         DateTime?
-  createdAt              DateTime            @default(now())
-  updatedAt              DateTime            @updatedAt
+  /// Stagedagen als JSON [1,2,5] (ISO: 1=ma … 5=vr)
+  stagiaireDays          String?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
   /// Mag inloggen. Geen filter voor planning-zichtbaarheid.
-  active                 Boolean             @default(true)
+  active                 Boolean                 @default(true)
+  /// Ook in de planning (kolom + inplanbaar), bv. admin die mee de weg op gaat.
+  inPlanning             Boolean                 @default(false)
   /// Gereedschap: register/QR/archiveren (Dominic + Linda initieel)
-  gereedschapBeheer      Boolean             @default(false)
+  gereedschapBeheer      Boolean                 @default(false)
   /// Gereedschap: keuringen uitvoeren (Dominic + Linda initieel)
-  keurmeester            Boolean             @default(false)
+  keurmeester            Boolean                 @default(false)
   /// Gereedschap: volledig register-overzicht met filters (Dominic + Linda + Michel)
-  overzichtAlleAssets    Boolean             @default(false)
+  overzichtAlleAssets    Boolean                 @default(false)
+  /// Bus / voertuig-kenteken van deze medewerker
+  kenteken               String?
+  /// Contractuele werkweek in uren (40 = fulltime, 2080 uur/jaar)
+  weekUren               Float                   @default(40)
   assignments            AssignmentUser[]
   workorders             Workorder[]
   extraWorkorders        WorkorderEngineer[]
   forms                  FormSubmission[]
-  projectUren            ProjectUur[]        @relation("ProjectUurMonteur")
-  projectUrenGeboekt     ProjectUur[]        @relation("ProjectUurGeboektDoor")
-  planningEventsAssigned PlanningEvent[]     @relation("PlanningEventAssigned")
-  planningEventsCreated  PlanningEvent[]     @relation("PlanningEventCreatedBy")
-  toolAssetsAssigned     ToolAsset[]         @relation("ToolAssetAssigned")
-  toolAssetsCreated      ToolAsset[]         @relation("ToolAssetCreatedBy")
-  toolInspections        ToolInspection[]    @relation("ToolInspectionInspector")
+  projectUren            ProjectUur[]            @relation("ProjectUurMonteur")
+  projectUrenGeboekt     ProjectUur[]            @relation("ProjectUurGeboektDoor")
+  planningEventsAssigned PlanningEvent[]         @relation("PlanningEventAssigned")
+  planningEventsCreated  PlanningEvent[]         @relation("PlanningEventCreatedBy")
+  toolAssetsAssigned     ToolAsset[]             @relation("ToolAssetAssigned")
+  toolAssetsCreated      ToolAsset[]             @relation("ToolAssetCreatedBy")
+  toolInspections        ToolInspection[]        @relation("ToolInspectionInspector")
   documents              UserDocument[]
+  sickLeaves             SickLeave[]             @relation("SickLeaveUser")
+  sickLeavesRegistered   SickLeave[]             @relation("SickLeaveCreatedBy")
+  sickLeaveHistoryEdits  SickLeaveHistory[]      @relation("SickLeaveHistoryChangedBy")
+  stockMovements         CustomerStockMovement[]
+  vacationCarryovers     VacationCarryover[]
+}
+
+/// Dagen die kantoor (Linda) meeneemt van het vorige jaar naar `year`.
+model VacationCarryover {
+  id        String   @id @default(cuid())
+  userId    String
+  /// Kalenderjaar waarnaar de dagen worden meegenomen (bv. 2027).
+  year      Int
+  days      Float
+  setById   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, year])
+  @@index([year])
 }
 
 /// Persoonsdocumenten (ID, rijbewijs, certificaat, VOG, …) bij een gebruiker.
@@ -69,21 +98,64 @@ model UserDocument {
 }
 
 model Customer {
-  id             String          @id @default(cuid())
+  id             String              @id @default(cuid())
   name           String
   email          String?
   phone          String?
   address        String?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  color          String          @default("#2563eb")
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  color          String              @default("#2563eb")
   formSchema     Json?
-  publicToken    String?         @unique
+  publicToken    String?             @unique
+  stockCountedAt DateTime?
   assignments    Assignment[]
   projects       Project[]
   workorders     Workorder[]
   aanvragen      Aanvraag[]
   archiveFolders ArchiveFolder[]
+  stockItems     CustomerStockItem[]
+  pakbonnen      Pakbon[]
+}
+
+/// Voorraad per opdrachtgever (beeldschermen, players, …).
+model CustomerStockItem {
+  id           String                  @id @default(cuid())
+  customerId   String
+  customer     Customer                @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name         String
+  articleCode  String?
+  brand        String?
+  type         String?
+  serialNumber String?
+  description  String?
+  quantity     Int                     @default(0)
+  countedAt    DateTime?
+  sortOrder    Int                     @default(0)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+  movements    CustomerStockMovement[]
+  pakbonId     String?
+  pakbon       Pakbon?                 @relation(fields: [pakbonId], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([pakbonId])
+}
+
+/// Mutatie: inkomend of gebruikt, met bestemming bij afboeking.
+model CustomerStockMovement {
+  id            String            @id @default(cuid())
+  itemId        String
+  item          CustomerStockItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  delta         Int
+  quantityAfter Int
+  destination   String?
+  createdById   String?
+  createdBy     User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime          @default(now())
+
+  @@index([itemId])
+  @@index([createdAt])
 }
 
 model ArchiveFile {
@@ -166,6 +238,8 @@ model Project {
   termijn2Factuurnummer  String?
   termijn3Factuurnummer  String?
   termijn4Factuurnummer  String?
+  /// offerte = termijnen/budget; uren = inhuur/eigen urenproject
+  billingType            String              @default("offerte")
   /// Vrije intake-notities (wens klant, toelichting)
   intakeTekst            String?
   createdAt              DateTime            @default(now())
@@ -188,6 +262,8 @@ model ProjectUur {
   uren           Decimal  @db.Decimal(6, 2)
   omschrijving   String?
   kilometers     Float?
+  /// Heen + terug kantoor ↔ projectlocatie (uren, kwartieren)
+  reisuren       Float?
   /// Optionele parkeerkosten (euro) bij deze urenregel
   parkeerkosten  Decimal? @db.Decimal(10, 2)
   createdAt      DateTime @default(now())
@@ -388,15 +464,20 @@ model WorkorderAttachment {
   workorder    Workorder @relation(fields: [workorderId], references: [id], onDelete: Cascade)
 }
 
-/// Magazijn-pakbon; één bestand kan bij meerdere klussen horen.
+/// Magazijn-pakbon; gekoppeld aan een opdrachtgever, optioneel ook aan klussen.
 model Pakbon {
-  id           String            @id @default(cuid())
+  id           String              @id @default(cuid())
   url          String
   filename     String?
   originalName String?
   contentType  String?
-  createdAt    DateTime          @default(now())
+  createdAt    DateTime            @default(now())
+  customerId   String?
+  customer     Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
   workorders   PakbonWorkorder[]
+  stockItems   CustomerStockItem[]
+
+  @@index([customerId])
 }
 
 model PakbonWorkorder {
@@ -580,7 +661,7 @@ model TravelRouteCache {
   updatedAt     DateTime @updatedAt
 }
 
-/// Digitaal gereedschap / veiligheidsmiddel (MDB-G/L/T/E/M)
+/// Digitaal gereedschap / veiligheidsmiddel (MDB-G/L/T/E/M/B)
 model ToolAsset {
   id               String           @id @default(cuid())
   /// Publieke code, bijv. MDB-G-00001
@@ -645,4 +726,47 @@ model ToolInspection {
 model ToolIdSequence {
   category  String @id
   nextValue Int    @default(1)
+}
+
+/// Ziekmelding (geen medische gegevens, alleen administratieve afwezigheid).
+model SickLeave {
+  id            String             @id @default(cuid())
+  userId        String
+  /// Eerste ziektedag (kalenderdatum)
+  firstDay      DateTime
+  /// Begintijd HH:mm
+  startTime     String             @default("08:00")
+  /// volledig | gedeeltelijk
+  scope         String             @default("volledig")
+  /// Ziekte-uren per (werk)dag bij gedeeltelijke ziekmelding
+  hours         Float?
+  expectedEnd   DateTime?
+  recoveredAt   DateTime?
+  recoveredTime String?
+  /// ziek | gedeeltelijk_hersteld | hersteld
+  status        String             @default("ziek")
+  createdById   String
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  user          User               @relation("SickLeaveUser", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy     User               @relation("SickLeaveCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  history       SickLeaveHistory[]
+
+  @@index([userId, firstDay])
+  @@index([status])
+}
+
+model SickLeaveHistory {
+  id          String    @id @default(cuid())
+  sickLeaveId String
+  changedById String
+  action      String
+  field       String?
+  oldValue    String?
+  newValue    String?
+  createdAt   DateTime  @default(now())
+  sickLeave   SickLeave @relation(fields: [sickLeaveId], references: [id], onDelete: Cascade)
+  changedBy   User      @relation("SickLeaveHistoryChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([sickLeaveId])
 }

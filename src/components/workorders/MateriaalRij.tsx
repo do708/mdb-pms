@@ -13,6 +13,7 @@ type StockRow = {
     articleCode: string;
     brand: string;
     type: string;
+    serialNumber: string;
     quantity: number;
 };
 
@@ -150,6 +151,7 @@ export default function MateriaalRij({
                     articleCode: row.articleCode || "",
                     brand: row.brand || "",
                     type: row.type || "",
+                    serialNumber: row.serialNumber || "",
                     quantity: Number(row.quantity) || 0,
                 }))
             );
@@ -161,7 +163,7 @@ export default function MateriaalRij({
     }
 
     async function gebruikItem(item: StockRow) {
-        const raw = qtyById[item.id] ?? "1";
+        const raw = item.serialNumber ? "1" : (qtyById[item.id] ?? "1");
         const quantity = Math.round(Number(raw));
         if (!Number.isFinite(quantity) || quantity < 1) {
             setFout("Kies een geldig aantal");
@@ -454,10 +456,16 @@ export default function MateriaalRij({
                                             {item.articleCode}
                                         </span>
                                     ) : null}
+                                    {item.serialNumber ? (
+                                        <span className="ml-1 font-mono text-gray-600">
+                                            S/N {item.serialNumber}
+                                        </span>
+                                    ) : null}
                                     <span className="ml-1 text-gray-400">
                                         ({item.quantity} op voorraad)
                                     </span>
                                 </button>
+                                {item.serialNumber ? null : (
                                 <input
                                     type="number"
                                     min={1}
@@ -471,12 +479,13 @@ export default function MateriaalRij({
                                     }
                                     className="w-12 border border-gray-200 rounded px-1 py-0.5 text-[11px]"
                                 />
+                                )}
                             </li>
                         ))}
                     </ul>
                     <p className="text-[10px] text-gray-500">
                         Klik op een artikel om het direct van de voorraad af te
-                        boeken.
+                        boeken. Bij een serienummer gaat het om dat ene stuk.
                     </p>
                 </div>
             ) : null}

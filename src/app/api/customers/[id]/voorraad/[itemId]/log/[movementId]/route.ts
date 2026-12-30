@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { ensureCustomerStockTables } from "@/lib/voorraad/ensure";
+import { VOORRAAD_EDIT_ROLES } from "@/lib/voorraad/roles";
 
 export async function DELETE(
     _request: Request,
@@ -12,7 +13,7 @@ export async function DELETE(
         params: Promise<{ id: string; itemId: string; movementId: string }>;
     }
 ) {
-    const guard = await requireApiRole(["admin", "office"]);
+    const guard = await requireApiRole([...VOORRAAD_EDIT_ROLES]);
     if (!guard.ok) return guard.response;
 
     try {

@@ -11,6 +11,9 @@ export type ProjectHardwareStatus =
 export const PROJECT_HARDWARE_STATUS_BESTELD =
     "Besteld / Onderweg" as const;
 
+export const PROJECT_HARDWARE_STATUS_VOORRAAD =
+    "Op voorraad bij MDB Networks" as const;
+
 /** Oude opgeslagen waarden → nieuwe labels (alleen weergave / normalisatie). */
 const LEGACY_HARDWARE_STATUS: Record<string, string> = {
     "Al besteld / verstuurd": PROJECT_HARDWARE_STATUS_BESTELD,
@@ -67,6 +70,14 @@ export function isProjectHardwareBesteld(
 ): boolean {
     return normalizeProjectHardwareStatuses(value).includes(
         PROJECT_HARDWARE_STATUS_BESTELD,
+    );
+}
+
+export function isProjectHardwareOpVoorraad(
+    value: unknown,
+): boolean {
+    return normalizeProjectHardwareStatuses(value).includes(
+        PROJECT_HARDWARE_STATUS_VOORRAAD,
     );
 }
 

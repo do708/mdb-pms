@@ -46,4 +46,6 @@
 - `20260729000000_add_aanvraag` — Aanvraag-model + `Customer.publicToken`.
 - `20260729100000_aanvraag_specificaties` — `aanvragerNaam` + `specificaties`.
 - `20261119100000_pakbon_workorder_many_to_many` — `Pakbon` + `PakbonWorkorder`.
+- `20261223120000_customer_stock` — voorraadlijst per opdrachtgever.
+- `20261230150000_pakbon_customer_stock` — `Pakbon.customerId` + `CustomerStockItem.pakbonId`.
 - _(voeg nieuwe migraties hier toe met datum + korte omschrijving)_

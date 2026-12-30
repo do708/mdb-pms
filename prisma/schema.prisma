@@ -115,6 +115,7 @@ model Customer {
   aanvragen   Aanvraag[]
   archiveFolders ArchiveFolder[]
   stockItems  CustomerStockItem[]
+  pakbonnen   Pakbon[]
 }
 
 /// Voorraad per opdrachtgever (beeldschermen, players, …).
@@ -134,8 +135,11 @@ model CustomerStockItem {
   createdAt  DateTime                 @default(now())
   updatedAt  DateTime                 @updatedAt
   movements  CustomerStockMovement[]
+  pakbonId   String?
+  pakbon     Pakbon?                  @relation(fields: [pakbonId], references: [id], onDelete: SetNull)
 
   @@index([customerId])
+  @@index([pakbonId])
 }
 
 /// Mutatie: inkomend of gebruikt, met bestemming bij afboeking.
@@ -461,15 +465,20 @@ model WorkorderAttachment {
   workorder    Workorder @relation(fields: [workorderId], references: [id], onDelete: Cascade)
 }
 
-/// Magazijn-pakbon; één bestand kan bij meerdere klussen horen.
+/// Magazijn-pakbon; gekoppeld aan een opdrachtgever, optioneel ook aan klussen.
 model Pakbon {
-  id           String            @id @default(cuid())
+  id           String              @id @default(cuid())
   url          String
   filename     String?
   originalName String?
   contentType  String?
-  createdAt    DateTime          @default(now())
+  createdAt    DateTime            @default(now())
+  customerId   String?
+  customer     Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
   workorders   PakbonWorkorder[]
+  stockItems   CustomerStockItem[]
+
+  @@index([customerId])
 }
 
 model PakbonWorkorder {

@@ -128,12 +128,26 @@ exports.Prisma.UserScalarFieldEnum = {
   role: 'role',
   staffKind: 'staffKind',
   stagiaireUntil: 'stagiaireUntil',
+  stagiaireDays: 'stagiaireDays',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   active: 'active',
+  inPlanning: 'inPlanning',
   gereedschapBeheer: 'gereedschapBeheer',
   keurmeester: 'keurmeester',
-  overzichtAlleAssets: 'overzichtAlleAssets'
+  overzichtAlleAssets: 'overzichtAlleAssets',
+  kenteken: 'kenteken',
+  weekUren: 'weekUren'
+};
+
+exports.Prisma.VacationCarryoverScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  year: 'year',
+  days: 'days',
+  setById: 'setById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.UserDocumentScalarFieldEnum = {
@@ -162,7 +176,35 @@ exports.Prisma.CustomerScalarFieldEnum = {
   updatedAt: 'updatedAt',
   color: 'color',
   formSchema: 'formSchema',
-  publicToken: 'publicToken'
+  publicToken: 'publicToken',
+  stockCountedAt: 'stockCountedAt'
+};
+
+exports.Prisma.CustomerStockItemScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  name: 'name',
+  articleCode: 'articleCode',
+  brand: 'brand',
+  type: 'type',
+  serialNumber: 'serialNumber',
+  description: 'description',
+  quantity: 'quantity',
+  countedAt: 'countedAt',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  pakbonId: 'pakbonId'
+};
+
+exports.Prisma.CustomerStockMovementScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  delta: 'delta',
+  quantityAfter: 'quantityAfter',
+  destination: 'destination',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.ArchiveFileScalarFieldEnum = {
@@ -230,6 +272,7 @@ exports.Prisma.ProjectScalarFieldEnum = {
   termijn2Factuurnummer: 'termijn2Factuurnummer',
   termijn3Factuurnummer: 'termijn3Factuurnummer',
   termijn4Factuurnummer: 'termijn4Factuurnummer',
+  billingType: 'billingType',
   intakeTekst: 'intakeTekst',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -244,6 +287,7 @@ exports.Prisma.ProjectUurScalarFieldEnum = {
   uren: 'uren',
   omschrijving: 'omschrijving',
   kilometers: 'kilometers',
+  reisuren: 'reisuren',
   parkeerkosten: 'parkeerkosten',
   createdAt: 'createdAt'
 };
@@ -393,7 +437,8 @@ exports.Prisma.PakbonScalarFieldEnum = {
   filename: 'filename',
   originalName: 'originalName',
   contentType: 'contentType',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  customerId: 'customerId'
 };
 
 exports.Prisma.PakbonWorkorderScalarFieldEnum = {
@@ -574,6 +619,33 @@ exports.Prisma.ToolIdSequenceScalarFieldEnum = {
   nextValue: 'nextValue'
 };
 
+exports.Prisma.SickLeaveScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  firstDay: 'firstDay',
+  startTime: 'startTime',
+  scope: 'scope',
+  hours: 'hours',
+  expectedEnd: 'expectedEnd',
+  recoveredAt: 'recoveredAt',
+  recoveredTime: 'recoveredTime',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SickLeaveHistoryScalarFieldEnum = {
+  id: 'id',
+  sickLeaveId: 'sickLeaveId',
+  changedById: 'changedById',
+  action: 'action',
+  field: 'field',
+  oldValue: 'oldValue',
+  newValue: 'newValue',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -607,8 +679,11 @@ exports.Prisma.JsonNullValueFilter = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  VacationCarryover: 'VacationCarryover',
   UserDocument: 'UserDocument',
   Customer: 'Customer',
+  CustomerStockItem: 'CustomerStockItem',
+  CustomerStockMovement: 'CustomerStockMovement',
   ArchiveFile: 'ArchiveFile',
   Aanvraag: 'Aanvraag',
   Project: 'Project',
@@ -639,7 +714,9 @@ exports.Prisma.ModelName = {
   TravelRouteCache: 'TravelRouteCache',
   ToolAsset: 'ToolAsset',
   ToolInspection: 'ToolInspection',
-  ToolIdSequence: 'ToolIdSequence'
+  ToolIdSequence: 'ToolIdSequence',
+  SickLeave: 'SickLeave',
+  SickLeaveHistory: 'SickLeaveHistory'
 };
 
 /**
