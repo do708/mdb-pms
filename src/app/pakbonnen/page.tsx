@@ -13,10 +13,10 @@ import {
     specInputClassName,
     specSelectClassName,
 } from "@/components/ui/SpecLayout";
-import VoorraadLijst from "@/components/voorraad/VoorraadLijst";
-import PakbonnenBlok, {
-    type VoorraadPakbonDto,
-} from "@/components/voorraad/PakbonnenBlok";
+import VoorraadAfdruk from "@/components/voorraad/VoorraadAfdruk";
+import VoorraadKlantShell from "@/components/voorraad/VoorraadKlantShell";
+import type { VoorraadPakbonDto } from "@/components/voorraad/PakbonnenBlok";
+import { printVoorraadlijst } from "@/lib/voorraad/print";
 import type { VoorraadItemDto } from "@/lib/voorraad/serialize";
 
 interface TeKoppelenPakbon {
@@ -66,6 +66,7 @@ export default function PakbonnenPage() {
     const [ok, setOk] = useState("");
     const [voorraad, setVoorraad] = useState<VoorraadItemDto[]>([]);
     const [pakbonnen, setPakbonnen] = useState<VoorraadPakbonDto[]>([]);
+    const [countedAt, setCountedAt] = useState<string | null>(null);
     const [voorraadLaden, setVoorraadLaden] = useState(false);
 
     async function laadLijst() {
@@ -83,6 +84,7 @@ export default function PakbonnenPage() {
         if (!id) {
             setVoorraad([]);
             setPakbonnen([]);
+            setCountedAt(null);
             return;
         }
         setVoorraadLaden(true);
@@ -95,6 +97,7 @@ export default function PakbonnenPage() {
             }
             setVoorraad(data.items ?? []);
             setPakbonnen(Array.isArray(data.pakbonnen) ? data.pakbonnen : []);
+            setCountedAt(data.stockCountedAt || null);
         } catch {
             setError("Voorraad laden mislukt");
         } finally {
@@ -318,6 +321,65 @@ export default function PakbonnenPage() {
         }
     }
 
+    async function verwijderArtikel(itemId: string) {
+        if (!customerId) return;
+        setBusy(true);
+        try {
+            const res = await fetch(
+                `/api/customers/${customerId}/voorraad/${itemId}`,
+                { method: "DELETE" }
+            );
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                alert(data.error || "Verwijderen mislukt");
+                return;
+            }
+            await laadVoorraad(customerId);
+            await laadLijst();
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function verwijderLog(itemId: string, movementId: string) {
+        if (!customerId) return;
+        setBusy(true);
+        try {
+            const res = await fetch(
+                `/api/customers/${customerId}/voorraad/${itemId}/log/${movementId}`,
+                { method: "DELETE" }
+            );
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                alert(data.error || "Mutatie verwijderen mislukt");
+                return;
+            }
+            await laadVoorraad(customerId);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function markCounted() {
+        if (!customerId) return;
+        setBusy(true);
+        try {
+            const res = await fetch(`/api/customers/${customerId}/voorraad`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ counted: true }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.error || "Telling opslaan mislukt");
+                return;
+            }
+            setCountedAt(data.stockCountedAt || new Date().toISOString());
+        } finally {
+            setBusy(false);
+        }
+    }
+
     async function verwijderPakbon(pakbonId: string) {
         setBusy(true);
         setError("");
@@ -359,6 +421,7 @@ export default function PakbonnenPage() {
                 return;
             }
             await laadVoorraad(customerId);
+            await laadLijst();
         } finally {
             setBusy(false);
         }
@@ -373,7 +436,8 @@ export default function PakbonnenPage() {
     }
 
     return (
-        <PageShell>
+        <PageShell className="print:p-0 print:space-y-0">
+            <div className="print:hidden space-y-6">
             <PageHeader
                 title="Pakbon uploaden"
                 subtitle="Koppel de pakbon aan een opdrachtgever en een project. De scanner zet merk, type en serienummers automatisch op de voorraadlijst."
@@ -588,37 +652,38 @@ export default function PakbonnenPage() {
                         Voorraadlijst {gekozenKlant?.name || ""}
                     </h2>
                     <p className="text-xs text-gray-500">
-                        Zet hier de artikelen van de pakbon op de lijst,
-                        inclusief serienummers. De opdrachtgever ziet dezelfde
-                        lijst.
+                        Zelfde lijst als de voorraadpagina van de
+                        opdrachtgever: artikelen wijzigen, aantallen
+                        aanpassen en regels verwijderen.
                     </p>
                     {voorraadLaden ? (
-                        <p className="text-sm text-slate-500">Voorraad laden…</p>
+                        <p className="text-sm text-slate-500">
+                            Voorraad laden…
+                        </p>
                     ) : (
-                        <>
-                            <PakbonnenBlok
-                                pakbonnen={pakbonnen}
-                                canDelete
-                                busy={busy}
-                                onDelete={verwijderPakbon}
-                            />
-                            <VoorraadLijst
-                                items={voorraad}
-                                canEdit
-                                busy={busy}
-                                onAdd={addArtikel}
-                                onUpdate={(itemId, fields) =>
-                                    patchArtikel(itemId, fields)
-                                }
-                                onAdjust={(itemId, delta, destination, silent) =>
-                                    patchArtikel(itemId, {
-                                        delta,
-                                        destination,
-                                        ...(silent ? { silent: true } : {}),
-                                    })
-                                }
-                            />
-                        </>
+                        <VoorraadKlantShell
+                            items={voorraad}
+                            pakbonnen={pakbonnen}
+                            canEdit
+                            busy={busy}
+                            countedAt={countedAt}
+                            onAdd={addArtikel}
+                            onUpdate={(itemId, fields) =>
+                                patchArtikel(itemId, fields)
+                            }
+                            onAdjust={(itemId, delta, destination, silent) =>
+                                patchArtikel(itemId, {
+                                    delta,
+                                    destination,
+                                    ...(silent ? { silent: true } : {}),
+                                })
+                            }
+                            onCountList={markCounted}
+                            onPrint={printVoorraadlijst}
+                            onDelete={verwijderArtikel}
+                            onDeleteLog={verwijderLog}
+                            onDeletePakbon={verwijderPakbon}
+                        />
                     )}
                 </SpecPageCard>
             ) : null}
@@ -755,6 +820,14 @@ export default function PakbonnenPage() {
                         })}
                     </div>
                 </SpecPageCard>
+            ) : null}
+            </div>
+            {customerId ? (
+                <VoorraadAfdruk
+                    customerName={gekozenKlant?.name || ""}
+                    countedAt={countedAt}
+                    items={voorraad}
+                />
             ) : null}
         </PageShell>
     );
