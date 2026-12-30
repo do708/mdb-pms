@@ -57,7 +57,7 @@ function Keuze({
     options: readonly string[];
     onChange: (next: string) => void;
     placeholder?: string;
-    tone?: "jaNee" | "jaNeeOnbekend" | "jaNeeOranje" | "boren" | "vloerverwarming" | "obstakel";
+    tone?: "jaNee" | "jaNeeOnbekend" | "jaNeeOranje" | "meerwerk" | "boren" | "vloerverwarming" | "obstakel";
 }) {
     const canonical = keuzeWaarde(value, options);
     const extra =
@@ -83,6 +83,9 @@ function Keuze({
         else if (canonical === "Onbekend") vak = oranje;
     } else if (tone === "obstakel") {
         if (canonical === "Ja") vak = oranje;
+    } else if (tone === "meerwerk") {
+        if (canonical === "Ja") vak = oranje;
+        else if (canonical === "Nee") vak = groen;
     } else if (tone === "jaNeeOranje" || tone === "jaNeeOnbekend") {
         if (canonical === "Ja") vak = groen;
         else if (canonical === "Nee") vak = oranje;
@@ -170,11 +173,15 @@ function FotoVeld({
     caption,
     url,
     onUrl,
+    verplicht,
+    fieldId,
 }: {
     workorderId?: string;
     caption: string;
     url: string;
     onUrl: (next: string) => void;
+    verplicht?: boolean;
+    fieldId?: string;
 }) {
     const [busy, setBusy] = useState(false);
     const cameraRef = useRef<HTMLInputElement>(null);
@@ -202,7 +209,16 @@ function FotoVeld({
     }
 
     return (
-        <Veld label={caption}>
+        <div data-oplever-field={fieldId}>
+        <Veld
+            label={
+                verplicht && !url
+                    ? `${caption} (verplicht)`
+                    : verplicht
+                        ? `${caption} *`
+                        : caption
+            }
+        >
             {url ? (
                 <div className="space-y-1">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -267,7 +283,13 @@ function FotoVeld({
             {busy ? (
                 <p className="text-xs text-slate-500">Uploaden…</p>
             ) : null}
+            {verplicht && !url ? (
+                <p className="text-xs font-medium text-red-600">
+                    Foto winkel - Entree is verplicht.
+                </p>
+            ) : null}
         </Veld>
+        </div>
     );
 }
 
@@ -648,7 +670,7 @@ function SchermKaart({
                     <Keuze
                         value={positie.lexaan}
                         options={PLUS_JA_NEE}
-                        tone="jaNee"
+                        tone="jaNeeOranje"
                         onChange={(lexaan) => patch({ lexaan })}
                     />
                 </Veld>
@@ -731,7 +753,7 @@ function SchermKaart({
                         <Keuze
                             value={positie.meerwerk}
                             options={PLUS_JA_NEE}
-                            tone="jaNee"
+                            tone="meerwerk"
                             onChange={(meerwerk) => patch({ meerwerk })}
                         />
                         {positie.meerwerk === "Ja" ? (
@@ -1064,6 +1086,8 @@ export default function PlusIntakePlaatsbepaling({
                 workorderId={workorderId}
                 caption="Foto winkel - Entree"
                 url={data.fotoEntreeUrl}
+                verplicht
+                fieldId="plus-foto-entree"
                 onUrl={(fotoEntreeUrl) => set("fotoEntreeUrl", fotoEntreeUrl)}
             />
         </Sectie>

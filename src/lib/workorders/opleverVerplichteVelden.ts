@@ -150,6 +150,12 @@ export function eersteOntbrekendeOpleverVeld(
     }
 
     if (isPlusIntakeWerkbon(mods)) {
+        if (!(data.plusIntake?.fotoEntreeUrl || "").trim()) {
+            return {
+                field: "plus-foto-entree",
+                message: "Foto winkel - Entree is verplicht.",
+            };
+        }
         return null;
     }
 
