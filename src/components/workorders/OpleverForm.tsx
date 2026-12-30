@@ -3615,7 +3615,7 @@ export default function OpleverForm({
                     <ModuleKaart
                         fieldId="plus-intake"
                         titel="PLUS intake werkbon"
-                        kleur="bg-pink-50 border-pink-200"
+                        kleur="bg-white border-slate-200"
                     >
                         <PlusIntakePlaatsbepaling
                             workorderId={workorderId}
@@ -3636,7 +3636,7 @@ export default function OpleverForm({
 }
 
 {
-                  toonInstallatie(modules) && (
+                  toonInstallatie(modules) && !heeftModule(modules, "plus_intake") && (
                     <>
 
                 <Kop>Installatie werkzaamheden</Kop>
@@ -4533,6 +4533,7 @@ export default function OpleverForm({
             }
 
 
+            {!heeftModule(modules, "plus_intake") && (
             <>
 
 
@@ -5242,6 +5243,7 @@ export default function OpleverForm({
             }
 
             </>
+            )}
 
 
             {!isPlusIntakeWerkbon(modules) && (

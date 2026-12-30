@@ -442,10 +442,8 @@ export function plusIntakeAantallen(data: PlusIntakeData): {
     totaal: number;
 } {
     const object = (data.locatieObject || "").trim().toLowerCase();
-    const toonOutdoor =
-        !object || object === "outdoor" || object === "beide";
-    const toonIndoor =
-        !object || object === "indoor" || object === "beide";
+    const toonOutdoor = object === "outdoor" || object === "beide";
+    const toonIndoor = object === "indoor" || object === "beide";
     const etalage = toonOutdoor
         ? (data.etalageSchermen || []).filter(plusPositieHeeftInhoud).length
         : 0;
@@ -485,10 +483,8 @@ export function plusIntakeSamenvatting(
 ): PlusIntakeSamenvattingRij[] {
     const rijen: PlusIntakeSamenvattingRij[] = [];
     const object = (data.locatieObject || "").trim().toLowerCase();
-    const toonOutdoor =
-        !object || object === "outdoor" || object === "beide";
-    const toonIndoor =
-        !object || object === "indoor" || object === "beide";
+    const toonOutdoor = object === "outdoor" || object === "beide";
+    const toonIndoor = object === "indoor" || object === "beide";
 
     (toonOutdoor ? data.etalageSchermen || [] : []).forEach((p, i) => {
         if (!plusPositieHeeftInhoud(p)) return;

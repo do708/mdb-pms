@@ -682,9 +682,9 @@ function plusIntakePdf(data:PlusIntakeData):string {
 
     const object = (data.locatieObject || "").trim().toLowerCase();
     const toonOutdoor =
-        !object || object === "outdoor" || object === "beide";
+        object === "outdoor" || object === "beide";
     const toonIndoor =
-        !object || object === "indoor" || object === "beide";
+        object === "indoor" || object === "beide";
     const etalage = toonOutdoor
         ? plusSchermBlokken(
             "Etalagescherm",

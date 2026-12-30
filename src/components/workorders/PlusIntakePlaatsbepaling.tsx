@@ -57,7 +57,7 @@ function Keuze({
     options: readonly string[];
     onChange: (next: string) => void;
     placeholder?: string;
-    tone?: "jaNee" | "jaNeeOnbekend" | "jaNeeOranje" | "boren" | "vloerverwarming";
+    tone?: "jaNee" | "jaNeeOnbekend" | "jaNeeOranje" | "boren" | "vloerverwarming" | "obstakel";
 }) {
     const canonical = keuzeWaarde(value, options);
     const extra =
@@ -67,46 +67,47 @@ function Keuze({
             ? value
             : "";
 
-    const groen = "border-emerald-500 bg-emerald-50 text-emerald-900";
-    const rood = "border-red-500 bg-red-50 text-red-900";
-    const oranje = "border-amber-500 bg-amber-50 text-amber-900";
+    const groen = "border-emerald-300 bg-emerald-100";
+    const rood = "border-red-300 bg-red-100";
+    const oranje = "border-amber-300 bg-amber-100";
+    const leeg = "border-slate-200 bg-white";
 
-    let kleur = "";
+    let vak = leeg;
     if (tone === "boren") {
-        if (canonical === "Ja") kleur = groen;
-        else if (canonical === "Nee") kleur = rood;
-        else if (canonical === "Onbekend") kleur = oranje;
+        if (canonical === "Ja") vak = groen;
+        else if (canonical === "Nee") vak = rood;
+        else if (canonical === "Onbekend") vak = oranje;
     } else if (tone === "vloerverwarming") {
-        if (canonical === "Ja") kleur = rood;
-        else if (canonical === "Nee") kleur = groen;
-        else if (canonical === "Onbekend") kleur = oranje;
-    } else if (tone && canonical === "Ja") {
-        kleur = groen;
-    } else if (tone === "jaNeeOnbekend" && canonical === "Nee") {
-        kleur = rood;
-    } else if (
-        (tone === "jaNeeOranje" || tone === "jaNee")
-        && canonical === "Nee"
-    ) {
-        kleur = tone === "jaNeeOranje" ? oranje : rood;
-    } else if (canonical === "Onbekend" && tone) {
-        kleur = oranje;
+        if (canonical === "Ja") vak = rood;
+        else if (canonical === "Nee") vak = groen;
+        else if (canonical === "Onbekend") vak = oranje;
+    } else if (tone === "obstakel") {
+        if (canonical === "Ja") vak = oranje;
+    } else if (tone === "jaNeeOranje" || tone === "jaNeeOnbekend") {
+        if (canonical === "Ja") vak = groen;
+        else if (canonical === "Nee") vak = oranje;
+        else if (canonical === "Onbekend") vak = oranje;
+    } else if (tone === "jaNee") {
+        if (canonical === "Ja") vak = groen;
+        else if (canonical === "Nee") vak = rood;
     }
 
     return (
-        <select
-            value={canonical || extra}
-            onChange={(e) => onChange(e.target.value)}
-            className={`${specSelectClassName} ${pastelInputClassName} ${kleur}`.trim()}
-        >
-            <option value="">{placeholder}</option>
-            {extra ? <option value={extra}>{extra}</option> : null}
-            {options.map((optie) => (
-                <option key={optie} value={optie}>
-                    {optie}
-                </option>
-            ))}
-        </select>
+        <div className={`rounded-lg border-2 p-0.5 ${vak}`}>
+            <select
+                value={canonical || extra}
+                onChange={(e) => onChange(e.target.value)}
+                className={`${specSelectClassName} bg-transparent text-slate-800 border-0 shadow-none mt-0`}
+            >
+                <option value="">{placeholder}</option>
+                {extra ? <option value={extra}>{extra}</option> : null}
+                {options.map((optie) => (
+                    <option key={optie} value={optie}>
+                        {optie}
+                    </option>
+                ))}
+            </select>
+        </div>
     );
 }
 
@@ -134,6 +135,26 @@ function Veld({
 
 function WitRegel({ groot }: { groot?: boolean }) {
     return <div className={groot ? "h-6" : "h-3"} aria-hidden />;
+}
+
+function Sectie({
+    kleur,
+    children,
+}: {
+    kleur: "blauw" | "geel" | "roze";
+    children: React.ReactNode;
+}) {
+    const cls =
+        kleur === "blauw"
+            ? "bg-sky-50 border-sky-200"
+            : kleur === "geel"
+                ? "bg-amber-50 border-amber-200"
+                : "bg-pink-50 border-pink-200";
+    return (
+        <div className={`rounded-xl border p-3 space-y-3 ${cls}`}>
+            {children}
+        </div>
+    );
 }
 
 function Header({ children }: { children: React.ReactNode }) {
@@ -476,7 +497,7 @@ function OutdoorVoorziening({
                 <Keuze
                     value={positie.wcd}
                     options={PLUS_JA_NEE_ONBEKEND}
-                    tone="jaNeeOnbekend"
+                    tone="jaNeeOranje"
                     onChange={(wcd) => patch({ wcd })}
                 />
             </Veld>
@@ -499,7 +520,7 @@ function OutdoorVoorziening({
                 <Keuze
                     value={positie.netwerk}
                     options={PLUS_JA_NEE_ONBEKEND}
-                    tone="jaNeeOnbekend"
+                    tone="jaNeeOranje"
                     onChange={(netwerk) => patch({ netwerk })}
                 />
             </Veld>
@@ -516,7 +537,7 @@ function OutdoorVoorziening({
                 <Keuze
                     value={positie.obstakels}
                     options={PLUS_JA_NEE}
-                    tone="jaNee"
+                    tone="obstakel"
                     onChange={(obstakels) => patch({ obstakels })}
                 />
             </Veld>
@@ -803,12 +824,14 @@ function SchermGroep({
     variant,
     schermen,
     workorderId,
+    kleur,
     onChange,
 }: {
     kop: string;
     variant: Variant;
     schermen: PlusSchermPositie[];
     workorderId?: string;
+    kleur: "geel" | "roze";
     onChange: (next: PlusSchermPositie[]) => void;
 }) {
     const label =
@@ -819,6 +842,7 @@ function SchermGroep({
                 : "Indoorscherm";
 
     return (
+        <Sectie kleur={kleur}>
         <section className="space-y-3 break-before-page">
             <p className="text-base font-bold text-slate-900">{kop}</p>
             {schermen.map((scherm, index) => (
@@ -856,6 +880,7 @@ function SchermGroep({
                 + Voeg {label} toe
             </button>
         </section>
+        </Sectie>
     );
 }
 
@@ -908,8 +933,14 @@ export default function PlusIntakePlaatsbepaling({
         onChange({ ...data, [key]: value });
     }
 
+    const object = (data.locatieObject || "").trim().toLowerCase();
+    const toonOutdoor = object === "outdoor" || object === "beide";
+    const toonIndoor = object === "indoor" || object === "beide";
+    const heeftLocatie = toonOutdoor || toonIndoor;
+
     return (
         <div className="space-y-4">
+        <Sectie kleur="blauw">
             <label className="text-xs text-slate-600 block">
                 Winkelnummer:
                 <input
@@ -978,19 +1009,19 @@ export default function PlusIntakePlaatsbepaling({
                 url={data.fotoEntreeUrl}
                 onUrl={(fotoEntreeUrl) => set("fotoEntreeUrl", fotoEntreeUrl)}
             />
+        </Sectie>
 
-            {(() => {
-                const object = (data.locatieObject || "").trim().toLowerCase();
-                const toonOutdoor =
-                    !object || object === "outdoor" || object === "beide";
-                const toonIndoor =
-                    !object || object === "indoor" || object === "beide";
-                return (
-                    <>
+            {!heeftLocatie ? (
+                <p className="text-sm text-slate-600">
+                    Kies eerst locatie object: Indoor, Outdoor of Beide.
+                </p>
+            ) : (
+            <>
                         {toonOutdoor ? (
                             <SchermGroep
                                 kop="1. Etalagescherm"
                                 variant="etalage"
+                                kleur="geel"
                                 schermen={data.etalageSchermen}
                                 workorderId={workorderId}
                                 onChange={(etalageSchermen) =>
@@ -1002,6 +1033,7 @@ export default function PlusIntakePlaatsbepaling({
                             <SchermGroep
                                 kop="2. Tourniquetscherm"
                                 variant="tourniquet"
+                                kleur="geel"
                                 schermen={data.tourniquetSchermen}
                                 workorderId={workorderId}
                                 onChange={(tourniquetSchermen) =>
@@ -1013,6 +1045,7 @@ export default function PlusIntakePlaatsbepaling({
                             <SchermGroep
                                 kop="3. Indoorscherm"
                                 variant="indoor"
+                                kleur="roze"
                                 schermen={data.indoorSchermen}
                                 workorderId={workorderId}
                                 onChange={(indoorSchermen) =>
@@ -1020,9 +1053,6 @@ export default function PlusIntakePlaatsbepaling({
                                 }
                             />
                         ) : null}
-                    </>
-                );
-            })()}
 
             <section className="space-y-2">
                 <Header>Plattegrond:</Header>
@@ -1110,6 +1140,8 @@ export default function PlusIntakePlaatsbepaling({
                     {versturenBusy ? "Bezig…" : "Verstuur"}
                 </button>
             ) : null}
+            </>
+            )}
         </div>
     );
 }

@@ -262,13 +262,9 @@ export function toonInstallatie(modules: readonly string[]): boolean {
     );
 }
 
-/** Alleen PLUS-intake, geen montage-/installatiemodules. */
+/** PLUS-intake-werkbon: geen extra installatie-/materiaalvelden. */
 export function isPlusIntakeWerkbon(modules: readonly string[]): boolean {
-    return (
-        heeftModule(modules, "plus_intake")
-        && !toonInstallatie(modules)
-        && !toonChecklist(modules)
-    );
+    return heeftModule(modules, "plus_intake");
 }
 
 /**
