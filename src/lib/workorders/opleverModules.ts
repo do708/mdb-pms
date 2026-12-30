@@ -259,7 +259,15 @@ export function toonInstallatie(modules: readonly string[]): boolean {
         || heeftGroep(modules, "audio")
         || heeftModule(modules, "project")
         || heeftModule(modules, "evalue8")
-        || heeftModule(modules, "plus_intake")
+    );
+}
+
+/** Alleen PLUS-intake, geen montage-/installatiemodules. */
+export function isPlusIntakeWerkbon(modules: readonly string[]): boolean {
+    return (
+        heeftModule(modules, "plus_intake")
+        && !toonInstallatie(modules)
+        && !toonChecklist(modules)
     );
 }
 

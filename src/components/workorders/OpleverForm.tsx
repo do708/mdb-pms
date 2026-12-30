@@ -68,6 +68,7 @@ import {
     fallbackWerkzaamheid,
     heeftGroep,
     heeftModule,
+    isPlusIntakeWerkbon,
     installatieStatusVanWerkzaamheid,
     isOpleverWerkzaamheid,
     modulesVanLegacyForm,
@@ -3609,6 +3610,30 @@ export default function OpleverForm({
                     )
                 }
 
+{
+    heeftModule(modules, "plus_intake") && (
+                    <ModuleKaart
+                        fieldId="plus-intake"
+                        titel="PLUS intake werkbon"
+                        kleur="bg-pink-50 border-pink-200"
+                    >
+                        <PlusIntakePlaatsbepaling
+                            workorderId={workorderId}
+                            data={data.plusIntake || emptyPlusIntakeData()}
+                            prefillWinkelnaam={plusIntakePrefill?.winkelnaam}
+                            prefillAdres={plusIntakePrefill?.adres}
+                            prefillMonteur={monteur1Name}
+                            onVerstuur={onVerstuurWerkbon}
+                            versturenBusy={versturenBusy}
+                            onChange={(plusIntake)=>
+                                update((draft)=>{
+                                    draft.plusIntake = plusIntake;
+                                })
+                            }
+                        />
+                    </ModuleKaart>
+    )
+}
 
 {
                   toonInstallatie(modules) && (
@@ -3969,31 +3994,6 @@ export default function OpleverForm({
                                 </label>
                             )
                         }
-                    </ModuleKaart>
-                    )
-                    }
-
-                    {
-                    heeftModule(modules, "plus_intake") && (
-                    <ModuleKaart
-                        fieldId="plus-intake"
-                        titel="PLUS intake werkbon"
-                        kleur="bg-pink-50 border-pink-200"
-                    >
-                        <PlusIntakePlaatsbepaling
-                            workorderId={workorderId}
-                            data={data.plusIntake || emptyPlusIntakeData()}
-                            prefillWinkelnaam={plusIntakePrefill?.winkelnaam}
-                            prefillAdres={plusIntakePrefill?.adres}
-                            prefillMonteur={monteur1Name}
-                            onVerstuur={onVerstuurWerkbon}
-                            versturenBusy={versturenBusy}
-                            onChange={(plusIntake)=>
-                                update((draft)=>{
-                                    draft.plusIntake = plusIntake;
-                                })
-                            }
-                        />
                     </ModuleKaart>
                     )
                     }
@@ -5244,6 +5244,8 @@ export default function OpleverForm({
             </>
 
 
+            {!isPlusIntakeWerkbon(modules) && (
+            <>
             {/* ================= Afronding / oplevering ================= */}
 
             <div>
@@ -5482,6 +5484,9 @@ export default function OpleverForm({
 
 
             {afterHandtekening}
+
+            </>
+            )}
 
             {
                 !embedded && message && (

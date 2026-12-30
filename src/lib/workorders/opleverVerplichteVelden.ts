@@ -2,6 +2,7 @@ import { EVALUE8_SECTIES } from "@/lib/workorders/evalue8Formulier";
 import {
     heeftGroep,
     heeftModule,
+    isPlusIntakeWerkbon,
     toonChecklist,
     type OpleverModule,
 } from "@/lib/workorders/opleverModules";
@@ -146,6 +147,10 @@ export function eersteOntbrekendeOpleverVeld(
                 };
             }
         }
+    }
+
+    if (isPlusIntakeWerkbon(mods)) {
+        return null;
     }
 
     const snFout = ontbrekendeMateriaalSerienummers(data);

@@ -57,7 +57,7 @@ function Keuze({
     options: readonly string[];
     onChange: (next: string) => void;
     placeholder?: string;
-    tone?: "jaNee" | "jaNeeOnbekend" | "jaNeeOranje";
+    tone?: "jaNee" | "jaNeeOnbekend" | "jaNeeOranje" | "boren" | "vloerverwarming";
 }) {
     const canonical = keuzeWaarde(value, options);
     const extra =
@@ -67,20 +67,30 @@ function Keuze({
             ? value
             : "";
 
+    const groen = "border-emerald-500 bg-emerald-50 text-emerald-900";
+    const rood = "border-red-500 bg-red-50 text-red-900";
+    const oranje = "border-amber-500 bg-amber-50 text-amber-900";
+
     let kleur = "";
-    if (tone && canonical === "Ja") {
-        kleur = "border-emerald-500 bg-emerald-50 text-emerald-900";
+    if (tone === "boren") {
+        if (canonical === "Ja") kleur = groen;
+        else if (canonical === "Nee") kleur = rood;
+        else if (canonical === "Onbekend") kleur = oranje;
+    } else if (tone === "vloerverwarming") {
+        if (canonical === "Ja") kleur = rood;
+        else if (canonical === "Nee") kleur = groen;
+        else if (canonical === "Onbekend") kleur = oranje;
+    } else if (tone && canonical === "Ja") {
+        kleur = groen;
     } else if (tone === "jaNeeOnbekend" && canonical === "Nee") {
-        kleur = "border-red-500 bg-red-50 text-red-900";
+        kleur = rood;
     } else if (
         (tone === "jaNeeOranje" || tone === "jaNee")
         && canonical === "Nee"
     ) {
-        kleur = tone === "jaNeeOranje"
-            ? "border-amber-500 bg-amber-50 text-amber-900"
-            : "border-red-500 bg-red-50 text-red-900";
-    } else if (canonical === "Onbekend") {
-        kleur = "border-amber-500 bg-amber-50 text-amber-900";
+        kleur = tone === "jaNeeOranje" ? oranje : rood;
+    } else if (canonical === "Onbekend" && tone) {
+        kleur = oranje;
     }
 
     return (
@@ -369,7 +379,7 @@ function OutdoorPlafondVloer({
                 <Keuze
                     value={positie.borenVloer}
                     options={PLUS_JA_NEE_ONBEKEND}
-                    tone="jaNeeOnbekend"
+                    tone="boren"
                     onChange={(borenVloer) => patch({ borenVloer })}
                 />
             </Veld>
@@ -377,7 +387,7 @@ function OutdoorPlafondVloer({
                 <Keuze
                     value={positie.vloerverwarming}
                     options={PLUS_JA_NEE_ONBEKEND}
-                    tone="jaNeeOnbekend"
+                    tone="vloerverwarming"
                     onChange={(vloerverwarming) => patch({ vloerverwarming })}
                 />
             </Veld>
@@ -645,7 +655,6 @@ function SchermKaart({
                     <Keuze
                         value={positie.mogelijk75}
                         options={PLUS_JA_NEE}
-                        tone="jaNee"
                         onChange={(mogelijk75) => patch({ mogelijk75 })}
                     />
                 </Veld>
@@ -804,10 +813,10 @@ function SchermGroep({
 }) {
     const label =
         variant === "etalage"
-            ? "etalagescherm"
+            ? "Etalagescherm"
             : variant === "tourniquet"
-                ? "tourniquetscherm"
-                : "indoor scherm";
+                ? "Tourniquetscherm"
+                : "Indoorscherm";
 
     return (
         <section className="space-y-3 break-before-page">
@@ -820,7 +829,7 @@ function SchermGroep({
                             ? plusIndoorLocatieLabel(
                                 scherm.locatieKey,
                                 scherm.locatieAnders
-                            ) || `Indoor scherm ${index + 1}`
+                            ) || `Indoorscherm ${index + 1}`
                             : `${label} ${index + 1}`
                     }
                     variant={variant}
@@ -965,38 +974,55 @@ export default function PlusIntakePlaatsbepaling({
             <WitRegel groot />
             <FotoVeld
                 workorderId={workorderId}
-                caption="Foto winkel — entree"
+                caption="Foto winkel - Entree"
                 url={data.fotoEntreeUrl}
                 onUrl={(fotoEntreeUrl) => set("fotoEntreeUrl", fotoEntreeUrl)}
             />
 
-            <SchermGroep
-                kop="1. Etalagescherm"
-                variant="etalage"
-                schermen={data.etalageSchermen}
-                workorderId={workorderId}
-                onChange={(etalageSchermen) =>
-                    set("etalageSchermen", etalageSchermen)
-                }
-            />
-            <SchermGroep
-                kop="2. Tourniquetscherm"
-                variant="tourniquet"
-                schermen={data.tourniquetSchermen}
-                workorderId={workorderId}
-                onChange={(tourniquetSchermen) =>
-                    set("tourniquetSchermen", tourniquetSchermen)
-                }
-            />
-            <SchermGroep
-                kop="3. Indoor schermen"
-                variant="indoor"
-                schermen={data.indoorSchermen}
-                workorderId={workorderId}
-                onChange={(indoorSchermen) =>
-                    set("indoorSchermen", indoorSchermen)
-                }
-            />
+            {(() => {
+                const object = (data.locatieObject || "").trim().toLowerCase();
+                const toonOutdoor =
+                    !object || object === "outdoor" || object === "beide";
+                const toonIndoor =
+                    !object || object === "indoor" || object === "beide";
+                return (
+                    <>
+                        {toonOutdoor ? (
+                            <SchermGroep
+                                kop="1. Etalagescherm"
+                                variant="etalage"
+                                schermen={data.etalageSchermen}
+                                workorderId={workorderId}
+                                onChange={(etalageSchermen) =>
+                                    set("etalageSchermen", etalageSchermen)
+                                }
+                            />
+                        ) : null}
+                        {toonOutdoor ? (
+                            <SchermGroep
+                                kop="2. Tourniquetscherm"
+                                variant="tourniquet"
+                                schermen={data.tourniquetSchermen}
+                                workorderId={workorderId}
+                                onChange={(tourniquetSchermen) =>
+                                    set("tourniquetSchermen", tourniquetSchermen)
+                                }
+                            />
+                        ) : null}
+                        {toonIndoor ? (
+                            <SchermGroep
+                                kop="3. Indoorscherm"
+                                variant="indoor"
+                                schermen={data.indoorSchermen}
+                                workorderId={workorderId}
+                                onChange={(indoorSchermen) =>
+                                    set("indoorSchermen", indoorSchermen)
+                                }
+                            />
+                        ) : null}
+                    </>
+                );
+            })()}
 
             <section className="space-y-2">
                 <Header>Plattegrond:</Header>

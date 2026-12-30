@@ -71,8 +71,14 @@ export const PLUS_OUTDOOR_BEUGEL = [
 
 export const PLUS_INDOOR_BEUGEL = [
     "Nee",
-    "Bestaande hergebruiken",
+    "Bestaand hergebruiken",
     "Wandbeugel (PFW 4500)",
+    "Plafondbeugel 150 (PUC 2515)",
+    "Plafondbeugel 300 (PUC 2530)",
+    "Themaframebeugel (oud schroefmodel)",
+    "Themaframebeugel (nieuw inhaakmodel)",
+    "H2000 verticaal hang (korte voet)",
+    "Paviljoen (als H2000 met voet)",
     "Anders",
 ] as const;
 
@@ -105,13 +111,13 @@ export const PLUS_JA_NEE = ["Ja", "Nee"] as const;
 export const PLUS_DEMONTAGE_INDOOR = [
     "Demontage gewenst",
     "Ondernemer demonteert zelf",
-    "N.v.t.",
+    "n.v.t.",
 ] as const;
 
 export const PLUS_AFVOER_INDOOR = [
     "Afvoeren gewenst",
     "Ondernemer voert zelf de schermen af",
-    "N.v.t.",
+    "n.v.t.",
 ] as const;
 
 export function isPlusAnders(value: string | null | undefined): boolean {
@@ -435,9 +441,20 @@ export function plusIntakeAantallen(data: PlusIntakeData): {
     indoor: number;
     totaal: number;
 } {
-    const etalage = (data.etalageSchermen || []).filter(plusPositieHeeftInhoud).length;
-    const tourniquet = (data.tourniquetSchermen || []).filter(plusPositieHeeftInhoud).length;
-    const indoor = (data.indoorSchermen || []).filter(plusPositieHeeftInhoud).length;
+    const object = (data.locatieObject || "").trim().toLowerCase();
+    const toonOutdoor =
+        !object || object === "outdoor" || object === "beide";
+    const toonIndoor =
+        !object || object === "indoor" || object === "beide";
+    const etalage = toonOutdoor
+        ? (data.etalageSchermen || []).filter(plusPositieHeeftInhoud).length
+        : 0;
+    const tourniquet = toonOutdoor
+        ? (data.tourniquetSchermen || []).filter(plusPositieHeeftInhoud).length
+        : 0;
+    const indoor = toonIndoor
+        ? (data.indoorSchermen || []).filter(plusPositieHeeftInhoud).length
+        : 0;
     return {
         etalage,
         tourniquet,
@@ -467,8 +484,13 @@ export function plusIntakeSamenvatting(
     data: PlusIntakeData
 ): PlusIntakeSamenvattingRij[] {
     const rijen: PlusIntakeSamenvattingRij[] = [];
+    const object = (data.locatieObject || "").trim().toLowerCase();
+    const toonOutdoor =
+        !object || object === "outdoor" || object === "beide";
+    const toonIndoor =
+        !object || object === "indoor" || object === "beide";
 
-    (data.etalageSchermen || []).forEach((p, i) => {
+    (toonOutdoor ? data.etalageSchermen || [] : []).forEach((p, i) => {
         if (!plusPositieHeeftInhoud(p)) return;
         rijen.push({
             type: "Etalage",
@@ -483,7 +505,7 @@ export function plusIntakeSamenvatting(
         });
     });
 
-    (data.tourniquetSchermen || []).forEach((p, i) => {
+    (toonOutdoor ? data.tourniquetSchermen || [] : []).forEach((p, i) => {
         if (!plusPositieHeeftInhoud(p)) return;
         rijen.push({
             type: "Tourniquet",
@@ -498,7 +520,7 @@ export function plusIntakeSamenvatting(
         });
     });
 
-    (data.indoorSchermen || []).forEach((p, i) => {
+    (toonIndoor ? data.indoorSchermen || [] : []).forEach((p, i) => {
         if (!plusPositieHeeftInhoud(p)) return;
         rijen.push({
             type: "Indoor",

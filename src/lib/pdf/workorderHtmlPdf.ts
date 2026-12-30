@@ -677,25 +677,36 @@ function plusIntakePdf(data:PlusIntakeData):string {
         data.uitgevoerdDoor ? row("Intake uitgevoerd door:", textAnswer(data.uitgevoerdDoor)) : "",
         data.contactpersoon ? row("Contactpersoon tijdens intake:", textAnswer(data.contactpersoon)) : "",
         data.datumIntake ? row("Datum intake:", textAnswer(data.datumIntake)) : "",
-        plusFotoRij("Foto winkel — entree", data.fotoEntreeUrl),
+        plusFotoRij("Foto winkel - Entree", data.fotoEntreeUrl),
     ].join("");
 
-    const etalage = plusSchermBlokken(
-        "Etalagescherm",
-        data.etalageSchermen || [],
-        true
-    );
-    const tourniquet = plusSchermBlokken(
-        "Tourniquetscherm",
-        data.tourniquetSchermen || [],
-        true
-    );
-    const indoor = plusSchermBlokken(
-        "Indoor scherm",
-        data.indoorSchermen || [],
-        false,
-        true
-    );
+    const object = (data.locatieObject || "").trim().toLowerCase();
+    const toonOutdoor =
+        !object || object === "outdoor" || object === "beide";
+    const toonIndoor =
+        !object || object === "indoor" || object === "beide";
+    const etalage = toonOutdoor
+        ? plusSchermBlokken(
+            "Etalagescherm",
+            data.etalageSchermen || [],
+            true
+        )
+        : "";
+    const tourniquet = toonOutdoor
+        ? plusSchermBlokken(
+            "Tourniquetscherm",
+            data.tourniquetSchermen || [],
+            true
+        )
+        : "";
+    const indoor = toonIndoor
+        ? plusSchermBlokken(
+            "Indoorscherm",
+            data.indoorSchermen || [],
+            false,
+            true
+        )
+        : "";
 
     if(!algemeen && !etalage && !tourniquet && !indoor){
         return "";
@@ -723,7 +734,7 @@ function plusIntakePdf(data:PlusIntakeData):string {
   </div>
   ${etalage ? `<div class="page-break"></div><div class="section-title">1. Etalagescherm</div>${etalage}` : ""}
   ${tourniquet ? `<div class="section-title">2. Tourniquetscherm</div>${tourniquet}` : ""}
-  ${indoor ? `<div class="section-title">3. Indoor schermen</div>${indoor}` : ""}
+  ${indoor ? `<div class="section-title">3. Indoorscherm</div>${indoor}` : ""}
   ${data.plattegrondUrl ? `<div class="section"><div class="section-title">Plattegrond</div><img src="${esc(data.plattegrondUrl)}" alt="Plattegrond" style="max-width:100%;border-radius:8px" /></div>` : ""}
   ${qaBlock("Totaal", `
       ${row("Ingevulde schermen:", textAnswer(String(a.totaal)))}
