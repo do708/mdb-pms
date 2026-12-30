@@ -568,7 +568,7 @@ function AanvraagFormulier(){
                 && mdbVoorraadKeuzes.length === 0
             ){
                 setFout(
-                    "Klik de producten aan die bij MDB op voorraad liggen."
+                    "Kies de producten uit de voorraadlijst."
                 );
                 return;
             }
