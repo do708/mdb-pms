@@ -293,6 +293,7 @@ export async function POST(
 
         const formData = await request.formData();
         const files = formData.getAll("photos").filter(isUploadFile);
+        const veldnaam = String(formData.get("caption") || "").trim();
 
         if (files.length === 0) {
             return NextResponse.json(
@@ -326,10 +327,9 @@ export async function POST(
                 console.warn("PHOTO COMPRESS FAILED", compressError);
             }
 
-            const filename = `${id}/${Date.now()}-${photoStorageName(
-                file.name || "foto",
-                extension
-            )}`;
+            const weergaveNaam = veldnaam || "foto";
+            const opslagNaam = photoStorageName(weergaveNaam, extension);
+            const filename = `${id}/${Date.now()}-${opslagNaam}`;
 
             const upload = await supabase.storage
                 .from("workorder-files")
@@ -353,7 +353,8 @@ export async function POST(
                 data: {
                     workorderId: id,
                     url,
-                    filename: file.name || null,
+                    filename: opslagNaam,
+                    caption: weergaveNaam,
                 },
             });
 

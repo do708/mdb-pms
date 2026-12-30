@@ -265,7 +265,8 @@ export async function archiveWorkorderToNas(workorderId: string) {
                     archiveNasPath: dest,
                 });
                 const preferred =
-                    photo.filename
+                    (photo.caption || "").trim()
+                    || photo.filename
                     || photo.url.split("/").filter(Boolean).pop()
                     || "foto.jpg";
 

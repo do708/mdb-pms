@@ -60,7 +60,6 @@ import {
     plusIntakeAantallen,
     plusIntakeSamenvatting,
     plusIndoorLocatieLabel,
-    plusPositieHeeftInhoud,
     type PlusIntakeData,
     type PlusSchermPositie,
 } from "@/lib/workorders/plusIntakePlaatsbepaling";
@@ -587,20 +586,31 @@ function textAnswer(
 
 function plusVraag(label:string, value:string):string {
     const antwoord = (value || "").trim();
+    if(!antwoord){
+        return "";
+    }
     return `<tr>
         <td class="q">${esc(label)}</td>
-        <td class="a">${antwoord ? textAnswer(antwoord) : `<span class="txt">—</span>`}</td>
+        <td class="a">${textAnswer(antwoord)}</td>
     </tr>`;
 }
 
 function plusFotoBlok(label:string, url:string):string {
-    if(!url){
-        return plusVraag(label, "—");
+    if(!(url || "").trim()){
+        return "";
     }
     return `<tr><td colspan="2">
       <div class="info-label">${esc(label)}</div>
       <img src="${esc(url)}" alt="${esc(label)}" style="max-height:280px;max-width:100%;width:100%;object-fit:contain;border-radius:8px;background:#f8fafc" />
     </td></tr>`;
+}
+
+function plusSectie(titel:string, rijen:string[]):string {
+    const inhoud = rijen.filter(Boolean);
+    if(inhoud.length === 0){
+        return "";
+    }
+    return `${plusKopRij(titel)}${inhoud.join("")}`;
 }
 
 function plusKeuze(
@@ -654,48 +664,51 @@ function plusPositieRows(
         ));
     }
 
-    vragen.push(plusKopRij("Situatie:"));
-    vragen.push(plusVraag(
-        "Bestaande situatie (is er al een scherm aanwezig?):",
-        bestaande
-    ));
-    if(variant === "tourniquet"){
-        vragen.push(plusVraag("Lexaan-element aanwezig?", p.lexaan));
-    }
-    vragen.push(plusVraag("Nieuwe situatie:", p.nieuwe));
-    if(variant === "etalage"){
-        vragen.push(plusVraag(
-            'Is het eventueel mogelijk om een 75" scherm in behuizing te monteren?',
-            p.mogelijk75
-        ));
-    }
-    vragen.push(plusVraag("Nieuwe beugel nodig?", beugel));
+    vragen.push(plusSectie("Situatie:", [
+        plusVraag(
+            "Bestaande situatie (is er al een scherm aanwezig?):",
+            bestaande
+        ),
+        variant === "tourniquet"
+            ? plusVraag("Lexaan-element aanwezig?", p.lexaan)
+            : "",
+        plusVraag("Nieuwe situatie:", p.nieuwe),
+        variant === "etalage"
+            ? plusVraag(
+                'Is het eventueel mogelijk om een 75" scherm in behuizing te monteren?',
+                p.mogelijk75
+            )
+            : "",
+        plusVraag("Nieuwe beugel nodig?", beugel),
+    ]));
 
     if(outdoor){
-        vragen.push(plusKopRij("Plafond / vloer:"));
-        vragen.push(plusVraag("Materiaal vloer:", vloer));
-        vragen.push(plusVraag("Boren in vloer toegestaan?", p.borenVloer));
-        vragen.push(plusVraag("Vloerverwarming aanwezig?", p.vloerverwarming));
-        vragen.push(plusVraag("Hoogte tot systeemplafond:", plusCm(p.hoogteSysteemPlafond)));
-        vragen.push(plusVraag("Hoogte tot bouwkundig plafond:", plusCm(p.hoogteBouwkundigPlafond)));
-        vragen.push(plusVraag("Materiaal bouwkundig plafond:", plafond));
-        vragen.push(plusVraag("Meerwerk:", meerwerkPlafond));
-        vragen.push(plusKopRij("Voorziening:"));
-        vragen.push(plusVraag("Vrije WCD aanwezig (binnen 3 meter)?", p.wcd));
-        if(p.wcd === "Nee"){
-            vragen.push(plusFotoBlok("Foto markering WCD", p.wcdFotoUrl));
-        }
-        vragen.push(plusVraag(
-            "Vrije netwerkaansluiting aanwezig (binnen 3 meter)?",
-            p.netwerk
-        ));
-        if(p.netwerk === "Nee"){
-            vragen.push(plusFotoBlok("Foto markering netwerk", p.netwerkFotoUrl));
-        }
-        vragen.push(plusVraag("Obstakels aanwezig op plaats van scherm?", p.obstakels));
-        if(p.obstakels === "Ja"){
-            vragen.push(plusFotoBlok("Foto obstakel", p.obstakelFotoUrl));
-        }
+        vragen.push(plusSectie("Plafond / vloer:", [
+            plusVraag("Materiaal vloer:", vloer),
+            plusVraag("Boren in vloer toegestaan?", p.borenVloer),
+            plusVraag("Vloerverwarming aanwezig?", p.vloerverwarming),
+            plusVraag("Hoogte tot systeemplafond:", plusCm(p.hoogteSysteemPlafond)),
+            plusVraag("Hoogte tot bouwkundig plafond:", plusCm(p.hoogteBouwkundigPlafond)),
+            plusVraag("Materiaal bouwkundig plafond:", plafond),
+            plusVraag("Meerwerk:", meerwerkPlafond),
+        ]));
+        vragen.push(plusSectie("Voorziening:", [
+            plusVraag("Vrije WCD aanwezig (binnen 3 meter)?", p.wcd),
+            p.wcd === "Nee"
+                ? plusFotoBlok(`Foto markering WCD —`, p.wcdFotoUrl)
+                : "",
+            plusVraag(
+                "Vrije netwerkaansluiting aanwezig (binnen 3 meter)?",
+                p.netwerk
+            ),
+            p.netwerk === "Nee"
+                ? plusFotoBlok("Foto markering netwerk", p.netwerkFotoUrl)
+                : "",
+            plusVraag("Obstakels aanwezig op plaats van scherm?", p.obstakels),
+            p.obstakels === "Ja"
+                ? plusFotoBlok("Foto obstakel", p.obstakelFotoUrl)
+                : "",
+        ]));
     } else {
         vragen.push(plusVraag("Demontage gewenst?", p.demontage));
         vragen.push(plusVraag("Afvoeren bestaande schermen gewenst?", p.afvoeren));
@@ -737,9 +750,6 @@ function plusSchermPaginas(
 ):string {
     return schermen
         .map((p, i)=>{
-            if(!plusPositieHeeftInhoud(p)){
-                return "";
-            }
             const naam = variant === "indoor"
                 ? plusIndoorLocatieLabel(p.locatieKey, p.locatieAnders)
                     || `Indoorscherm ${i + 1}`
@@ -754,9 +764,9 @@ function plusIntakePdf(data:PlusIntakeData):string {
     const samenvatting = plusIntakeSamenvatting(data);
     const heeftInhoud =
         Boolean(data.locatieObject || data.winkelnaam || data.adres)
-        || (data.etalageSchermen || []).some(plusPositieHeeftInhoud)
-        || (data.tourniquetSchermen || []).some(plusPositieHeeftInhoud)
-        || (data.indoorSchermen || []).some(plusPositieHeeftInhoud);
+        || (data.etalageSchermen || []).length > 0
+        || (data.tourniquetSchermen || []).length > 0
+        || (data.indoorSchermen || []).length > 0;
 
     if(!heeftInhoud){
         return "";
@@ -778,6 +788,14 @@ function plusIntakePdf(data:PlusIntakeData):string {
             : "",
     ].join("");
 
+    const opmerkingen = [
+        ...(toonOutdoor ? data.etalageSchermen || [] : []),
+        ...(toonOutdoor ? data.tourniquetSchermen || [] : []),
+        ...(toonIndoor ? data.indoorSchermen || [] : []),
+    ]
+        .map((p)=> (p.bijzonderheden || "").trim())
+        .filter(Boolean);
+
     const tabel = samenvatting.length
         ? dataTable(
             ["Type","Locatie","Bestaand","Nieuw","Beugel","Stroom","Netwerk"],
@@ -791,11 +809,11 @@ function plusIntakePdf(data:PlusIntakeData):string {
                 rij.netwerk || "—",
             ])
         )
-        : `<p style="font-size:10px;color:#64748b">Nog geen schermen ingevuld.</p>`;
+        : "";
 
     return `
   <div class="section">
-    <div class="section-title">Locatie-overzicht</div>
+    <div class="section-title">Locatiegegevens</div>
     <table class="qa">
       ${plusVraag("Winkelnummer:", data.winkelnummer)}
       ${plusVraag("Winkelnaam:", data.winkelnaam)}
@@ -813,18 +831,22 @@ function plusIntakePdf(data:PlusIntakeData):string {
     <div class="section-title">Overzicht</div>
     <table class="qa">
       ${plusVraag("Ingevulde schermen:", String(a.totaal))}
-      ${plusVraag("Etalagescherm:", String(a.etalage))}
-      ${plusVraag("Tourniquetscherm:", String(a.tourniquet))}
-      ${plusVraag("Indoorscherm:", String(a.indoor))}
+      ${a.etalage ? plusVraag("Etalagescherm:", String(a.etalage)) : ""}
+      ${a.tourniquet ? plusVraag("Tourniquetscherm:", String(a.tourniquet)) : ""}
+      ${a.indoor ? plusVraag("Indoorscherm:", String(a.indoor)) : ""}
     </table>
     ${plusFotoBlok("Plattegrond", data.plattegrondUrl)}
     ${tabel}
+    ${opmerkingen.length
+        ? `<div class="section-title" style="margin-top:14px">Opmerkingen</div>
+    <table class="qa">${opmerkingen.map((tekst)=>plusVraag("Opmerking:", tekst)).join("")}</table>`
+        : ""}
     <div class="section-title" style="margin-top:14px">Ondertekend door</div>
     <table class="qa">
       ${plusVraag("Naam CP:", data.naamCp)}
       ${data.handtekening
           ? `<tr><td colspan="2"><div class="info-label">Handtekening</div><img src="${esc(data.handtekening)}" alt="Handtekening" style="max-height:110px" /></td></tr>`
-          : plusVraag("Handtekening:", "—")}
+          : ""}
     </table>
   </div>
     `;
@@ -1600,6 +1622,13 @@ function generateHtml(
             data.formData
         );
 
+    const plusData = oplever.plusIntake;
+    const isPlusPdf = Boolean(
+        (plusData?.locatieObject || "").trim()
+        || (plusData?.etalageSchermen || []).length
+        || (plusData?.tourniquetSchermen || []).length
+        || (plusData?.indoorSchermen || []).length
+    );
 
     // Veilig uitlezen; oudere opleverdata heeft dit veld mogelijk niet.
     const opdrachtgever =
@@ -1807,7 +1836,7 @@ function generateHtml(
   </div>
 
   <!-- PROJECT + KLANT -->
-  ${(()=>{
+  ${isPlusPdf ? "" : (()=>{
         const alleMonteurs = uniqueNames(
             data.engineerName,
             ...(data.extraEngineerNames ?? []),
@@ -1879,7 +1908,7 @@ function generateHtml(
   </div>`;
     })()}
 
-  ${(()=>{
+  ${isPlusPdf ? "" : (()=>{
         const overzicht = werkzaamhedenOverzichtRijen(oplever);
         const snRijen = alleOpleverSerienummers(oplever);
         if(overzicht.length === 0 && snRijen.length === 0){
@@ -1917,7 +1946,7 @@ function generateHtml(
     })()}
 
   <!-- UREN -->
-  ${data.hours.length > 0 ? (()=>{
+  ${!isPlusPdf && data.hours.length > 0 ? (()=>{
         const hasTravel = data.hours.some((item)=>Number(item.travelTime));
         const hasKm = data.hours.some((item)=>Number(item.kilometers));
         const hasHotel = data.hours.some((item)=>item.hotel);
@@ -1951,7 +1980,7 @@ function generateHtml(
     })() : ""}
 
   <!-- HARDWARE -->
-  ${cardSection(
+  ${isPlusPdf ? "" : cardSection(
       "Hardware",
       dataTable(
           ["Naam","Merk","Model","Serienummer","Aantal","Locatie"],
@@ -1968,6 +1997,9 @@ function generateHtml(
 
   <!-- OPLEVERFORMULIER -->
   ${(() => {
+        if(isPlusPdf){
+            return plusIntakePdf(plusData);
+        }
         const fotos = veiligeFotos.length > 0 ? `
   <div class="section photos-page">
     <div class="section-title">Foto's van de installatie</div>

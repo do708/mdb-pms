@@ -66,21 +66,35 @@ async function verstuurWerkbonAchtergrond(id: string, herzien: boolean) {
     ).replace(/\/$/, "");
 
     let pdfBuffer: Buffer | null = null;
-    try {
-        const pdf = await generateWorkorderHtmlPdf(
+    let zipBuffer: Buffer | null = null;
+
+    const [pdfUitslag, zipUitslag] = await Promise.allSettled([
+        generateWorkorderHtmlPdf(
             mapWorkorderToHtmlPdfInput({
                 ...workorder,
                 status: "uitgevoerd",
             }),
             appUrl
-        );
-        pdfBuffer = Buffer.from(pdf);
+        ),
+        buildWorkorderPhotosZip(
+            zonderInstructieFotos(
+                workorder.photos ?? [],
+                workorder.werkInstructie
+            ).map((photo) => ({
+                id: photo.id,
+                url: photo.url,
+                filename: photo.filename,
+                caption: photo.caption,
+            }))
+        ),
+    ]);
 
+    if (pdfUitslag.status === "fulfilled") {
+        pdfBuffer = Buffer.from(pdfUitslag.value);
         await prisma.workorder.update({
             where: { id },
             data: { pdfGeneratedAt: new Date() },
         });
-
         try {
             await replaceGeneratedWorkorderPdf({
                 workorderId: id,
@@ -102,25 +116,20 @@ async function verstuurWerkbonAchtergrond(id: string, herzien: boolean) {
                 storageError
             );
         }
-    } catch (pdfError) {
-        console.error("WERKBON PDF MISLUKT (afronden gaat door)", pdfError);
+    } else {
+        console.error(
+            "WERKBON PDF MISLUKT (afronden gaat door)",
+            pdfUitslag.reason
+        );
     }
 
-    let zipBuffer: Buffer | null = null;
-    try {
-        zipBuffer = await buildWorkorderPhotosZip(
-            zonderInstructieFotos(
-                workorder.photos ?? [],
-                workorder.werkInstructie
-            ).map((photo) => ({
-                id: photo.id,
-                url: photo.url,
-                filename: photo.filename,
-                caption: photo.caption,
-            }))
+    if (zipUitslag.status === "fulfilled") {
+        zipBuffer = zipUitslag.value;
+    } else {
+        console.error(
+            "WERKBON FOTO-ZIP MISLUKT (afronden gaat door)",
+            zipUitslag.reason
         );
-    } catch (zipError) {
-        console.error("WERKBON FOTO-ZIP MISLUKT (afronden gaat door)", zipError);
     }
 
     try {
@@ -317,10 +326,12 @@ export async function POST(
             );
         }
 
-        after(() => {
-            void verstuurWerkbonAchtergrond(id, herzien).catch((error) => {
+        after(async () => {
+            try {
+                await verstuurWerkbonAchtergrond(id, herzien);
+            } catch (error) {
                 console.error("WERKBON NAZENDING MISLUKT", id, error);
-            });
+            }
         });
 
         return NextResponse.json({
