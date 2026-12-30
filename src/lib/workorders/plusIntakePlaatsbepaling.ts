@@ -305,9 +305,9 @@ export function emptyPlusIntakeData(): PlusIntakeData {
         plattegrondUrl: "",
         naamCp: "",
         handtekening: "",
-        etalageSchermen: [nieuwPlusScherm()],
-        tourniquetSchermen: [nieuwPlusScherm()],
-        indoorSchermen: [nieuwPlusScherm()],
+        etalageSchermen: [],
+        tourniquetSchermen: [],
+        indoorSchermen: [],
     };
 }
 
@@ -339,14 +339,21 @@ function mergeSchermLijst(
     rawList: unknown,
     legacy: unknown
 ): PlusSchermPositie[] {
-    if (Array.isArray(rawList) && rawList.length > 0) {
-        return rawList.map((item) => mergePositie(item));
+    if (Array.isArray(rawList)) {
+        const mapped = rawList.map((item) => mergePositie(item));
+        if (
+            mapped.length === 1
+            && !plusPositieHeeftInhoud(mapped[0])
+        ) {
+            return [];
+        }
+        return mapped;
     }
     const old = mergePositie(legacy);
     if (plusPositieHeeftInhoud(old)) {
         return [old];
     }
-    return [nieuwPlusScherm()];
+    return [];
 }
 
 export function mergePlusIntakeData(raw: unknown): PlusIntakeData {
@@ -366,11 +373,9 @@ export function mergePlusIntakeData(raw: unknown): PlusIntakeData {
     }
 
     const indoorSchermen =
-        Array.isArray(rec.indoorSchermen) && rec.indoorSchermen.length > 0
-            ? rec.indoorSchermen.map((item) => mergePositie(item))
-            : indoorFromRecord.length > 0
-                ? indoorFromRecord
-                : [nieuwPlusScherm()];
+        Array.isArray(rec.indoorSchermen)
+            ? mergeSchermLijst(rec.indoorSchermen, null)
+            : indoorFromRecord;
 
     const str = (key: string) =>
         typeof rec[key] === "string" ? (rec[key] as string) : "";

@@ -841,10 +841,27 @@ function SchermGroep({
                 ? "Tourniquetscherm"
                 : "Indoorscherm";
 
+    const knopKleur =
+        kleur === "geel"
+            ? "border-amber-400 bg-amber-100/80 text-amber-950"
+            : "border-pink-300 bg-pink-50/80 text-pink-900";
+
     return (
         <Sectie kleur={kleur}>
         <section className="space-y-3 break-before-page">
             <p className="text-base font-bold text-slate-900">{kop}</p>
+            <button
+                type="button"
+                onClick={() => onChange([...schermen, nieuwPlusScherm()])}
+                className={`w-full rounded-lg border-2 border-dashed px-3 py-3 text-sm font-semibold ${knopKleur}`}
+            >
+                + Voeg {label} toe
+            </button>
+            {schermen.length === 0 ? (
+                <p className="text-sm text-slate-600">
+                    Nog geen {label.toLowerCase()} toegevoegd. Alleen toevoegen als dit scherm van toepassing is.
+                </p>
+            ) : null}
             {schermen.map((scherm, index) => (
                 <SchermKaart
                     key={scherm.id || index}
@@ -859,7 +876,7 @@ function SchermGroep({
                     variant={variant}
                     positie={scherm}
                     workorderId={workorderId}
-                    kanVerwijderen={schermen.length > 1}
+                    kanVerwijderen
                     onChange={(next) =>
                         onChange(
                             schermen.map((item, i) =>
@@ -872,13 +889,6 @@ function SchermGroep({
                     }
                 />
             ))}
-            <button
-                type="button"
-                onClick={() => onChange([...schermen, nieuwPlusScherm()])}
-                className="w-full rounded-lg border-2 border-dashed border-pink-300 bg-pink-50/60 px-3 py-2.5 text-sm font-semibold text-pink-800"
-            >
-                + Voeg {label} toe
-            </button>
         </section>
         </Sectie>
     );
@@ -976,39 +986,6 @@ export default function PlusIntakePlaatsbepaling({
                     }
                 />
             </Veld>
-            <WitRegel />
-            <label className="text-xs text-slate-600 block">
-                Intake uitgevoerd door:
-                <input
-                    value={data.uitgevoerdDoor}
-                    onChange={(e) => set("uitgevoerdDoor", e.target.value)}
-                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
-                />
-            </label>
-            <label className="text-xs text-slate-600 block">
-                Contactpersoon tijdens intake:
-                <input
-                    value={data.contactpersoon}
-                    onChange={(e) => set("contactpersoon", e.target.value)}
-                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
-                />
-            </label>
-            <label className="text-xs text-slate-600 block">
-                Datum intake:
-                <input
-                    type="date"
-                    value={data.datumIntake}
-                    onChange={(e) => set("datumIntake", e.target.value)}
-                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
-                />
-            </label>
-            <WitRegel groot />
-            <FotoVeld
-                workorderId={workorderId}
-                caption="Foto winkel - Entree"
-                url={data.fotoEntreeUrl}
-                onUrl={(fotoEntreeUrl) => set("fotoEntreeUrl", fotoEntreeUrl)}
-            />
         </Sectie>
 
             {!heeftLocatie ? (
@@ -1053,7 +1030,46 @@ export default function PlusIntakePlaatsbepaling({
                                 }
                             />
                         ) : null}
+            </>
+            )}
 
+        <Sectie kleur="blauw">
+            <label className="text-xs text-slate-600 block">
+                Intake uitgevoerd door:
+                <input
+                    value={data.uitgevoerdDoor}
+                    onChange={(e) => set("uitgevoerdDoor", e.target.value)}
+                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
+                />
+            </label>
+            <label className="text-xs text-slate-600 block">
+                Contactpersoon tijdens intake:
+                <input
+                    value={data.contactpersoon}
+                    onChange={(e) => set("contactpersoon", e.target.value)}
+                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
+                />
+            </label>
+            <label className="text-xs text-slate-600 block">
+                Datum intake:
+                <input
+                    type="date"
+                    value={data.datumIntake}
+                    onChange={(e) => set("datumIntake", e.target.value)}
+                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
+                />
+            </label>
+            <WitRegel groot />
+            <FotoVeld
+                workorderId={workorderId}
+                caption="Foto winkel - Entree"
+                url={data.fotoEntreeUrl}
+                onUrl={(fotoEntreeUrl) => set("fotoEntreeUrl", fotoEntreeUrl)}
+            />
+        </Sectie>
+
+            {heeftLocatie ? (
+            <>
             <section className="space-y-2">
                 <Header>Plattegrond:</Header>
                 <FotoVeld
@@ -1141,7 +1157,7 @@ export default function PlusIntakePlaatsbepaling({
                 </button>
             ) : null}
             </>
-            )}
+            ) : null}
         </div>
     );
 }
