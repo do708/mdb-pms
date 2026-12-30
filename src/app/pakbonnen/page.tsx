@@ -13,6 +13,10 @@ import {
     specInputClassName,
     specSelectClassName,
 } from "@/components/ui/SpecLayout";
+import PakbonScanReviewDialog, {
+    reviewItemsFromScan,
+    type PakbonReviewItem,
+} from "@/components/pakbon/PakbonScanReviewDialog";
 import VoorraadAfdruk from "@/components/voorraad/VoorraadAfdruk";
 import VoorraadKlantShell from "@/components/voorraad/VoorraadKlantShell";
 import type { VoorraadPakbonDto } from "@/components/voorraad/PakbonnenBlok";
@@ -68,6 +72,13 @@ export default function PakbonnenPage() {
     const [pakbonnen, setPakbonnen] = useState<VoorraadPakbonDto[]>([]);
     const [countedAt, setCountedAt] = useState<string | null>(null);
     const [voorraadLaden, setVoorraadLaden] = useState(false);
+    const [reviewOpen, setReviewOpen] = useState(false);
+    const [reviewPakbonId, setReviewPakbonId] = useState<string | null>(null);
+    const [reviewCustomerId, setReviewCustomerId] = useState("");
+    const [reviewPakbonNaam, setReviewPakbonNaam] = useState("");
+    const [reviewWarning, setReviewWarning] = useState("");
+    const [reviewError, setReviewError] = useState("");
+    const [reviewItems, setReviewItems] = useState<PakbonReviewItem[]>([]);
 
     async function laadLijst() {
         const response = await fetch("/api/pakbonnen");
@@ -142,12 +153,16 @@ export default function PakbonnenPage() {
             if (!response.ok) {
                 return {
                     added: 0,
+                    found: 0,
+                    items: [],
                     warning: data.error || "Scannen mislukt",
                 };
             }
             return {
                 added: Number(data.scan?.added) || 0,
+                found: Number(data.scan?.found) || 0,
                 warning: String(data.scan?.warning || ""),
+                items: Array.isArray(data.scan?.items) ? data.scan.items : [],
             };
         } catch (err) {
             window.clearTimeout(timer);
@@ -155,10 +170,84 @@ export default function PakbonnenPage() {
                 err instanceof DOMException && err.name === "AbortError";
             return {
                 added: 0,
+                found: 0,
+                items: [],
                 warning: aborted
                     ? "Scannen duurde te lang. De pakbon is opgeslagen; probeer opnieuw te scannen of voeg de artikelen handmatig toe."
                     : "Scannen mislukt",
             };
+        }
+    }
+
+    function openReview(input: {
+        pakbonId: string;
+        customerId: string;
+        pakbonNaam: string;
+        warning: string;
+        items: Array<{
+            articleCode?: string;
+            brand?: string;
+            type?: string;
+            serialNumber?: string;
+            description?: string;
+            quantity?: number;
+        }>;
+    }) {
+        setReviewPakbonId(input.pakbonId);
+        setReviewCustomerId(input.customerId);
+        setReviewPakbonNaam(input.pakbonNaam);
+        setReviewWarning(input.warning);
+        setReviewError("");
+        setReviewItems(reviewItemsFromScan(input.items));
+        setReviewOpen(true);
+        setLaatstePakbonId(input.pakbonId);
+        setCustomerId(input.customerId);
+    }
+
+    async function voegReviewToe() {
+        if (!reviewPakbonId || !reviewCustomerId) return;
+        setBusy(true);
+        setError("");
+        setReviewError("");
+        try {
+            const response = await fetch(`/api/pakbonnen/${reviewPakbonId}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    customerId: reviewCustomerId,
+                    apply: true,
+                    items: reviewItems.map((item) => ({
+                        articleCode: item.articleCode,
+                        brand: item.brand,
+                        type: item.type,
+                        serialNumber: item.serialNumber,
+                        description: item.description,
+                        quantity: item.serialNumber.trim() ? 1 : item.quantity,
+                    })),
+                }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                setReviewError(data.error || "Toevoegen mislukt");
+                return;
+            }
+            const added = Number(data.scan?.added) || 0;
+            setOk(
+                added > 0
+                    ? `${added} artikel${added === 1 ? "" : "en"} op de voorraadlijst gezet.`
+                    : data.scan?.warning
+                      || "Geen artikelen toegevoegd."
+            );
+            setReviewOpen(false);
+            setReviewPakbonId(null);
+            setReviewItems([]);
+            setReviewWarning("");
+            await laadLijst();
+            await laadVoorraad(reviewCustomerId);
+        } catch {
+            setReviewError("Toevoegen mislukt");
+        } finally {
+            setBusy(false);
         }
     }
 
@@ -193,17 +282,22 @@ export default function PakbonnenPage() {
                 return;
             }
 
-            const added = Number(data.scan?.added) || 0;
+            const items = Array.isArray(data.scan?.items) ? data.scan.items : [];
             setOk(
-                added > 0
-                    ? `Pakbon gekoppeld aan ${gekozenKlant?.name || "de opdrachtgever"}. ${added} artikel${added === 1 ? "" : "en"} op de voorraadlijst gezet.`
-                    : `Pakbon gekoppeld aan ${gekozenKlant?.name || "de opdrachtgever"}. ${data.scan?.warning || "Voeg de artikelen hieronder toe."}`
+                `Pakbon gekoppeld aan ${gekozenKlant?.name || "de opdrachtgever"}. Controleer de artikelen voordat ze op de voorraadlijst komen.`
             );
             setProject("");
             setLaatstePakbonId(actievePakbonId);
             setActievePakbonId(null);
             await laadLijst();
             await laadVoorraad(customerId);
+            openReview({
+                pakbonId: actievePakbonId,
+                customerId,
+                pakbonNaam: "Gekoppelde pakbon",
+                warning: String(data.scan?.warning || ""),
+                items,
+            });
         } catch {
             setError("Koppelen mislukt");
         } finally {
@@ -248,6 +342,7 @@ export default function PakbonnenPage() {
             }
 
             const pakbonId = String(data.pakbonId || "");
+            const pakbonNaam = file.name;
             setFile(null);
             setProject("");
             setLaatstePakbonId(pakbonId || null);
@@ -256,19 +351,26 @@ export default function PakbonnenPage() {
             setFase("scan");
             const scan = pakbonId
                 ? await scanPakbon(pakbonId, customerId)
-                : { added: 0, warning: "Pakbon-id ontbreekt" };
-            const added = scan.added;
-            if (added > 0) {
-                setOk(
-                    `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. ${added} artikel${added === 1 ? "" : "en"} automatisch op de voorraadlijst gezet.`
-                );
-            } else {
-                setOk(
-                    `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. ${scan.warning || "Voeg de artikelen hieronder toe."}`
-                );
-            }
+                : {
+                      added: 0,
+                      found: 0,
+                      items: [],
+                      warning: "Pakbon-id ontbreekt",
+                  };
+            setOk(
+                `Pakbon opgeslagen bij ${gekozenKlant?.name || "de opdrachtgever"}. Controleer de artikelen voordat ze op de voorraadlijst komen.`
+            );
             await laadLijst();
             await laadVoorraad(customerId);
+            if (pakbonId) {
+                openReview({
+                    pakbonId,
+                    customerId,
+                    pakbonNaam,
+                    warning: scan.warning,
+                    items: scan.items,
+                });
+            }
         } catch (err) {
             const aborted =
                 err instanceof DOMException && err.name === "AbortError";
@@ -440,7 +542,7 @@ export default function PakbonnenPage() {
             <div className="print:hidden space-y-6">
             <PageHeader
                 title="Pakbon uploaden"
-                subtitle="Koppel de pakbon aan een opdrachtgever en een project. De scanner zet merk, type en serienummers automatisch op de voorraadlijst."
+                subtitle="Koppel de pakbon aan een opdrachtgever en een project. Na het scannen controleer je de artikelen en serienummers, daarna zet je ze op de voorraadlijst."
             />
 
             <SpecPanel title="Opdrachtgever" tone="slate">
@@ -493,7 +595,7 @@ export default function PakbonnenPage() {
                     </p>
                     <p className="text-xs text-slate-500 mt-1">
                         PDF of foto. Kies de opdrachtgever, vul het project in
-                        en het systeem scant de artikelen.
+                        en controleer daarna de gescande artikelen.
                     </p>
                     {file ? (
                         <p className="text-sm text-sky-800 mt-3 font-medium">
@@ -632,6 +734,15 @@ export default function PakbonnenPage() {
                 {ok ? (
                     <p className="text-sm text-emerald-700">{ok}</p>
                 ) : null}
+                {reviewPakbonId && !reviewOpen ? (
+                    <button
+                        type="button"
+                        onClick={() => setReviewOpen(true)}
+                        className="text-sm font-semibold text-sky-700"
+                    >
+                        Artikelen controleren
+                    </button>
+                ) : null}
                 <button
                     type="button"
                     onClick={() => void opslaan()}
@@ -641,8 +752,10 @@ export default function PakbonnenPage() {
                     {busy
                         ? fase === "scan"
                             ? "Scannen…"
-                            : "Uploaden…"
-                        : "Uploaden, scannen en op voorraad zetten"}
+                            : fase === "upload"
+                              ? "Uploaden…"
+                              : "Bezig…"
+                        : "Uploaden en scannen"}
                 </button>
             </SpecPageCard>
 
@@ -768,20 +881,22 @@ export default function PakbonnenPage() {
                                                                 pakbon.id,
                                                                 pakbon.customerId!
                                                             );
-                                                        if (scan.added > 0) {
-                                                            setOk(
-                                                                `${scan.added} artikel${scan.added === 1 ? "" : "en"} op de voorraadlijst gezet.`
-                                                            );
-                                                        } else {
-                                                            setError(
-                                                                scan.warning
-                                                                || "Geen artikelen herkend."
-                                                            );
-                                                        }
+                                                        setOk(
+                                                            "Controleer de artikelen voordat ze op de voorraadlijst komen."
+                                                        );
                                                         await laadLijst();
                                                         await laadVoorraad(
                                                             pakbon.customerId!
                                                         );
+                                                        openReview({
+                                                            pakbonId: pakbon.id,
+                                                            customerId:
+                                                                pakbon.customerId!,
+                                                            pakbonNaam: naam,
+                                                            warning:
+                                                                scan.warning,
+                                                            items: scan.items,
+                                                        });
                                                         setBusy(false);
                                                         setFase("");
                                                     })();
@@ -829,6 +944,23 @@ export default function PakbonnenPage() {
                     items={voorraad}
                 />
             ) : null}
+            <PakbonScanReviewDialog
+                open={reviewOpen}
+                pakbonNaam={reviewPakbonNaam}
+                warning={reviewWarning}
+                error={reviewError}
+                items={reviewItems}
+                busy={busy}
+                onChange={setReviewItems}
+                onClose={() => {
+                    if (busy) return;
+                    setReviewOpen(false);
+                    setOk(
+                        "Pakbon opgeslagen. Controleer de artikelen of voeg ze hieronder handmatig toe."
+                    );
+                }}
+                onConfirm={() => void voegReviewToe()}
+            />
         </PageShell>
     );
 }

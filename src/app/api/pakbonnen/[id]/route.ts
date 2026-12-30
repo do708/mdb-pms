@@ -9,7 +9,11 @@ import {
 } from "@/lib/documents/attachPakbon";
 import { deletePakbonFromNas } from "@/lib/documents/pakbonStorage";
 import { servePakbonFile } from "@/lib/documents/servePakbon";
-import { scanStoredPakbon } from "@/lib/pakbon/scanPakbon";
+import {
+    applyConfirmedPakbonItems,
+    normalizePakbonItems,
+    previewStoredPakbon,
+} from "@/lib/pakbon/scanPakbon";
 import { VOORRAAD_EDIT_ROLES } from "@/lib/voorraad/roles";
 
 export const runtime = "nodejs";
@@ -150,6 +154,8 @@ export async function PATCH(
             customerId?: unknown;
             project?: unknown;
             scan?: unknown;
+            apply?: unknown;
+            items?: unknown;
         };
         const idsRaw = Array.isArray(body.workorderIds)
             ? body.workorderIds.filter((value): value is string =>
@@ -162,8 +168,9 @@ export async function PATCH(
         const project =
             typeof body.project === "string" ? body.project.trim() : "";
         const scan = body.scan === true;
+        const apply = body.apply === true;
 
-        if (!customerId && workorderIds.length === 0 && !project && !scan) {
+        if (!customerId && workorderIds.length === 0 && !project && !scan && !apply) {
             return NextResponse.json(
                 { error: "Kies een opdrachtgever of minstens één klus" },
                 { status: 400 }
@@ -237,12 +244,31 @@ export async function PATCH(
         }
 
         let scanResult = null;
-        if (scan && nextCustomerId) {
+        if (apply && nextCustomerId) {
             try {
-                scanResult = await scanStoredPakbon({
+                scanResult = await applyConfirmedPakbonItems({
                     pakbonId: id,
                     customerId: nextCustomerId,
                     userId: guard.user.id,
+                    items: normalizePakbonItems(body.items),
+                });
+            } catch (error) {
+                console.error("PAKBON TOEVOEGEN", error);
+                scanResult = {
+                    added: 0,
+                    skipped: 0,
+                    found: 0,
+                    projectHint: "",
+                    items: [],
+                    warning:
+                        "Artikelen toevoegen mislukt. Probeer het opnieuw of voeg ze handmatig toe.",
+                };
+            }
+        } else if (scan && nextCustomerId) {
+            try {
+                scanResult = await previewStoredPakbon({
+                    pakbonId: id,
+                    customerId: nextCustomerId,
                 });
             } catch (error) {
                 console.error("PAKBON KOPPELEN SCAN", error);

@@ -17,6 +17,10 @@ export type PakbonScanResult = {
     warning: string;
 };
 
+function trim(value: unknown): string {
+    return typeof value === "string" ? value.trim() : "";
+}
+
 function groupKey(item: ScannedArtikel): string {
     return [
         item.brand.toLowerCase(),
@@ -24,6 +28,35 @@ function groupKey(item: ScannedArtikel): string {
         item.articleCode.toLowerCase(),
         item.serialNumber ? "sn" : "bulk",
     ].join("|");
+}
+
+export function normalizePakbonItems(raw: unknown): ScannedArtikel[] {
+    if (!Array.isArray(raw)) return [];
+    const items: ScannedArtikel[] = [];
+    for (const row of raw) {
+        if (!row || typeof row !== "object") continue;
+        const data = row as Record<string, unknown>;
+        const serialNumber = trim(data.serialNumber);
+        const quantityRaw = Number(data.quantity);
+        const quantity = serialNumber
+            ? 1
+            : Number.isFinite(quantityRaw) && quantityRaw > 0
+              ? Math.round(quantityRaw)
+              : 1;
+        const item: ScannedArtikel = {
+            brand: trim(data.brand),
+            type: trim(data.type),
+            articleCode: trim(data.articleCode),
+            serialNumber,
+            quantity,
+            description: trim(data.description),
+        };
+        if (!item.brand && !item.type && !item.articleCode && !item.description) {
+            continue;
+        }
+        items.push(item);
+    }
+    return items;
 }
 
 export async function scanPakbonBuffer(
@@ -39,59 +72,54 @@ export async function scanPakbonBuffer(
     };
 }
 
-export async function applyPakbonScanToStock(input: {
+async function loadStoredPakbon(pakbonId: string, customerId: string) {
+    return prisma.pakbon.findFirst({
+        where: { id: pakbonId, customerId },
+        select: {
+            url: true,
+            contentType: true,
+            originalName: true,
+            filename: true,
+            project: true,
+        },
+    });
+}
+
+async function rememberProjectHint(pakbonId: string, projectHint: string) {
+    if (!projectHint) return;
+    const pakbon = await prisma.pakbon.findUnique({
+        where: { id: pakbonId },
+        select: { project: true },
+    });
+    if (pakbon && !(pakbon.project || "").trim()) {
+        await prisma.pakbon.update({
+            where: { id: pakbonId },
+            data: { project: projectHint },
+        });
+    }
+}
+
+export async function applyConfirmedPakbonItems(input: {
     pakbonId: string;
     customerId: string;
     userId: string;
-    buffer: Buffer;
-    contentType: string;
-    filename: string;
+    items: ScannedArtikel[];
+    projectHint?: string;
 }): Promise<PakbonScanResult> {
-    let scanned: { text: string; items: ScannedArtikel[]; projectHint: string };
-    try {
-        scanned = await withTimeout(
-            scanPakbonBuffer(
-                input.buffer,
-                input.contentType,
-                input.filename
-            ),
-            100_000,
-            "Pakbon scannen"
-        );
-    } catch (error) {
-        console.error("PAKBON SCAN", error);
+    const items = normalizePakbonItems(input.items);
+    if (input.projectHint) {
+        await rememberProjectHint(input.pakbonId, input.projectHint);
+    }
+
+    if (items.length === 0) {
         return {
             added: 0,
             skipped: 0,
             found: 0,
-            projectHint: "",
-            items: [],
-            warning: "Pakbon scannen mislukt. Voeg de artikelen handmatig toe.",
-        };
-    }
-
-    if (scanned.projectHint) {
-        const pakbon = await prisma.pakbon.findUnique({
-            where: { id: input.pakbonId },
-            select: { project: true },
-        });
-        if (pakbon && !(pakbon.project || "").trim()) {
-            await prisma.pakbon.update({
-                where: { id: input.pakbonId },
-                data: { project: scanned.projectHint },
-            });
-        }
-    }
-
-    if (scanned.items.length === 0) {
-        return {
-            added: 0,
-            skipped: 0,
-            found: 0,
-            projectHint: scanned.projectHint,
+            projectHint: input.projectHint || "",
             items: [],
             warning:
-                "Geen artikelen herkend op de pakbon. Voeg ze hieronder handmatig toe.",
+                "Geen artikelen om toe te voegen. Controleer de lijst of voeg ze handmatig toe.",
         };
     }
 
@@ -121,7 +149,7 @@ export async function applyPakbonScanToStock(input: {
             )
     );
 
-    const pending = scanned.items.filter((item) => {
+    const pending = items.filter((item) => {
         if (item.serialNumber) {
             return !existingSerials.has(item.serialNumber.trim().toLowerCase());
         }
@@ -136,10 +164,10 @@ export async function applyPakbonScanToStock(input: {
     if (pending.length === 0) {
         return {
             added: 0,
-            skipped: scanned.items.length,
-            found: scanned.items.length,
-            projectHint: scanned.projectHint,
-            items: scanned.items,
+            skipped: items.length,
+            found: items.length,
+            projectHint: input.projectHint || "",
+            items,
             warning: "Artikelen van deze pakbon stonden al op de lijst.",
         };
     }
@@ -189,9 +217,9 @@ export async function applyPakbonScanToStock(input: {
     return {
         added,
         skipped,
-        found: scanned.items.length,
-        projectHint: scanned.projectHint,
-        items: scanned.items,
+        found: items.length,
+        projectHint: input.projectHint || "",
+        items,
         warning:
             added === 0
                 ? "Artikelen stonden al op de lijst of konden niet worden toegevoegd."
@@ -199,20 +227,11 @@ export async function applyPakbonScanToStock(input: {
     };
 }
 
-export async function scanStoredPakbon(input: {
+export async function previewStoredPakbon(input: {
     pakbonId: string;
     customerId: string;
-    userId: string;
 }): Promise<PakbonScanResult> {
-    const pakbon = await prisma.pakbon.findFirst({
-        where: { id: input.pakbonId, customerId: input.customerId },
-        select: {
-            url: true,
-            contentType: true,
-            originalName: true,
-            filename: true,
-        },
-    });
+    const pakbon = await loadStoredPakbon(input.pakbonId, input.customerId);
     if (!pakbon) {
         return {
             added: 0,
@@ -224,13 +243,111 @@ export async function scanStoredPakbon(input: {
         };
     }
 
-    const buffer = await downloadPakbonFromNas(pakbon.url);
-    return applyPakbonScanToStock({
+    let scanned: { text: string; items: ScannedArtikel[]; projectHint: string };
+    try {
+        const buffer = await downloadPakbonFromNas(pakbon.url);
+        scanned = await withTimeout(
+            scanPakbonBuffer(
+                buffer,
+                pakbon.contentType || "",
+                pakbon.originalName || pakbon.filename || "pakbon"
+            ),
+            100_000,
+            "Pakbon scannen"
+        );
+    } catch (error) {
+        console.error("PAKBON SCAN", error);
+        return {
+            added: 0,
+            skipped: 0,
+            found: 0,
+            projectHint: "",
+            items: [],
+            warning: "Pakbon scannen mislukt. Voeg de artikelen handmatig toe.",
+        };
+    }
+
+    await rememberProjectHint(input.pakbonId, scanned.projectHint);
+
+    if (scanned.items.length === 0) {
+        return {
+            added: 0,
+            skipped: 0,
+            found: 0,
+            projectHint: scanned.projectHint,
+            items: [],
+            warning:
+                "Geen artikelen herkend op de pakbon. Voeg ze hieronder handmatig toe.",
+        };
+    }
+
+    return {
+        added: 0,
+        skipped: 0,
+        found: scanned.items.length,
+        projectHint: scanned.projectHint,
+        items: scanned.items,
+        warning: "",
+    };
+}
+
+export async function applyPakbonScanToStock(input: {
+    pakbonId: string;
+    customerId: string;
+    userId: string;
+    buffer: Buffer;
+    contentType: string;
+    filename: string;
+}): Promise<PakbonScanResult> {
+    let scanned: { text: string; items: ScannedArtikel[]; projectHint: string };
+    try {
+        scanned = await withTimeout(
+            scanPakbonBuffer(
+                input.buffer,
+                input.contentType,
+                input.filename
+            ),
+            100_000,
+            "Pakbon scannen"
+        );
+    } catch (error) {
+        console.error("PAKBON SCAN", error);
+        return {
+            added: 0,
+            skipped: 0,
+            found: 0,
+            projectHint: "",
+            items: [],
+            warning: "Pakbon scannen mislukt. Voeg de artikelen handmatig toe.",
+        };
+    }
+
+    return applyConfirmedPakbonItems({
         pakbonId: input.pakbonId,
         customerId: input.customerId,
         userId: input.userId,
-        buffer,
-        contentType: pakbon.contentType || "",
-        filename: pakbon.originalName || pakbon.filename || "pakbon",
+        items: scanned.items,
+        projectHint: scanned.projectHint,
+    });
+}
+
+export async function scanStoredPakbon(input: {
+    pakbonId: string;
+    customerId: string;
+    userId: string;
+}): Promise<PakbonScanResult> {
+    const preview = await previewStoredPakbon({
+        pakbonId: input.pakbonId,
+        customerId: input.customerId,
+    });
+    if (preview.items.length === 0) {
+        return preview;
+    }
+    return applyConfirmedPakbonItems({
+        pakbonId: input.pakbonId,
+        customerId: input.customerId,
+        userId: input.userId,
+        items: preview.items,
+        projectHint: preview.projectHint,
     });
 }
