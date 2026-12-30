@@ -72,7 +72,10 @@ export function werkbonAfrondControle(input: {
         warnings.push("Handtekening van de opdrachtgever ontbreekt.");
     }
 
-    if ((input.photoCount ?? 0) === 0) {
+    if (
+        (input.photoCount ?? 0) === 0
+        && !heeftModule(input.modules, "plus_intake")
+    ) {
         warnings.push("Er zijn nog geen foto's toegevoegd.");
     }
 

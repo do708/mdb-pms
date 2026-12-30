@@ -930,17 +930,6 @@ async function completeWorkorder(){
 
     }
 
-    let photoCount = 0;
-    try {
-        const photoRes = await fetch(`/api/workorders/${id}/photos`);
-        const photoData = await photoRes.json();
-        if (Array.isArray(photoData.photos)) {
-            photoCount = photoData.photos.length;
-        }
-    } catch {
-        photoCount = 0;
-    }
-
     const afrondCheck = werkbonAfrondControle({
         opleverData,
         modules: opleverModules,
@@ -950,9 +939,15 @@ async function completeWorkorder(){
         extraEngineerNames: (workorder?.extraEngineers ?? [])
             .map((extra)=>extra.user?.name)
             .filter((naam):naam is string => Boolean(naam && naam.trim())),
-        signatureUrl: opleverData?.afronding.handtekening ?? null,
-        signedBy: opleverData?.afronding.contactpersoon ?? null,
-        photoCount,
+        signatureUrl:
+            opleverData?.afronding.handtekening
+            || opleverData?.plusIntake?.handtekening
+            || null,
+        signedBy:
+            opleverData?.afronding.contactpersoon
+            || opleverData?.plusIntake?.naamCp
+            || null,
+        photoCount: 0,
     });
 
     if (afrondCheck.errors.length > 0) {
@@ -990,88 +985,29 @@ async function completeWorkorder(){
     setSaving(true);
 
     try {
-
-
-        // Eerst de laatst ingevulde opleverdata opslaan, zodat de PDF de
-        // actuele gegevens bevat.
-        await fetch(
-            `/api/workorders/${id}`,
+        const completeResponse = await fetch(
+            `/api/workorders/${id}/complete`,
             {
-                method:"PUT",
-                headers:{
-                    "Content-Type":"application/json"
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
                 },
-                body:JSON.stringify({
-                    description:notes,
-                    formData:{
-                                ...(opleverData ?? {}),
-                                klaarzetMateriaal:materiaal
-                            }
-                })
+                body: JSON.stringify({
+                    description: notes,
+                    formData: {
+                        ...(opleverData ?? {}),
+                        klaarzetMateriaal: materiaal,
+                    },
+                }),
             }
         );
 
-
-        const completeResponse =
-            await fetch(
-
-                `/api/workorders/${id}/complete`,
-
-                {
-
-                    method:"POST"
-
-                }
-
-            );
-
-
-
-
-
-        if(!completeResponse.ok){
-
-
-            alert(
-                "Opdracht versturen mislukt"
-            );
-
-
+        if (!completeResponse.ok) {
+            alert("Opdracht versturen mislukt");
             return;
-
         }
 
-
-
-
-
-
-
-        // De PDF is "mooi meegenomen": kantoor heeft de melding al via de
-        // complete-stap hierboven. Lukt de PDF niet, dan negeren we dat stil -
-        // de monteur krijgt daar geen foutmelding over.
-        try {
-
-            await fetch(
-                `/api/workorders/${id}/generate-pdf`,
-                {
-                    method:"POST"
-                }
-            );
-
-        } catch(pdfError){
-
-            console.error("PDF genereren mislukt (genegeerd):", pdfError);
-
-        }
-
-
-
-        setStatus(
-
-            "uitgevoerd"
-
-        );
+        setStatus("uitgevoerd");
 
 
         // Bedankscherm tonen; na 5 seconden automatisch terug naar het
