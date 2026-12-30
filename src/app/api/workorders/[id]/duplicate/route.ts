@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { scheduleWorkorderNasLayout } from "@/lib/nas/workorderNasLayout";
 
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
@@ -144,6 +145,8 @@ export async function POST(
         } catch (travelError) {
             console.error("DUPLICATE WORKORDER TRAVEL ERROR", travelError);
         }
+
+        scheduleWorkorderNasLayout(created.id);
 
         return NextResponse.json(created, { status: 201 });
     } catch (error) {

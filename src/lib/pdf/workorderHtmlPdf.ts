@@ -1,3 +1,5 @@
+import { downloadStoredFileFromUrl } from "@/lib/attachments/storage";
+import { nasPathFromStored } from "@/lib/nas/synologyConfig";
 import { launchBrowserForPdf } from "@/lib/pdf/launchBrowserForPdf";
 import { generateOpleverPdf } from "@/lib/pdf/opleverPdf";
 import { mdbLogoDataUrl } from "@/lib/pdf/mdbBrand";
@@ -1888,17 +1890,55 @@ function generateHtml(
 
 
 
+async function embedNasPhotos(
+    photos: WorkorderHtmlPdfInput["photos"]
+): Promise<WorkorderHtmlPdfInput["photos"]> {
+    return Promise.all(
+        photos.map(async (foto) => {
+            if (!nasPathFromStored(foto.url)) {
+                return foto;
+            }
+
+            try {
+                const buffer = await downloadStoredFileFromUrl(foto.url);
+
+                if (!buffer?.length) {
+                    return foto;
+                }
+
+                const lower = foto.url.toLowerCase();
+                const mime = lower.includes(".png")
+                    ? "image/png"
+                    : lower.includes(".webp")
+                        ? "image/webp"
+                        : "image/jpeg";
+
+                return {
+                    ...foto,
+                    url: `data:${mime};base64,${buffer.toString("base64")}`,
+                };
+            } catch (error) {
+                console.error("PDF NAS FOTO", error);
+                return foto;
+            }
+        })
+    );
+}
+
 export async function generateWorkorderHtmlPdf(
     data:WorkorderHtmlPdfInput,
     appUrl:string
 ):Promise<Buffer> {
-
+    const withPhotos: WorkorderHtmlPdfInput = {
+        ...data,
+        photos: await embedNasPhotos(data.photos),
+    };
 
     try {
-        return await renderWorkorderPdfWithBrowser(data, appUrl);
+        return await renderWorkorderPdfWithBrowser(withPhotos, appUrl);
     } catch (error) {
         console.error("HTML PDF (puppeteer) mislukt, fallback pdf-lib:", error);
-        return await renderWorkorderPdfWithPdfLib(data, appUrl);
+        return await renderWorkorderPdfWithPdfLib(withPhotos, appUrl);
     }
 
 }

@@ -1,11 +1,6 @@
 import { archiveSlug } from "@/lib/archive/formatArchiveLocationName";
-import {
-    isNasConfigured,
-    joinNasPath,
-    nasFileUrl,
-    synologyArchiveRoot,
-} from "@/lib/nas/synologyConfig";
-import { synologyUploadFile } from "@/lib/nas/synologyClient";
+import { isNasConfigured } from "@/lib/nas/synologyConfig";
+import { uploadToWorkorderNasFolder } from "@/lib/nas/workorderNasLayout";
 import { supabase } from "@/lib/supabase/admin";
 import { prisma } from "@/lib/prisma";
 import {
@@ -13,19 +8,13 @@ import {
     removeGeneratedWorkorderPdfs,
 } from "@/lib/workorders/removeGeneratedPdfs";
 
-export function werkbonPdfNasFolder(workorderNumber: string): string {
-    const archive = synologyArchiveRoot();
-    const parent = archive.replace(/\/[^/]+$/, "") || "/mdb-pms";
-
-    return joinNasPath(parent, "werkbonnen", archiveSlug(workorderNumber));
-}
-
 export function werkbonPdfNasFilename(workorderNumber: string): string {
     const slug = archiveSlug(workorderNumber) || "werkbon";
     return `${slug}.pdf`;
 }
 
 export async function uploadWerkbonPdfToNas(
+    workorderId: string,
     workorderNumber: string,
     buffer: Buffer
 ): Promise<string> {
@@ -33,14 +22,19 @@ export async function uploadWerkbonPdfToNas(
         throw new Error("NAS is niet ingesteld voor werkbon-PDF's");
     }
 
-    const nasPath = await synologyUploadFile(
-        werkbonPdfNasFolder(workorderNumber),
-        werkbonPdfNasFilename(workorderNumber),
+    const url = await uploadToWorkorderNasFolder({
+        workorderId,
+        slot: "werkbon",
+        filename: werkbonPdfNasFilename(workorderNumber),
         buffer,
-        "application/pdf"
-    );
+        contentType: "application/pdf",
+    });
 
-    return nasFileUrl(nasPath);
+    if (!url) {
+        throw new Error("NAS-map voor werkbon ontbreekt");
+    }
+
+    return url;
 }
 
 async function uploadWerkbonPdfToSupabase(
@@ -67,12 +61,17 @@ async function uploadWerkbonPdfToSupabase(
 }
 
 async function storeWerkbonPdf(
+    workorderId: string,
     workorderNumber: string,
     buffer: Buffer
 ): Promise<string> {
     if (isNasConfigured()) {
         try {
-            return await uploadWerkbonPdfToNas(workorderNumber, buffer);
+            return await uploadWerkbonPdfToNas(
+                workorderId,
+                workorderNumber,
+                buffer
+            );
         } catch (error) {
             console.error(
                 "WERKBON PDF NAS UPLOAD MISLUKT, fallback Supabase",
@@ -91,7 +90,11 @@ export async function replaceGeneratedWorkorderPdf(args: {
     displayName: string;
     buffer: Buffer;
 }): Promise<{ id: string; name: string; url: string; type: string }> {
-    const url = await storeWerkbonPdf(args.workorderNumber, args.buffer);
+    const url = await storeWerkbonPdf(
+        args.workorderId,
+        args.workorderNumber,
+        args.buffer
+    );
 
     const generated = await listGeneratedWorkorderPdfs(
         args.workorderId,

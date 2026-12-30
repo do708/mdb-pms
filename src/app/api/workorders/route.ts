@@ -18,6 +18,7 @@ import { ontbrekendeKlantWerkzaamheden } from "@/lib/aanvraag/klantWerkzaamheden
 import { ensureWorkorderOpdrachtnummerKolom } from "@/lib/prismaEnsure";
 import { parseOpleverModules } from "@/lib/workorders/opleverModules";
 import { syncWorkorderForms } from "@/lib/workorders/syncForms";
+import { scheduleWorkorderNasLayout } from "@/lib/nas/workorderNasLayout";
 
 
 
@@ -578,6 +579,7 @@ export async function POST(
             console.error("CREATE WORKORDER TRAVEL ERROR", travelError);
         }
 
+        scheduleWorkorderNasLayout(workorder.id);
 
         return NextResponse.json(
 

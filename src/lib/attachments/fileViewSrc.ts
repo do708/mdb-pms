@@ -6,6 +6,12 @@ export function fileViewSrc(url: string | null | undefined): string {
     if (trimmed.startsWith("data:")) return trimmed;
     if (trimmed.startsWith("/api/files")) return trimmed;
     if (
+        trimmed.startsWith("nas:")
+        || trimmed.startsWith("/mdb-pms/")
+    ) {
+        return `/api/files?u=${encodeURIComponent(trimmed)}`;
+    }
+    if (
         trimmed.includes("/storage/")
         || trimmed.includes("supabase")
         || trimmed.includes("/object/public/")

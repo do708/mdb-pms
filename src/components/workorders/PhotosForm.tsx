@@ -5,6 +5,7 @@ import {
     SpecListRow,
     SpecPageCard,
 } from "@/components/ui/SpecLayout";
+import { fileViewSrc } from "@/lib/attachments/fileViewSrc";
 
 
 
@@ -28,7 +29,7 @@ interface Photo {
 
 
 function veiligeFotoHref(url:string):string | undefined {
-    const waarde = url.trim();
+    const waarde = fileViewSrc(url).trim();
     if(
         waarde.startsWith("/")
         || /^https?:\/\//i.test(waarde)
@@ -361,7 +362,7 @@ export default function PhotosForm({
                                 const thumbnail = (
                                     // eslint-disable-next-line @next/next/no-img-element
                                     <img
-                                        src={photo.url}
+                                        src={fileViewSrc(photo.url)}
                                         alt={`Foto ${index + 1}`}
                                         className="
                                             w-full h-28 object-cover

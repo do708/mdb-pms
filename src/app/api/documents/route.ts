@@ -9,6 +9,10 @@ import {
     uploadDocumentenboxToNas,
 } from "@/lib/documents/documentenboxStorage";
 import { isNasConfigured } from "@/lib/nas/synologyConfig";
+import {
+    uploadToWorkorderNasFolder,
+    workorderNasSlotFromName,
+} from "@/lib/nas/workorderNasLayout";
 
 
 
@@ -220,6 +224,20 @@ export async function POST(
                 buffer,
                 contentType
             );
+        } else if (isNasConfigured()) {
+            const nasUrl = await uploadToWorkorderNasFolder({
+                workorderId,
+                slot: workorderNasSlotFromName(file.name, contentType),
+                filename: file.name,
+                buffer,
+                contentType,
+            });
+
+            if (!nasUrl) {
+                throw new Error("NAS-map voor document ontbreekt");
+            }
+
+            url = nasUrl;
         } else {
             const filename = `documenten/${Date.now()}-${file.name}`;
             const upload = await supabase.storage

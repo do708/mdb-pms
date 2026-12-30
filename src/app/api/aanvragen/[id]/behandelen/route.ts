@@ -5,6 +5,7 @@ import { requireApiRole } from "@/lib/auth/guard";
 import { bouwKlantWerkzaamheden } from "@/lib/aanvraag/klantWerkzaamheden";
 import { klaarzetVanAanvraagSpecificaties } from "@/lib/aanvraag/klaarzetVanSpecificaties";
 import { amsterdamCalendarYear } from "@/lib/datetime/amsterdam";
+import { scheduleWorkorderNasLayout } from "@/lib/nas/workorderNasLayout";
 
 
 
@@ -187,6 +188,8 @@ export async function POST(
             data:{ status:"behandeld" }
         });
 
+
+        scheduleWorkorderNasLayout(werkorder.id);
 
         return NextResponse.json({
             success:true,

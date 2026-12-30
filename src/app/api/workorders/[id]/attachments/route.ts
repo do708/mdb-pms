@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { supabase } from "@/lib/supabase/admin";
 import { requireWorkorderAccess } from "@/lib/auth/guard";
 import { removeAttachmentObject } from "@/lib/attachments/storage";
+import { isNasConfigured } from "@/lib/nas/synologyConfig";
+import { uploadToWorkorderNasFolder } from "@/lib/nas/workorderNasLayout";
 
 
 
@@ -106,44 +108,75 @@ export async function POST(
         const veiligeNaam =
             file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
-        const opslagNaam =
-            `correspondentie/${id}/${Date.now()}-${veiligeNaam}`;
+        let storedUrl: string;
+        let storedFilename: string;
 
-
-        const { data, error } =
-            await supabase.storage
-                .from("workorder-files")
-                .upload(
-                    opslagNaam,
+        if (isNasConfigured()) {
+            try {
+                const nasUrl = await uploadToWorkorderNasFolder({
+                    workorderId: id,
+                    slot: "correspondence",
+                    filename: file.name || veiligeNaam,
                     buffer,
-                    {
-                        contentType:
-                            file.type || "application/octet-stream",
-                        upsert:false
-                    }
-                );
+                    contentType: file.type || "application/octet-stream",
+                });
 
-        if(error){
-            console.error(error);
-            return NextResponse.json(
-                { error:error.message },
-                { status:500 }
-            );
+                if (nasUrl) {
+                    storedUrl = nasUrl;
+                    storedFilename = nasUrl;
+                } else {
+                    throw new Error("NAS-map ontbreekt");
+                }
+            } catch (nasError) {
+                console.error(
+                    "BIJLAGE NAS UPLOAD MISLUKT, fallback Supabase",
+                    nasError
+                );
+                storedUrl = "";
+                storedFilename = "";
+            }
+        } else {
+            storedUrl = "";
+            storedFilename = "";
         }
 
+        if (!storedUrl) {
+            const opslagNaam =
+                `correspondentie/${id}/${Date.now()}-${veiligeNaam}`;
 
-        const { data:urlData } =
-            supabase.storage
+            const { data, error } =
+                await supabase.storage
+                    .from("workorder-files")
+                    .upload(
+                        opslagNaam,
+                        buffer,
+                        {
+                            contentType:
+                                file.type || "application/octet-stream",
+                            upsert:false
+                        }
+                    );
+
+            if(error){
+                console.error(error);
+                return NextResponse.json(
+                    { error:error.message },
+                    { status:500 }
+                );
+            }
+
+            storedFilename = data.path;
+            storedUrl = supabase.storage
                 .from("workorder-files")
-                .getPublicUrl(data.path);
-
+                .getPublicUrl(data.path).data.publicUrl;
+        }
 
         const attachment =
             await prisma.workorderAttachment.create({
                 data:{
                     workorderId:id,
-                    url:urlData.publicUrl,
-                    filename:data.path,
+                    url:storedUrl,
+                    filename:storedFilename,
                     originalName:file.name,
                     contentType:file.type || null
                 }

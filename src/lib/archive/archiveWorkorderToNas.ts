@@ -9,9 +9,14 @@ import {
 import {
     isArchiveStorageReady,
     joinNasPath,
+    nasPathFromStored,
 } from "@/lib/nas/synologyConfig";
 import { synologyUploadFile } from "@/lib/nas/synologyClient";
-import { buildWorkorderPhotosZip } from "@/lib/workorders/buildPhotosZip";
+import {
+    WORKORDER_NAS_SUBFOLDERS,
+    ensureWorkorderNasLayout,
+    workorderNasSlotFromName,
+} from "@/lib/nas/workorderNasLayout";
 import { isGeneratedWorkorderPdf } from "@/lib/workorders/removeGeneratedPdfs";
 import { zonderInstructieFotos } from "@/lib/werkInstructie/parseWerkInstructie";
 import {
@@ -168,27 +173,43 @@ export async function archiveWorkorderToNas(workorderId: string) {
     try {
         await ensureCustomerArchiveFolder(customerId);
 
-        const locatieRaw = workorder.title;
-        const plaatsRaw = workorder.city;
+        const liveDest = await ensureWorkorderNasLayout(workorderId);
+        let dest = liveDest;
 
-        const locationFolder = await ensureLocationArchiveFolder(
-            customerId,
-            locatieRaw,
-            plaatsRaw
-        );
-
-        const workorderFolder = await ensureWorkorderArchiveFolder(
-            workorderId,
-            locationFolder.id,
-            workorder.number
-        );
-
-        const dest = workorderFolder.nasPath;
+        if (!dest) {
+            const locationFolder = await ensureLocationArchiveFolder(
+                customerId,
+                workorder.title,
+                workorder.city
+            );
+            const workorderFolder = await ensureWorkorderArchiveFolder(
+                workorderId,
+                locationFolder.id,
+                workorder.number
+            );
+            dest = workorderFolder.nasPath;
+        }
         const copiedStoragePaths: string[] = [];
+        const werkbonFolder = joinNasPath(
+            dest,
+            WORKORDER_NAS_SUBFOLDERS.werkbon
+        );
+        const fotosFolder = joinNasPath(dest, WORKORDER_NAS_SUBFOLDERS.photos);
+        const correspondentieFolder = joinNasPath(
+            dest,
+            WORKORDER_NAS_SUBFOLDERS.correspondence
+        );
+        const usedNames = new Set<string>();
+
+        function alreadyOnDest(url: string | null | undefined): boolean {
+            const path = nasPathFromStored(url);
+
+            return Boolean(path && (path === dest || path.startsWith(`${dest}/`)));
+        }
 
         if (workorder.pdfData) {
             await synologyUploadFile(
-                dest,
+                werkbonFolder,
                 "werkbon.pdf",
                 Buffer.from(workorder.pdfData),
                 "application/pdf"
@@ -212,7 +233,7 @@ export async function archiveWorkorderToNas(workorderId: string) {
                         archiveNasPath: workorder.archiveNasPath,
                     });
                     await synologyUploadFile(
-                        dest,
+                        werkbonFolder,
                         "werkbon.pdf",
                         buffer,
                         "application/pdf"
@@ -230,23 +251,41 @@ export async function archiveWorkorderToNas(workorderId: string) {
             workorder.werkInstructie
         );
 
-        const zipBuffer = await buildWorkorderPhotosZip(installatieFotos);
+        for (const photo of installatieFotos) {
+            if (alreadyOnDest(photo.url)) {
+                continue;
+            }
 
-        if (zipBuffer) {
-            await synologyUploadFile(
-                dest,
-                "fotos.zip",
-                zipBuffer,
-                "application/zip"
-            );
+            try {
+                const buffer = await downloadAttachmentBytes({
+                    filename: photo.filename,
+                    url: photo.url,
+                    originalName: photo.filename,
+                    workorderId,
+                    archiveNasPath: dest,
+                });
+                const preferred =
+                    photo.filename
+                    || photo.url.split("/").filter(Boolean).pop()
+                    || "foto.jpg";
 
-            for (const photo of installatieFotos) {
+                await synologyUploadFile(
+                    fotosFolder,
+                    uniqueNasFilename(usedNames, preferred),
+                    buffer,
+                    "image/jpeg"
+                );
+
                 copiedStoragePaths.push(
                     ...candidateStoragePaths({
                         filename: null,
                         url: photo.url,
                     })
                 );
+            } catch (error) {
+                if (!(error instanceof AttachmentNotFoundError)) {
+                    console.error("ARCHIVE FOTO ERROR", error);
+                }
             }
         }
 
@@ -254,17 +293,18 @@ export async function archiveWorkorderToNas(workorderId: string) {
 
         if (intake) {
             await synologyUploadFile(
-                dest,
+                correspondentieFolder,
                 intake.filename,
                 intake.buffer,
                 "application/pdf"
             );
         }
 
-        const correspondentieFolder = joinNasPath(dest, "correspondentie");
-        const usedNames = new Set<string>();
-
         for (const attachment of workorder.attachments) {
+            if (alreadyOnDest(attachment.url) || alreadyOnDest(attachment.filename)) {
+                continue;
+            }
+
             try {
                 const buffer = await downloadAttachmentBytes({
                     ...attachment,
@@ -305,6 +345,21 @@ export async function archiveWorkorderToNas(workorderId: string) {
         }
 
         for (const doc of workorder.documents) {
+            if (alreadyOnDest(doc.url)) {
+                continue;
+            }
+
+            if (
+                isGeneratedWorkorderPdf(
+                    doc.name,
+                    doc.url,
+                    workorder.number,
+                    doc.type
+                )
+            ) {
+                continue;
+            }
+
             try {
                 const buffer = await downloadAttachmentBytes({
                     filename: null,
@@ -317,9 +372,14 @@ export async function archiveWorkorderToNas(workorderId: string) {
                     usedNames,
                     doc.name || "document"
                 );
+                const slot = workorderNasSlotFromName(doc.name, doc.type);
+                const folder = joinNasPath(
+                    dest,
+                    WORKORDER_NAS_SUBFOLDERS[slot]
+                );
 
                 await synologyUploadFile(
-                    correspondentieFolder,
+                    folder,
                     filename,
                     buffer,
                     "application/octet-stream"
@@ -346,8 +406,8 @@ export async function archiveWorkorderToNas(workorderId: string) {
         await deleteSupabasePaths(copiedStoragePaths);
 
         const label = formatArchiveLocationLabel(
-            locatieRaw,
-            plaatsRaw,
+            workorder.title,
+            workorder.city,
             customerName
         );
 

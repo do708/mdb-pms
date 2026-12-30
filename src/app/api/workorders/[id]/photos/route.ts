@@ -9,6 +9,8 @@ import {
     compressPhoto,
     photoStorageName,
 } from "@/lib/images/compressPhoto";
+import { isNasConfigured } from "@/lib/nas/synologyConfig";
+import { uploadToWorkorderNasFolder } from "@/lib/nas/workorderNasLayout";
 
 export const maxDuration = 60;
 export const runtime = "nodejs";
@@ -93,10 +95,39 @@ async function storePhotoBuffer(args: {
         console.warn("PHOTO COMPRESS FAILED", compressError);
     }
 
-    const filename = `${args.workorderId}/${Date.now()}-${photoStorageName(
+    const storageName = photoStorageName(
         args.originalName || "foto",
         extension
-    )}`;
+    );
+
+    if (isNasConfigured()) {
+        try {
+            const nasUrl = await uploadToWorkorderNasFolder({
+                workorderId: args.workorderId,
+                slot: "photos",
+                filename: `${Date.now()}-${storageName}`,
+                buffer: payload,
+                contentType,
+            });
+
+            if (nasUrl) {
+                return prisma.workorderPhoto.create({
+                    data: {
+                        workorderId: args.workorderId,
+                        url: nasUrl,
+                        filename: args.originalName || null,
+                    },
+                });
+            }
+        } catch (nasError) {
+            console.error(
+                "PHOTO NAS UPLOAD MISLUKT, fallback Supabase",
+                nasError
+            );
+        }
+    }
+
+    const filename = `${args.workorderId}/${Date.now()}-${storageName}`;
 
     const upload = await supabase.storage
         .from("workorder-files")
