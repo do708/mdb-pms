@@ -2239,6 +2239,21 @@ async function completeWorkorder(){
                 workorder.plannedReisuren
             }
 
+            plusIntakePrefill={{
+                winkelnaam: workorder.title,
+                adres: [workorder.location, workorder.city]
+                    .filter(Boolean)
+                    .join(", "),
+            }}
+
+            onVerstuurWerkbon={
+                kanEngineerWerkbonVersturen(status || workorder.status)
+                    ? completeWorkorder
+                    : undefined
+            }
+
+            versturenBusy={saving}
+
             afterHandtekening={
                 kanEngineerWerkbonVersturen(status || workorder.status)
                 ? (

@@ -141,6 +141,15 @@ interface Props {
     /** Bijv. Verstuur-knop onder de handtekening. */
     afterHandtekening?:ReactNode;
 
+    plusIntakePrefill?:{
+        winkelnaam?:string | null;
+        adres?:string | null;
+    };
+
+    onVerstuurWerkbon?:()=>void;
+
+    versturenBusy?:boolean;
+
 }
 
 
@@ -2261,6 +2270,14 @@ export default function OpleverForm({
 
     afterHandtekening
 
+    ,
+
+    plusIntakePrefill,
+
+    onVerstuurWerkbon,
+
+    versturenBusy
+
 }:Props){
 
 
@@ -3960,12 +3977,17 @@ export default function OpleverForm({
                     heeftModule(modules, "plus_intake") && (
                     <ModuleKaart
                         fieldId="plus-intake"
-                        titel="Intake PLUS schermen plaatsbepalingen"
+                        titel="PLUS intake werkbon"
                         kleur="bg-pink-50 border-pink-200"
                     >
                         <PlusIntakePlaatsbepaling
                             workorderId={workorderId}
                             data={data.plusIntake || emptyPlusIntakeData()}
+                            prefillWinkelnaam={plusIntakePrefill?.winkelnaam}
+                            prefillAdres={plusIntakePrefill?.adres}
+                            prefillMonteur={monteur1Name}
+                            onVerstuur={onVerstuurWerkbon}
+                            versturenBusy={versturenBusy}
                             onChange={(plusIntake)=>
                                 update((draft)=>{
                                     draft.plusIntake = plusIntake;

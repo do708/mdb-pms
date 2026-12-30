@@ -1,74 +1,119 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+    CHIP_SELECTED_TONE,
     chipIdleClassName,
-    chipSelectedClassName,
     nestedCardClassName,
     pastelInputClassName,
 } from "@/components/ui/SpecLayout";
+import { fileViewSrc } from "@/lib/attachments/fileViewSrc";
 import {
-    PLUS_AFVOER,
-    PLUS_BEUGEL,
-    PLUS_BESTAANDE,
-    PLUS_DEMONTAGE,
-    PLUS_FORMATEN,
+    PLUS_AFVOER_INDOOR,
+    PLUS_DEMONTAGE_INDOOR,
+    PLUS_ETALAGE_BESTAANDE,
+    PLUS_ETALAGE_NIEUWE,
+    PLUS_INDOOR_BEUGEL,
+    PLUS_INDOOR_BESTAANDE,
     PLUS_INDOOR_LOCATIES,
-    PLUS_MEERWERK,
-    PLUS_NIEUWE_INDOOR,
-    PLUS_NIEUWE_OUTDOOR,
-    PLUS_ORIENTATIE,
-    PLUS_VERLENGING,
-    PLUS_VOORZIENINGEN,
+    PLUS_INDOOR_NIEUWE,
+    PLUS_JA_NEE,
+    PLUS_JA_NEE_ONBEKEND,
+    PLUS_LOCATIE_OBJECT,
+    PLUS_OUTDOOR_BEUGEL,
+    PLUS_PLAFOND_MATERIAAL,
+    PLUS_PLAFOND_MEERWERK,
+    PLUS_TOURNIQUET_NIEUWE,
+    PLUS_VLOER_MATERIAAL,
+    amsterdamDatumInput,
+    nieuwPlusScherm,
+    plusIndoorLocatieLabel,
     plusIntakeAantallen,
+    plusIntakeSamenvatting,
     type PlusIntakeData,
     type PlusSchermPositie,
 } from "@/lib/workorders/plusIntakePlaatsbepaling";
+
+type Variant = "etalage" | "tourniquet" | "indoor";
 
 function Chip({
     value,
     options,
     onChange,
+    tone,
 }: {
     value: string;
     options: readonly string[];
     onChange: (next: string) => void;
+    tone?: Partial<Record<string, keyof typeof CHIP_SELECTED_TONE>>;
 }) {
     return (
         <div className="flex flex-wrap gap-2">
-            {options.map((optie) => (
-                <button
-                    key={optie}
-                    type="button"
-                    onClick={() =>
-                        onChange(value === optie ? "" : optie)
-                    }
-                    className={
-                        "rounded-lg px-3 py-1.5 border-2 text-sm font-medium "
-                        + (value === optie
-                            ? chipSelectedClassName
-                            : chipIdleClassName)
-                    }
-                >
-                    {optie}
-                </button>
-            ))}
+            {options.map((optie) => {
+                const selected = value === optie;
+                const selectedClass = selected
+                    ? (tone?.[optie]
+                        ? CHIP_SELECTED_TONE[tone[optie]!]
+                        : "bg-[#0066FF] text-white border-[#0066FF] shadow-sm")
+                    : chipIdleClassName;
+                return (
+                    <button
+                        key={optie}
+                        type="button"
+                        onClick={() => onChange(value === optie ? "" : optie)}
+                        className={
+                            "rounded-lg px-3 py-1.5 border-2 text-sm font-medium "
+                            + selectedClass
+                        }
+                    >
+                        {optie}
+                    </button>
+                );
+            })}
         </div>
     );
 }
 
+const JA_NEE_ONBEKEND_TONE = {
+    Ja: "green",
+    Nee: "red",
+    Onbekend: "orange",
+} as const;
+
+const JA_NEE_ORANJE_TONE = {
+    Ja: "green",
+    Nee: "orange",
+} as const;
+
 function Veld({
     label,
+    hint,
     children,
 }: {
     label: string;
+    hint?: string;
     children: React.ReactNode;
 }) {
     return (
         <div className="space-y-1.5">
-            <p className="text-xs text-slate-600">{label}</p>
+            <p className="text-xs font-medium text-slate-700">{label}</p>
+            {hint ? (
+                <p className="text-xs text-slate-500">{hint}</p>
+            ) : null}
             {children}
         </div>
+    );
+}
+
+function WitRegel({ groot }: { groot?: boolean }) {
+    return <div className={groot ? "h-6" : "h-3"} aria-hidden />;
+}
+
+function Header({ children }: { children: React.ReactNode }) {
+    return (
+        <p className="text-sm font-semibold text-slate-800 border-b border-black/10 pb-1">
+            {children}
+        </p>
     );
 }
 
@@ -84,6 +129,8 @@ function FotoVeld({
     onUrl: (next: string) => void;
 }) {
     const [busy, setBusy] = useState(false);
+    const cameraRef = useRef<HTMLInputElement>(null);
+    const fileRef = useRef<HTMLInputElement>(null);
 
     async function upload(file: File) {
         if (!workorderId) return;
@@ -107,13 +154,14 @@ function FotoVeld({
     }
 
     return (
-        <Veld label={`Foto — ${caption}`}>
+        <Veld label={caption}>
             {url ? (
                 <div className="space-y-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                        src={url}
+                        src={fileViewSrc(url)}
                         alt={caption}
-                        className="max-h-40 rounded-lg border object-contain bg-slate-50"
+                        className="max-h-48 w-full rounded-lg border object-contain bg-slate-50"
                     />
                     <button
                         type="button"
@@ -124,17 +172,49 @@ function FotoVeld({
                     </button>
                 </div>
             ) : (
-                <input
-                    type="file"
-                    accept="image/*"
-                    disabled={!workorderId || busy}
-                    onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) void upload(file);
-                        e.target.value = "";
-                    }}
-                    className="text-sm"
-                />
+                <div className="flex flex-wrap gap-2">
+                    <input
+                        ref={cameraRef}
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        className="hidden"
+                        disabled={!workorderId || busy}
+                        onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) void upload(file);
+                            e.target.value = "";
+                        }}
+                    />
+                    <input
+                        ref={fileRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={!workorderId || busy}
+                        onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) void upload(file);
+                            e.target.value = "";
+                        }}
+                    />
+                    <button
+                        type="button"
+                        disabled={!workorderId || busy}
+                        onClick={() => cameraRef.current?.click()}
+                        className="rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm font-medium"
+                    >
+                        Camera
+                    </button>
+                    <button
+                        type="button"
+                        disabled={!workorderId || busy}
+                        onClick={() => fileRef.current?.click()}
+                        className="rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm font-medium"
+                    >
+                        Upload
+                    </button>
+                </div>
             )}
             {busy ? (
                 <p className="text-xs text-slate-500">Uploaden…</p>
@@ -143,187 +223,467 @@ function FotoVeld({
     );
 }
 
-function PositieBlok({
-    titel,
-    positie,
-    outdoor,
-    kassa,
-    workorderId,
+function PlusHandtekening({
+    value,
     onChange,
 }: {
-    titel: string;
+    value: string;
+    onChange: (dataUrl: string) => void;
+}) {
+    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const tekenen = useRef(false);
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas || !value) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const img = new Image();
+        img.onload = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = value;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    function pos(event: React.PointerEvent<HTMLCanvasElement>) {
+        const canvas = canvasRef.current;
+        if (!canvas) return { x: 0, y: 0 };
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: (event.clientX - rect.left) * (canvas.width / rect.width),
+            y: (event.clientY - rect.top) * (canvas.height / rect.height),
+        };
+    }
+
+    function start(event: React.PointerEvent<HTMLCanvasElement>) {
+        event.preventDefault();
+        const canvas = canvasRef.current;
+        const ctx = canvas?.getContext("2d");
+        if (!canvas || !ctx) return;
+        canvas.setPointerCapture(event.pointerId);
+        const { x, y } = pos(event);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        tekenen.current = true;
+    }
+
+    function beweeg(event: React.PointerEvent<HTMLCanvasElement>) {
+        if (!tekenen.current) return;
+        event.preventDefault();
+        const ctx = canvasRef.current?.getContext("2d");
+        if (!ctx) return;
+        const { x, y } = pos(event);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        ctx.stroke();
+    }
+
+    function stop() {
+        if (!tekenen.current) return;
+        tekenen.current = false;
+        const canvas = canvasRef.current;
+        if (canvas) onChange(canvas.toDataURL("image/png"));
+    }
+
+    function wissen() {
+        const canvas = canvasRef.current;
+        const ctx = canvas?.getContext("2d");
+        if (!canvas || !ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        onChange("");
+    }
+
+    return (
+        <div className="space-y-1">
+            <canvas
+                ref={canvasRef}
+                width={640}
+                height={220}
+                className="w-full max-w-lg h-36 bg-white border-2 border-dashed border-slate-300 rounded-lg touch-none"
+                onPointerDown={start}
+                onPointerMove={beweeg}
+                onPointerUp={stop}
+                onPointerCancel={stop}
+            />
+            <button
+                type="button"
+                className="text-xs text-slate-600 font-semibold"
+                onClick={wissen}
+            >
+                Handtekening wissen
+            </button>
+        </div>
+    );
+}
+
+function OutdoorPlafondVloer({
+    positie,
+    patch,
+}: {
     positie: PlusSchermPositie;
-    outdoor?: boolean;
-    kassa?: boolean;
+    patch: (p: Partial<PlusSchermPositie>) => void;
+}) {
+    return (
+        <>
+            <WitRegel />
+            <Header>Plafond / vloer</Header>
+            <Veld label="Materiaal vloer">
+                <Chip
+                    value={positie.materiaalVloer}
+                    options={PLUS_VLOER_MATERIAAL}
+                    onChange={(materiaalVloer) => patch({ materiaalVloer })}
+                />
+                {positie.materiaalVloer === "anders" ? (
+                    <input
+                        value={positie.materiaalVloerAnders}
+                        onChange={(e) =>
+                            patch({ materiaalVloerAnders: e.target.value })
+                        }
+                        placeholder="Anders…"
+                        className={`w-full border rounded-lg p-2 mt-1 ${pastelInputClassName}`}
+                    />
+                ) : null}
+            </Veld>
+            <Veld label="Boren in vloer toegestaan?">
+                <Chip
+                    value={positie.borenVloer}
+                    options={PLUS_JA_NEE_ONBEKEND}
+                    tone={JA_NEE_ONBEKEND_TONE}
+                    onChange={(borenVloer) => patch({ borenVloer })}
+                />
+            </Veld>
+            <Veld label="Vloerverwarming aanwezig?">
+                <Chip
+                    value={positie.vloerverwarming}
+                    options={PLUS_JA_NEE_ONBEKEND}
+                    tone={JA_NEE_ONBEKEND_TONE}
+                    onChange={(vloerverwarming) => patch({ vloerverwarming })}
+                />
+            </Veld>
+            <WitRegel />
+            <Veld label="Hoogte tot systeemplafond (cm)">
+                <input
+                    inputMode="numeric"
+                    value={positie.hoogteSysteemPlafond}
+                    onChange={(e) =>
+                        patch({ hoogteSysteemPlafond: e.target.value })
+                    }
+                    className={`w-full border rounded-lg p-2 ${pastelInputClassName}`}
+                />
+            </Veld>
+            <Veld label="Hoogte tot bouwkundig plafond (cm)">
+                <input
+                    inputMode="numeric"
+                    value={positie.hoogteBouwkundigPlafond}
+                    onChange={(e) =>
+                        patch({ hoogteBouwkundigPlafond: e.target.value })
+                    }
+                    className={`w-full border rounded-lg p-2 ${pastelInputClassName}`}
+                />
+            </Veld>
+            <Veld label="Materiaal bouwkundig plafond">
+                <Chip
+                    value={positie.materiaalPlafond}
+                    options={PLUS_PLAFOND_MATERIAAL}
+                    onChange={(materiaalPlafond) => patch({ materiaalPlafond })}
+                />
+                {positie.materiaalPlafond === "anders" ? (
+                    <input
+                        value={positie.materiaalPlafondAnders}
+                        onChange={(e) =>
+                            patch({ materiaalPlafondAnders: e.target.value })
+                        }
+                        placeholder="Anders…"
+                        className={`w-full border rounded-lg p-2 mt-1 ${pastelInputClassName}`}
+                    />
+                ) : null}
+            </Veld>
+            <Veld label="Meerwerk">
+                <Chip
+                    value={positie.meerwerkPlafond}
+                    options={PLUS_PLAFOND_MEERWERK}
+                    onChange={(meerwerkPlafond) => patch({ meerwerkPlafond })}
+                />
+                {positie.meerwerkPlafond === "anders" ? (
+                    <input
+                        value={positie.meerwerkPlafondAnders}
+                        onChange={(e) =>
+                            patch({ meerwerkPlafondAnders: e.target.value })
+                        }
+                        placeholder="Anders…"
+                        className={`w-full border rounded-lg p-2 mt-1 ${pastelInputClassName}`}
+                    />
+                ) : null}
+            </Veld>
+        </>
+    );
+}
+
+function OutdoorVoorziening({
+    positie,
+    patch,
+    workorderId,
+    titel,
+}: {
+    positie: PlusSchermPositie;
+    patch: (p: Partial<PlusSchermPositie>) => void;
+    workorderId?: string;
+    titel: string;
+}) {
+    return (
+        <>
+            <WitRegel />
+            <Header>Voorziening</Header>
+            <Veld
+                label="Vrije WCD aanwezig (binnen 3 meter)?"
+                hint={
+                    positie.wcd === "Nee"
+                        ? "Markering aanbrengen en foto van de markering toevoegen."
+                        : undefined
+                }
+            >
+                <Chip
+                    value={positie.wcd}
+                    options={PLUS_JA_NEE_ONBEKEND}
+                    tone={JA_NEE_ONBEKEND_TONE}
+                    onChange={(wcd) => patch({ wcd })}
+                />
+            </Veld>
+            {positie.wcd === "Nee" ? (
+                <FotoVeld
+                    workorderId={workorderId}
+                    caption={`Foto markering WCD — ${titel}`}
+                    url={positie.wcdFotoUrl}
+                    onUrl={(wcdFotoUrl) => patch({ wcdFotoUrl })}
+                />
+            ) : null}
+            <Veld
+                label="Vrije netwerkaansluiting aanwezig (binnen 3 meter)?"
+                hint={
+                    positie.netwerk === "Nee"
+                        ? "Markering aanbrengen en foto van de markering toevoegen."
+                        : undefined
+                }
+            >
+                <Chip
+                    value={positie.netwerk}
+                    options={PLUS_JA_NEE_ONBEKEND}
+                    tone={JA_NEE_ONBEKEND_TONE}
+                    onChange={(netwerk) => patch({ netwerk })}
+                />
+            </Veld>
+            {positie.netwerk === "Nee" ? (
+                <FotoVeld
+                    workorderId={workorderId}
+                    caption={`Foto markering netwerk — ${titel}`}
+                    url={positie.netwerkFotoUrl}
+                    onUrl={(netwerkFotoUrl) => patch({ netwerkFotoUrl })}
+                />
+            ) : null}
+            <WitRegel />
+            <Veld label="Obstakels aanwezig op plaats van scherm?">
+                <Chip
+                    value={positie.obstakels}
+                    options={PLUS_JA_NEE}
+                    onChange={(obstakels) => patch({ obstakels })}
+                />
+            </Veld>
+            {positie.obstakels === "Ja" ? (
+                <FotoVeld
+                    workorderId={workorderId}
+                    caption={`Foto obstakel — ${titel}`}
+                    url={positie.obstakelFotoUrl}
+                    onUrl={(obstakelFotoUrl) => patch({ obstakelFotoUrl })}
+                />
+            ) : null}
+        </>
+    );
+}
+
+function SchermKaart({
+    titel,
+    variant,
+    positie,
+    workorderId,
+    onChange,
+    onRemove,
+    kanVerwijderen,
+}: {
+    titel: string;
+    variant: Variant;
+    positie: PlusSchermPositie;
     workorderId?: string;
     onChange: (next: PlusSchermPositie) => void;
+    onRemove: () => void;
+    kanVerwijderen: boolean;
 }) {
-    const [open, setOpen] = useState(
-        Boolean(positie.bestaande || positie.nieuwe)
-    );
     const patch = (p: Partial<PlusSchermPositie>) =>
         onChange({ ...positie, ...p });
+    const outdoor = variant !== "indoor";
 
     return (
         <div className={`${nestedCardClassName} p-3 space-y-3`}>
-            <button
-                type="button"
-                className="flex w-full items-center justify-between text-left"
-                onClick={() => setOpen((v) => !v)}
-            >
+            <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-sm text-slate-800">
                     {titel}
                 </span>
-                <span className="text-xs text-slate-500">
-                    {open ? "Inklappen" : "Invullen"}
-                </span>
-            </button>
-            {open ? (
-                <div className="space-y-3">
-                    <Veld label="Bestaande situatie (bij bestaand scherm: formaat + oriëntatie)">
-                        <Chip
-                            value={positie.bestaande}
-                            options={PLUS_BESTAANDE}
-                            onChange={(bestaande) => patch({ bestaande })}
-                        />
-                    </Veld>
-                    {positie.bestaande === "Bestaand scherm" ? (
-                        <>
-                            <Veld label="Oriëntatie (bestaand)">
-                                <Chip
-                                    value={positie.bestaandeOrientatie}
-                                    options={PLUS_ORIENTATIE}
-                                    onChange={(bestaandeOrientatie) =>
-                                        patch({ bestaandeOrientatie })
-                                    }
-                                />
-                            </Veld>
-                            <Veld label="Formaat scherm (bestaand)">
-                                <Chip
-                                    value={positie.bestaandeFormaat}
-                                    options={PLUS_FORMATEN}
-                                    onChange={(bestaandeFormaat) =>
-                                        patch({ bestaandeFormaat })
-                                    }
-                                />
-                            </Veld>
-                        </>
-                    ) : null}
+                {kanVerwijderen ? (
+                    <button
+                        type="button"
+                        className="text-xs text-red-600 font-semibold"
+                        onClick={onRemove}
+                    >
+                        Verwijderen
+                    </button>
+                ) : null}
+            </div>
 
-                    <Veld label="Nieuwe situatie">
-                        <Chip
-                            value={positie.nieuwe}
-                            options={
-                                outdoor
-                                    ? PLUS_NIEUWE_OUTDOOR
-                                    : PLUS_NIEUWE_INDOOR
+            {variant === "indoor" ? (
+                <Veld label="Schermlocatie">
+                    <select
+                        value={positie.locatieKey}
+                        onChange={(e) =>
+                            patch({ locatieKey: e.target.value })
+                        }
+                        className={`w-full border rounded-lg p-2 ${pastelInputClassName}`}
+                    >
+                        <option value="">Kies locatie…</option>
+                        {PLUS_INDOOR_LOCATIES.map((loc) => (
+                            <option key={loc.key} value={loc.key}>
+                                {loc.label}
+                            </option>
+                        ))}
+                    </select>
+                    {positie.locatieKey === "anders" ? (
+                        <input
+                            value={positie.locatieAnders}
+                            onChange={(e) =>
+                                patch({ locatieAnders: e.target.value })
                             }
-                            onChange={(nieuwe) => patch({ nieuwe })}
+                            placeholder="Overige locatie…"
+                            className={`w-full border rounded-lg p-2 mt-1 ${pastelInputClassName}`}
                         />
-                    </Veld>
-                    {positie.nieuwe
-                    && !positie.nieuwe.toLowerCase().startsWith("geen") ? (
-                        <>
-                            <Veld label="Oriëntatie">
-                                <Chip
-                                    value={positie.nieuweOrientatie}
-                                    options={PLUS_ORIENTATIE}
-                                    onChange={(nieuweOrientatie) =>
-                                        patch({ nieuweOrientatie })
-                                    }
-                                />
-                            </Veld>
-                            <Veld label="Formaat scherm">
-                                <Chip
-                                    value={positie.nieuweFormaat}
-                                    options={PLUS_FORMATEN}
-                                    onChange={(nieuweFormaat) =>
-                                        patch({ nieuweFormaat })
-                                    }
-                                />
-                            </Veld>
-                        </>
                     ) : null}
+                </Veld>
+            ) : null}
 
-                    {kassa ? (
-                        <Veld label="Lijnkassa of zelfscan?">
-                            <Chip
-                                value={positie.lijnkassa}
-                                options={["Lijnkassa", "Zelfscan"]}
-                                onChange={(lijnkassa) => patch({ lijnkassa })}
-                            />
-                        </Veld>
-                    ) : null}
+            <Header>Situatie</Header>
+            <Veld label="Bestaande situatie (is er al een scherm aanwezig?)">
+                <Chip
+                    value={positie.bestaande}
+                    options={
+                        outdoor
+                            ? PLUS_ETALAGE_BESTAANDE
+                            : PLUS_INDOOR_BESTAANDE
+                    }
+                    onChange={(bestaande) => patch({ bestaande })}
+                />
+                {positie.bestaande === "anders" ? (
+                    <input
+                        value={positie.bestaandeAnders}
+                        onChange={(e) =>
+                            patch({ bestaandeAnders: e.target.value })
+                        }
+                        placeholder="Anders…"
+                        className={`w-full border rounded-lg p-2 mt-1 ${pastelInputClassName}`}
+                    />
+                ) : null}
+            </Veld>
 
-                    {outdoor && titel.toLowerCase().includes("etalage") ? (
-                        <Veld label='Is het eventueel mogelijk om een 75" scherm in behuizing te monteren? (ca. 178 × 104 × 18 cm)'>
-                            <Chip
-                                value={positie.mogelijk75}
-                                options={["Ja", "Nee"]}
-                                onChange={(mogelijk75) => patch({ mogelijk75 })}
-                            />
-                        </Veld>
-                    ) : null}
+            {variant === "tourniquet" ? (
+                <Veld label="Lexaan-element aanwezig?">
+                    <Chip
+                        value={positie.lexaan}
+                        options={PLUS_JA_NEE}
+                        onChange={(lexaan) => patch({ lexaan })}
+                    />
+                </Veld>
+            ) : null}
 
-                    {outdoor ? (
-                        <Veld label="Verlenging of sprong naar de wand?">
-                            <Chip
-                                value={positie.verlenging}
-                                options={PLUS_VERLENGING}
-                                onChange={(verlenging) => patch({ verlenging })}
-                            />
-                            {positie.verlenging === "anders" ? (
-                                <input
-                                    value={positie.verlengingAnders}
-                                    onChange={(e) =>
-                                        patch({
-                                            verlengingAnders: e.target.value,
-                                        })
-                                    }
-                                    className={`w-full border rounded-lg p-2 mt-1 ${pastelInputClassName}`}
-                                />
-                            ) : null}
-                        </Veld>
-                    ) : null}
+            <Veld label="Nieuwe situatie">
+                <Chip
+                    value={positie.nieuwe}
+                    options={
+                        variant === "etalage"
+                            ? PLUS_ETALAGE_NIEUWE
+                            : variant === "tourniquet"
+                                ? PLUS_TOURNIQUET_NIEUWE
+                                : PLUS_INDOOR_NIEUWE
+                    }
+                    onChange={(nieuwe) => patch({ nieuwe })}
+                />
+            </Veld>
 
-                    <Veld label="Nieuwe beugel nodig?">
-                        <Chip
-                            value={positie.beugel}
-                            options={PLUS_BEUGEL}
-                            onChange={(beugel) => patch({ beugel })}
-                        />
-                        {positie.beugel === "anders" ? (
-                            <input
-                                value={positie.beugelAnders}
-                                onChange={(e) =>
-                                    patch({ beugelAnders: e.target.value })
-                                }
-                                placeholder="Anders…"
-                                className={`w-full border rounded-lg p-2 mt-1 ${pastelInputClassName}`}
-                            />
-                        ) : null}
-                    </Veld>
-                    <Veld label="Demontage bestaande setup nodig?">
+            {variant === "etalage" ? (
+                <Veld
+                    label='Is het eventueel mogelijk om een 75" scherm in behuizing te monteren?'
+                    hint="Formaat ca. 178 × 104 × 18 cm"
+                >
+                    <Chip
+                        value={positie.mogelijk75}
+                        options={PLUS_JA_NEE}
+                        onChange={(mogelijk75) => patch({ mogelijk75 })}
+                    />
+                </Veld>
+            ) : null}
+
+            <Veld label="Nieuwe beugel nodig?">
+                <Chip
+                    value={positie.beugel}
+                    options={
+                        outdoor ? PLUS_OUTDOOR_BEUGEL : PLUS_INDOOR_BEUGEL
+                    }
+                    onChange={(beugel) => patch({ beugel })}
+                />
+                {positie.beugel === "anders" ? (
+                    <input
+                        value={positie.beugelAnders}
+                        onChange={(e) =>
+                            patch({ beugelAnders: e.target.value })
+                        }
+                        placeholder="Anders / zie bijlage…"
+                        className={`w-full border rounded-lg p-2 mt-1 ${pastelInputClassName}`}
+                    />
+                ) : null}
+            </Veld>
+
+            {outdoor ? (
+                <>
+                    <OutdoorPlafondVloer positie={positie} patch={patch} />
+                    <OutdoorVoorziening
+                        positie={positie}
+                        patch={patch}
+                        workorderId={workorderId}
+                        titel={titel}
+                    />
+                </>
+            ) : (
+                <>
+                    <Veld label="Demontage gewenst?">
                         <Chip
                             value={positie.demontage}
-                            options={PLUS_DEMONTAGE}
+                            options={PLUS_DEMONTAGE_INDOOR}
                             onChange={(demontage) => patch({ demontage })}
                         />
                     </Veld>
-                    <Veld label="Afvoeren bestaand scherm gewenst?">
+                    <Veld label="Afvoeren bestaande schermen gewenst?">
                         <Chip
                             value={positie.afvoeren}
-                            options={PLUS_AFVOER}
+                            options={PLUS_AFVOER_INDOOR}
                             onChange={(afvoeren) => patch({ afvoeren })}
                         />
                     </Veld>
-                    <Veld label="Meerwerk boven standaardkosten?">
+                    <Veld label="Meerwerk?">
                         <Chip
                             value={positie.meerwerk}
-                            options={PLUS_MEERWERK}
+                            options={PLUS_JA_NEE}
                             onChange={(meerwerk) => patch({ meerwerk })}
                         />
-                        {positie.meerwerk === "Meerwerk (toelichten)" ? (
+                        {positie.meerwerk === "Ja" ? (
                             <textarea
                                 value={positie.meerwerkToelichting}
                                 onChange={(e) =>
@@ -332,57 +692,140 @@ function PositieBlok({
                                     })
                                 }
                                 rows={2}
+                                placeholder="Toelichting meerwerk…"
                                 className={`w-full border rounded-lg p-2 mt-1 ${pastelInputClassName}`}
                             />
                         ) : null}
                     </Veld>
-                    {outdoor ? (
-                        <Veld label="Voorzieningen (stroom en netwerk)">
-                            <Chip
-                                value={positie.voorzieningen}
-                                options={PLUS_VOORZIENINGEN}
-                                onChange={(voorzieningen) =>
-                                    patch({ voorzieningen })
-                                }
-                            />
-                        </Veld>
-                    ) : (
-                        <>
-                            <Veld label="Is er op deze positie 1× stroom aanwezig?">
-                                <Chip
-                                    value={positie.stroom}
-                                    options={["Ja", "Nee"]}
-                                    onChange={(stroom) => patch({ stroom })}
-                                />
-                            </Veld>
-                            <Veld label="Is er op deze positie 1× netwerk aanwezig?">
-                                <Chip
-                                    value={positie.netwerk}
-                                    options={["Ja", "Nee"]}
-                                    onChange={(netwerk) => patch({ netwerk })}
-                                />
-                            </Veld>
-                        </>
-                    )}
-                    <Veld label="Opmerkingen / overige bijzonderheden">
-                        <textarea
-                            value={positie.bijzonderheden}
-                            onChange={(e) =>
-                                patch({ bijzonderheden: e.target.value })
-                            }
-                            rows={2}
-                            className={`w-full border rounded-lg p-2 ${pastelInputClassName}`}
+                    <Veld
+                        label="Is er op deze positie 1× stroom aanwezig?"
+                        hint={
+                            positie.stroom === "Nee"
+                                ? "Foto van de positie toevoegen."
+                                : undefined
+                        }
+                    >
+                        <Chip
+                            value={positie.stroom}
+                            options={PLUS_JA_NEE}
+                            tone={JA_NEE_ORANJE_TONE}
+                            onChange={(stroom) => patch({ stroom })}
                         />
                     </Veld>
-                    <FotoVeld
-                        workorderId={workorderId}
-                        caption={`Foto scherm — ${titel}`}
-                        url={positie.fotoUrl}
-                        onUrl={(fotoUrl) => patch({ fotoUrl })}
-                    />
-                </div>
-            ) : null}
+                    {positie.stroom === "Nee" ? (
+                        <FotoVeld
+                            workorderId={workorderId}
+                            caption={`Foto geen stroom — ${titel}`}
+                            url={positie.stroomFotoUrl}
+                            onUrl={(stroomFotoUrl) => patch({ stroomFotoUrl })}
+                        />
+                    ) : null}
+                    <Veld
+                        label="Is er op deze positie 1× netwerk aanwezig?"
+                        hint={
+                            positie.netwerk === "Nee"
+                                ? "Foto van de positie toevoegen."
+                                : undefined
+                        }
+                    >
+                        <Chip
+                            value={positie.netwerk}
+                            options={PLUS_JA_NEE}
+                            tone={JA_NEE_ORANJE_TONE}
+                            onChange={(netwerk) => patch({ netwerk })}
+                        />
+                    </Veld>
+                    {positie.netwerk === "Nee" ? (
+                        <FotoVeld
+                            workorderId={workorderId}
+                            caption={`Foto geen netwerk — ${titel}`}
+                            url={positie.netwerkFotoUrl}
+                            onUrl={(netwerkFotoUrl) =>
+                                patch({ netwerkFotoUrl })
+                            }
+                        />
+                    ) : null}
+                </>
+            )}
+
+            <Veld label="Opmerkingen">
+                <textarea
+                    value={positie.bijzonderheden}
+                    onChange={(e) =>
+                        patch({ bijzonderheden: e.target.value })
+                    }
+                    rows={2}
+                    className={`w-full border rounded-lg p-2 ${pastelInputClassName}`}
+                />
+            </Veld>
+            <FotoVeld
+                workorderId={workorderId}
+                caption={`Foto locatie ${titel}`}
+                url={positie.fotoUrl}
+                onUrl={(fotoUrl) => patch({ fotoUrl })}
+            />
         </div>
+    );
+}
+
+function SchermGroep({
+    kop,
+    variant,
+    schermen,
+    workorderId,
+    onChange,
+}: {
+    kop: string;
+    variant: Variant;
+    schermen: PlusSchermPositie[];
+    workorderId?: string;
+    onChange: (next: PlusSchermPositie[]) => void;
+}) {
+    const label =
+        variant === "etalage"
+            ? "etalage scherm"
+            : variant === "tourniquet"
+                ? "tourniquet scherm"
+                : "indoor scherm";
+
+    return (
+        <section className="space-y-3 break-before-page">
+            <p className="text-base font-bold text-slate-900">{kop}</p>
+            {schermen.map((scherm, index) => (
+                <SchermKaart
+                    key={scherm.id || index}
+                    titel={
+                        variant === "indoor"
+                            ? plusIndoorLocatieLabel(
+                                scherm.locatieKey,
+                                scherm.locatieAnders
+                            ) || `Indoor scherm ${index + 1}`
+                            : `${label} ${index + 1}`
+                    }
+                    variant={variant}
+                    positie={scherm}
+                    workorderId={workorderId}
+                    kanVerwijderen={schermen.length > 1}
+                    onChange={(next) =>
+                        onChange(
+                            schermen.map((item, i) =>
+                                i === index ? next : item
+                            )
+                        )
+                    }
+                    onRemove={() =>
+                        onChange(schermen.filter((_, i) => i !== index))
+                    }
+                />
+            ))}
+            <button
+                type="button"
+                onClick={() => onChange([...schermen, nieuwPlusScherm()])}
+                className="w-full rounded-lg border-2 border-dashed border-pink-300 bg-pink-50/60 px-3 py-2.5 text-sm font-semibold text-pink-800"
+            >
+                + Voeg {label} toe
+            </button>
+        </section>
     );
 }
 
@@ -390,12 +833,43 @@ export default function PlusIntakePlaatsbepaling({
     data,
     onChange,
     workorderId,
+    prefillWinkelnaam,
+    prefillAdres,
+    prefillMonteur,
+    onVerstuur,
+    versturenBusy,
 }: {
     data: PlusIntakeData;
     onChange: (next: PlusIntakeData) => void;
     workorderId?: string;
+    prefillWinkelnaam?: string | null;
+    prefillAdres?: string | null;
+    prefillMonteur?: string | null;
+    onVerstuur?: () => void;
+    versturenBusy?: boolean;
 }) {
     const aantallen = plusIntakeAantallen(data);
+    const samenvatting = plusIntakeSamenvatting(data);
+
+    useEffect(() => {
+        const patch: Partial<PlusIntakeData> = {};
+        if (!data.winkelnaam && prefillWinkelnaam) {
+            patch.winkelnaam = prefillWinkelnaam;
+        }
+        if (!data.adres && prefillAdres) {
+            patch.adres = prefillAdres;
+        }
+        if (!data.uitgevoerdDoor && prefillMonteur) {
+            patch.uitgevoerdDoor = prefillMonteur;
+        }
+        if (!data.datumIntake) {
+            patch.datumIntake = amsterdamDatumInput();
+        }
+        if (Object.keys(patch).length === 0) return;
+        onChange({ ...data, ...patch });
+        // Alleen bij eerste openen / prefill.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     function set<K extends keyof PlusIntakeData>(
         key: K,
@@ -406,63 +880,68 @@ export default function PlusIntakePlaatsbepaling({
 
     return (
         <div className="space-y-4">
-            <p className="text-sm font-semibold text-slate-800">
-                Intake gegevens
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2">
-                {(
-                    [
-                        ["winkelnummer", "Winkelnummer"],
-                        ["winkelnaam", "Winkelnaam"],
-                        ["adres", "Adres"],
-                        ["format", "Format (2.0 / 2,5 / Briljant / coop ombouw)"],
-                        ["datumIntake", "Datum intake"],
-                        ["contactpersoon", "Contactpersoon tijdens intake"],
-                        ["uitgevoerdMet", "Intake uitgevoerd met"],
-                        ["uitgevoerdDoor", "Intake uitgevoerd door"],
-                    ] as const
-                ).map(([key, label]) => (
-                    <label key={key} className="text-xs text-slate-600">
-                        {label}
-                        <input
-                            type={key === "datumIntake" ? "date" : "text"}
-                            value={data[key]}
-                            onChange={(e) => set(key, e.target.value)}
-                            className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
-                        />
-                    </label>
-                ))}
-            </div>
+            <label className="text-xs text-slate-600 block">
+                Winkelnummer
+                <input
+                    value={data.winkelnummer}
+                    onChange={(e) => set("winkelnummer", e.target.value)}
+                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
+                />
+            </label>
+            <label className="text-xs text-slate-600 block">
+                Winkelnaam
+                <input
+                    value={data.winkelnaam}
+                    onChange={(e) => set("winkelnaam", e.target.value)}
+                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
+                />
+            </label>
+            <WitRegel />
+            <label className="text-xs text-slate-600 block">
+                Adres
+                <input
+                    value={data.adres}
+                    onChange={(e) => set("adres", e.target.value)}
+                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
+                />
+            </label>
+            <WitRegel />
             <Veld label="Locatie object">
                 <Chip
                     value={data.locatieObject}
-                    options={["Indoor", "Outdoor", "Beide"]}
-                    onChange={(locatieObject) => set("locatieObject", locatieObject)}
+                    options={PLUS_LOCATIE_OBJECT}
+                    onChange={(locatieObject) =>
+                        set("locatieObject", locatieObject)
+                    }
                 />
             </Veld>
-            <Veld label="Rolsteiger nodig?">
-                <Chip
-                    value={data.rolsteiger}
-                    options={["Ja", "Nee"]}
-                    onChange={(rolsteiger) => set("rolsteiger", rolsteiger)}
+            <WitRegel />
+            <label className="text-xs text-slate-600 block">
+                Intake uitgevoerd door
+                <input
+                    value={data.uitgevoerdDoor}
+                    onChange={(e) => set("uitgevoerdDoor", e.target.value)}
+                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
                 />
-            </Veld>
-            <Veld label="Ander bijzonder meerwerk?">
-                <textarea
-                    value={data.bijzonderMeerwerk}
-                    onChange={(e) => set("bijzonderMeerwerk", e.target.value)}
-                    rows={2}
-                    className={`w-full border rounded-lg p-2 ${pastelInputClassName}`}
+            </label>
+            <label className="text-xs text-slate-600 block">
+                Contactpersoon tijdens intake
+                <input
+                    value={data.contactpersoon}
+                    onChange={(e) => set("contactpersoon", e.target.value)}
+                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
                 />
-            </Veld>
-            <Veld label="Bijzondere situaties aanwezig niet hieronder beschreven?">
-                <textarea
-                    value={data.bijzondereSituaties}
-                    onChange={(e) => set("bijzondereSituaties", e.target.value)}
-                    rows={2}
-                    className={`w-full border rounded-lg p-2 ${pastelInputClassName}`}
+            </label>
+            <label className="text-xs text-slate-600 block">
+                Datum intake
+                <input
+                    type="date"
+                    value={data.datumIntake}
+                    onChange={(e) => set("datumIntake", e.target.value)}
+                    className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
                 />
-            </Veld>
+            </label>
+            <WitRegel groot />
             <FotoVeld
                 workorderId={workorderId}
                 caption="Foto winkel — Entree"
@@ -470,91 +949,120 @@ export default function PlusIntakePlaatsbepaling({
                 onUrl={(fotoEntreeUrl) => set("fotoEntreeUrl", fotoEntreeUrl)}
             />
 
-            <p className="text-sm font-semibold text-slate-800 pt-2">
-                1. Etalage scherm
-            </p>
-            <PositieBlok
-                titel="Etalage scherm"
-                outdoor
-                positie={data.etalage}
+            <SchermGroep
+                kop="1. Etalage scherm"
+                variant="etalage"
+                schermen={data.etalageSchermen}
                 workorderId={workorderId}
-                onChange={(etalage) => set("etalage", etalage)}
+                onChange={(etalageSchermen) =>
+                    set("etalageSchermen", etalageSchermen)
+                }
+            />
+            <SchermGroep
+                kop="2. Tourniquetscherm"
+                variant="tourniquet"
+                schermen={data.tourniquetSchermen}
+                workorderId={workorderId}
+                onChange={(tourniquetSchermen) =>
+                    set("tourniquetSchermen", tourniquetSchermen)
+                }
+            />
+            <SchermGroep
+                kop="3. Indoor schermen"
+                variant="indoor"
+                schermen={data.indoorSchermen}
+                workorderId={workorderId}
+                onChange={(indoorSchermen) =>
+                    set("indoorSchermen", indoorSchermen)
+                }
             />
 
-            <p className="text-sm font-semibold text-slate-800 pt-2">
-                2. Tourniquet scherm
-            </p>
-            <PositieBlok
-                titel="Tourniquet scherm"
-                outdoor
-                positie={data.tourniquet}
-                workorderId={workorderId}
-                onChange={(tourniquet) => set("tourniquet", tourniquet)}
-            />
+            <section className="space-y-2">
+                <Header>Plattegrond</Header>
+                <FotoVeld
+                    workorderId={workorderId}
+                    caption="Foto plattegrond"
+                    url={data.plattegrondUrl}
+                    onUrl={(plattegrondUrl) => set("plattegrondUrl", plattegrondUrl)}
+                />
+            </section>
 
-            <p className="text-sm font-semibold text-slate-800 pt-2">
-                3. Indoor schermen
-            </p>
-            <div className="space-y-2">
-                {PLUS_INDOOR_LOCATIES.map((loc) => (
-                    <PositieBlok
-                        key={loc.key}
-                        titel={`Scherm locatie ${loc.label}`}
-                        kassa={"kassa" in loc && loc.kassa}
-                        positie={
-                            data.indoor[loc.key]
-                            || {
-                                bestaande: "",
-                                bestaandeOrientatie: "",
-                                bestaandeFormaat: "",
-                                nieuwe: "",
-                                nieuweOrientatie: "",
-                                nieuweFormaat: "",
-                                beugel: "",
-                                beugelAnders: "",
-                                demontage: "",
-                                afvoeren: "",
-                                meerwerk: "",
-                                meerwerkToelichting: "",
-                                stroom: "",
-                                netwerk: "",
-                                voorzieningen: "",
-                                bijzonderheden: "",
-                                fotoUrl: "",
-                                fotoCaption: "",
-                                lijnkassa: "",
-                                mogelijk75: "",
-                                verlenging: "",
-                                verlengingAnders: "",
-                            }
-                        }
-                        workorderId={workorderId}
-                        onChange={(positie) =>
-                            set("indoor", {
-                                ...data.indoor,
-                                [loc.key]: positie,
-                            })
+            <section className={`${nestedCardClassName} p-3 space-y-2 overflow-x-auto`}>
+                <Header>Totaal</Header>
+                <p className="text-sm">
+                    Ingevulde schermen:{" "}
+                    <strong>{aantallen.totaal}</strong>
+                    {` (etalage ${aantallen.etalage}, tourniquet ${aantallen.tourniquet}, indoor ${aantallen.indoor})`}
+                </p>
+                {samenvatting.length > 0 ? (
+                    <table className="w-full text-xs border-collapse min-w-[640px]">
+                        <thead>
+                            <tr className="text-left text-slate-600">
+                                <th className="p-1 border-b">Type</th>
+                                <th className="p-1 border-b">Locatie</th>
+                                <th className="p-1 border-b">Bestaand</th>
+                                <th className="p-1 border-b">Nieuw</th>
+                                <th className="p-1 border-b">Beugel</th>
+                                <th className="p-1 border-b">Stroom</th>
+                                <th className="p-1 border-b">Netwerk</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {samenvatting.map((rij, i) => (
+                                <tr key={`${rij.type}-${rij.locatie}-${i}`}>
+                                    <td className="p-1 border-b">{rij.type}</td>
+                                    <td className="p-1 border-b">{rij.locatie}</td>
+                                    <td className="p-1 border-b">{rij.bestaande}</td>
+                                    <td className="p-1 border-b">{rij.nieuwe}</td>
+                                    <td className="p-1 border-b">{rij.beugel}</td>
+                                    <td className="p-1 border-b">{rij.stroom}</td>
+                                    <td className="p-1 border-b">{rij.netwerk}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                ) : (
+                    <p className="text-xs text-slate-500">
+                        Nog geen schermen ingevuld.
+                    </p>
+                )}
+            </section>
+
+            <section className="space-y-2">
+                <Header>Ondertekend door</Header>
+                <label className="text-xs text-slate-600 block">
+                    Naam CP
+                    <input
+                        value={data.naamCp}
+                        onChange={(e) => set("naamCp", e.target.value)}
+                        className={`mt-0.5 w-full border rounded-lg p-2 text-sm ${pastelInputClassName}`}
+                    />
+                </label>
+                <Veld label="Handtekening">
+                    <PlusHandtekening
+                        value={data.handtekening}
+                        onChange={(handtekening) =>
+                            set("handtekening", handtekening)
                         }
                     />
-                ))}
-            </div>
+                </Veld>
+            </section>
 
-            <FotoVeld
-                workorderId={workorderId}
-                caption="Plattegrond ingetekend"
-                url={data.plattegrondUrl}
-                onUrl={(plattegrondUrl) => set("plattegrondUrl", plattegrondUrl)}
-            />
-
-            <div className={`${nestedCardClassName} p-3 text-sm space-y-1`}>
-                <p className="font-semibold">Akkoord — totalen</p>
-                <p>Etalage schermen: {aantallen.etalage}</p>
-                <p>Tourniquet schermen: {aantallen.tourniquet}</p>
-                <p>Indoor schermen: {aantallen.indoor}</p>
-                <p className="font-medium">
-                    Totaal aantal schermen: {aantallen.totaal}
-                </p>
-            </div>
+            {onVerstuur ? (
+                <button
+                    type="button"
+                    onClick={onVerstuur}
+                    disabled={versturenBusy}
+                    className="
+                        w-full bg-[#d6007e] text-white
+                        rounded-lg px-4 py-2.5
+                        text-sm font-semibold
+                        disabled:opacity-50
+                    "
+                >
+                    {versturenBusy ? "Bezig…" : "Verstuur"}
+                </button>
+            ) : null}
         </div>
     );
 }

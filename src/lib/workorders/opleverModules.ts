@@ -97,7 +97,7 @@ export const OPLEVER_MODULE_GROEPEN: {
             { key: "evalue8", label: "eValue8" },
             {
                 key: "plus_intake",
-                label: "PLUS intake plaatsbepaling",
+                label: "PLUS intake werkbon",
             },
         ],
     },

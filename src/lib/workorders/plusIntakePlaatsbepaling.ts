@@ -1,4 +1,6 @@
-/** InControl: Opleverformulier Intake PLUS schermen plaatsbepalingen */
+/** PLUS intake-werkbon: schermen plaatsbepaling (etalage, tourniquet, indoor). */
+
+import { getAmsterdamParts } from "@/lib/datetime/amsterdam";
 
 export const PLUS_INDOOR_LOCATIES = [
     { key: "agf_tomaten", label: "1. AGF Tomaten" },
@@ -12,95 +14,174 @@ export const PLUS_INDOOR_LOCATIES = [
     { key: "gebak", label: "9. Gebak" },
     { key: "makerij", label: "10. Makerij" },
     { key: "kantine", label: "11. Kantine" },
-    { key: "algemeen", label: "20. Algemeen (buiten verdienmodel)" },
     { key: "kassa_1", label: "12. Kassa 1", kassa: true },
     { key: "kassa_2", label: "12. Kassa 2", kassa: true },
+    { key: "algemeen", label: "20. Algemeen (buiten verdienmodel)" },
+    { key: "anders", label: "Anders / overig (bijlage)" },
 ] as const;
 
 export type PlusIndoorLocatieKey =
     (typeof PLUS_INDOOR_LOCATIES)[number]["key"];
 
+export const PLUS_LOCATIE_OBJECT = [
+    "Indoor",
+    "Outdoor",
+    "Beide",
+] as const;
+
+export const PLUS_ETALAGE_BESTAANDE = [
+    "geen scherm",
+    "Ja, scherm in PLUS behuizing",
+    "Ja, bestaand eigen scherm",
+    "anders",
+] as const;
+
+export const PLUS_ETALAGE_NIEUWE = [
+    'Nieuw 55" scherm met behuizing monteren',
+    "Speler achter bestaand scherm plaatsen",
+    "Bestaand scherm verplaatsen/kantelen",
+    "geen scherm gewenst",
+] as const;
+
+export const PLUS_TOURNIQUET_NIEUWE = [
+    'Nieuw 50" scherm met behuizing monteren',
+    "Speler achter bestaand scherm plaatsen",
+    "Bestaand scherm verplaatsen/kantelen",
+    "geen scherm gewenst",
+] as const;
+
+export const PLUS_INDOOR_BESTAANDE = [
+    "bestaand scherm",
+    "geen scherm",
+] as const;
+
+export const PLUS_INDOOR_NIEUWE = [
+    'nieuw 50" scherm monteren',
+    "speler achter bestaand scherm",
+    "bestaand scherm verplaatsen/kantelen",
+    "geen scherm gewenst",
+    "geen actie nodig (al een speler of SOC scherm van M-Cube)",
+] as const;
+
+export const PLUS_OUTDOOR_BEUGEL = [
+    "vloer plafondbuis (als onderdeel van behuizing)",
+    "bestaande hergebruiken (bij eigen scherm)",
+    "anders",
+] as const;
+
+export const PLUS_INDOOR_BEUGEL = [
+    "nee",
+    "bestaande hergebruiken",
+    "wandbeugel (PFW4500)",
+    "anders",
+] as const;
+
+export const PLUS_VLOER_MATERIAAL = [
+    "beton",
+    "tegels",
+    "hout",
+    "anders",
+] as const;
+
+export const PLUS_PLAFOND_MATERIAAL = [
+    "beton",
+    "hout",
+    "gips",
+    "wafelplaat",
+    "anders",
+] as const;
+
+export const PLUS_PLAFOND_MEERWERK = [
+    "geen",
+    "verlegging tot 450cm",
+    "verlegging tot 600cm",
+    "sprong naar de wand tot 150cm",
+    "anders",
+] as const;
+
+export const PLUS_JA_NEE_ONBEKEND = ["Ja", "Nee", "Onbekend"] as const;
+export const PLUS_JA_NEE = ["Ja", "Nee"] as const;
+
+export const PLUS_DEMONTAGE_INDOOR = [
+    "demontage gewenst",
+    "ondernemer demonteert zelf",
+    "n.v.t.",
+] as const;
+
+export const PLUS_AFVOER_INDOOR = [
+    "afvoeren gewenst",
+    "ondernemer voert zelf de schermen af",
+    "n.v.t.",
+] as const;
+
+/** Oude labels — nog in merge/PDF. */
 export const PLUS_BESTAANDE = [
     "geen scherm",
     "Bestaand scherm",
 ] as const;
 
-export const PLUS_NIEUWE_INDOOR = [
-    "geen scherm gewenst",
-    "Nieuw scherm monteren (default 50\")",
-] as const;
-
-export const PLUS_NIEUWE_OUTDOOR = [
-    "geen scherm",
-    "nieuw 55\" scherm met behuizing monteren",
-] as const;
-
+export const PLUS_NIEUWE_INDOOR = PLUS_INDOOR_NIEUWE;
+export const PLUS_NIEUWE_OUTDOOR = PLUS_ETALAGE_NIEUWE;
 export const PLUS_ORIENTATIE = [
     "Landscape",
     "Portrait",
     "Portrait (kassa)",
 ] as const;
-
 export const PLUS_FORMATEN = ['43"', '50"', '55"', '65"', '75"'] as const;
-
-export const PLUS_BEUGEL = [
-    "Wandbeugel (PFW 4500)",
-    "Bestaand hergebruiken",
-    "Vloer plafondbuis (als onderdeel van behuizing)",
-    "geen beugel",
-    "anders",
-] as const;
-
-export const PLUS_DEMONTAGE = [
-    "Demontage gewenst",
-    "niet van toepassing",
-] as const;
-
-export const PLUS_AFVOER = [
-    "Afvoeren gewenst",
-    "niet van toepassing",
-] as const;
-
-export const PLUS_MEERWERK = [
-    "Geen meerwerk",
-    "Meerwerk (toelichten)",
-] as const;
-
+export const PLUS_BEUGEL = PLUS_INDOOR_BEUGEL;
+export const PLUS_DEMONTAGE = PLUS_DEMONTAGE_INDOOR;
+export const PLUS_AFVOER = PLUS_AFVOER_INDOOR;
+export const PLUS_MEERWERK = ["Ja", "Nee"] as const;
 export const PLUS_VOORZIENINGEN = [
     "stroom en netwerk afgetekend",
     "alleen stroom",
     "alleen netwerk",
     "niet aanwezig",
 ] as const;
-
-export const PLUS_VERLENGING = [
-    "niet van toepassing",
-    "Verlenging tot 450 cm",
-    "Sprong naar de wand",
-    "anders",
-] as const;
+export const PLUS_VERLENGING = PLUS_PLAFOND_MEERWERK;
 
 export type PlusSchermPositie = {
+    id: string;
+    locatieKey: string;
+    locatieAnders: string;
     bestaande: string;
+    bestaandeAnders: string;
     bestaandeOrientatie: string;
     bestaandeFormaat: string;
+    lexaan: string;
     nieuwe: string;
     nieuweOrientatie: string;
     nieuweFormaat: string;
+    mogelijk75: string;
     beugel: string;
     beugelAnders: string;
     demontage: string;
     afvoeren: string;
     meerwerk: string;
     meerwerkToelichting: string;
+    materiaalVloer: string;
+    materiaalVloerAnders: string;
+    borenVloer: string;
+    vloerverwarming: string;
+    hoogteSysteemPlafond: string;
+    hoogteBouwkundigPlafond: string;
+    materiaalPlafond: string;
+    materiaalPlafondAnders: string;
+    meerwerkPlafond: string;
+    meerwerkPlafondAnders: string;
+    wcd: string;
+    wcdFotoUrl: string;
     stroom: string;
+    stroomFotoUrl: string;
     netwerk: string;
+    netwerkFotoUrl: string;
     voorzieningen: string;
+    obstakels: string;
+    obstakelFotoUrl: string;
     bijzonderheden: string;
     fotoUrl: string;
     fotoCaption: string;
     lijnkassa: string;
-    mogelijk75: string;
     verlenging: string;
     verlengingAnders: string;
 };
@@ -120,43 +201,83 @@ export type PlusIntakeData = {
     bijzondereSituaties: string;
     fotoEntreeUrl: string;
     plattegrondUrl: string;
-    etalage: PlusSchermPositie;
-    tourniquet: PlusSchermPositie;
-    indoor: Record<string, PlusSchermPositie>;
+    naamCp: string;
+    handtekening: string;
+    etalageSchermen: PlusSchermPositie[];
+    tourniquetSchermen: PlusSchermPositie[];
+    indoorSchermen: PlusSchermPositie[];
 };
 
-export function emptyPlusSchermPositie(): PlusSchermPositie {
+export function amsterdamDatumInput(date: Date = new Date()): string {
+    const p = getAmsterdamParts(date);
+    return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+
+export function plusSchermId(): string {
+    if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+        return crypto.randomUUID();
+    }
+    return `s-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function emptyPlusSchermPositie(
+    extras: Partial<PlusSchermPositie> = {}
+): PlusSchermPositie {
     return {
+        id: extras.id || "",
+        locatieKey: "",
+        locatieAnders: "",
         bestaande: "",
+        bestaandeAnders: "",
         bestaandeOrientatie: "",
         bestaandeFormaat: "",
+        lexaan: "",
         nieuwe: "",
         nieuweOrientatie: "",
         nieuweFormaat: "",
+        mogelijk75: "",
         beugel: "",
         beugelAnders: "",
         demontage: "",
         afvoeren: "",
         meerwerk: "",
         meerwerkToelichting: "",
+        materiaalVloer: "",
+        materiaalVloerAnders: "",
+        borenVloer: "",
+        vloerverwarming: "",
+        hoogteSysteemPlafond: "",
+        hoogteBouwkundigPlafond: "",
+        materiaalPlafond: "",
+        materiaalPlafondAnders: "",
+        meerwerkPlafond: "",
+        meerwerkPlafondAnders: "",
+        wcd: "",
+        wcdFotoUrl: "",
         stroom: "",
+        stroomFotoUrl: "",
         netwerk: "",
+        netwerkFotoUrl: "",
         voorzieningen: "",
+        obstakels: "",
+        obstakelFotoUrl: "",
         bijzonderheden: "",
         fotoUrl: "",
         fotoCaption: "",
         lijnkassa: "",
-        mogelijk75: "",
         verlenging: "",
         verlengingAnders: "",
+        ...extras,
     };
 }
 
+export function nieuwPlusScherm(
+    extras: Partial<PlusSchermPositie> = {}
+): PlusSchermPositie {
+    return emptyPlusSchermPositie({ ...extras, id: plusSchermId() });
+}
+
 export function emptyPlusIntakeData(): PlusIntakeData {
-    const indoor: Record<string, PlusSchermPositie> = {};
-    for (const loc of PLUS_INDOOR_LOCATIES) {
-        indoor[loc.key] = emptyPlusSchermPositie();
-    }
     return {
         winkelnummer: "",
         winkelnaam: "",
@@ -172,9 +293,11 @@ export function emptyPlusIntakeData(): PlusIntakeData {
         bijzondereSituaties: "",
         fotoEntreeUrl: "",
         plattegrondUrl: "",
-        etalage: emptyPlusSchermPositie(),
-        tourniquet: emptyPlusSchermPositie(),
-        indoor,
+        naamCp: "",
+        handtekening: "",
+        etalageSchermen: [nieuwPlusScherm()],
+        tourniquetSchermen: [nieuwPlusScherm()],
+        indoorSchermen: [nieuwPlusScherm()],
     };
 }
 
@@ -196,7 +319,24 @@ function mergePositie(raw: unknown): PlusSchermPositie {
             next[key] = val;
         }
     }
+    if (!next.id) {
+        next.id = plusSchermId();
+    }
     return next;
+}
+
+function mergeSchermLijst(
+    rawList: unknown,
+    legacy: unknown
+): PlusSchermPositie[] {
+    if (Array.isArray(rawList) && rawList.length > 0) {
+        return rawList.map((item) => mergePositie(item));
+    }
+    const old = mergePositie(legacy);
+    if (plusPositieHeeftInhoud(old)) {
+        return [old];
+    }
+    return [nieuwPlusScherm()];
 }
 
 export function mergePlusIntakeData(raw: unknown): PlusIntakeData {
@@ -204,13 +344,23 @@ export function mergePlusIntakeData(raw: unknown): PlusIntakeData {
     const rec = asRecord(raw);
     if (!rec) return empty;
 
-    const indoor = { ...empty.indoor };
+    const indoorFromRecord: PlusSchermPositie[] = [];
     const indoorRaw = asRecord(rec.indoor);
     if (indoorRaw) {
         for (const loc of PLUS_INDOOR_LOCATIES) {
-            indoor[loc.key] = mergePositie(indoorRaw[loc.key]);
+            const p = mergePositie(indoorRaw[loc.key]);
+            if (plusPositieHeeftInhoud(p)) {
+                indoorFromRecord.push({ ...p, locatieKey: loc.key });
+            }
         }
     }
+
+    const indoorSchermen =
+        Array.isArray(rec.indoorSchermen) && rec.indoorSchermen.length > 0
+            ? rec.indoorSchermen.map((item) => mergePositie(item))
+            : indoorFromRecord.length > 0
+                ? indoorFromRecord
+                : [nieuwPlusScherm()];
 
     const str = (key: string) =>
         typeof rec[key] === "string" ? (rec[key] as string) : "";
@@ -231,9 +381,14 @@ export function mergePlusIntakeData(raw: unknown): PlusIntakeData {
         bijzondereSituaties: str("bijzondereSituaties"),
         fotoEntreeUrl: str("fotoEntreeUrl"),
         plattegrondUrl: str("plattegrondUrl"),
-        etalage: mergePositie(rec.etalage),
-        tourniquet: mergePositie(rec.tourniquet),
-        indoor,
+        naamCp: str("naamCp") || str("contactpersoon"),
+        handtekening: str("handtekening"),
+        etalageSchermen: mergeSchermLijst(rec.etalageSchermen, rec.etalage),
+        tourniquetSchermen: mergeSchermLijst(
+            rec.tourniquetSchermen,
+            rec.tourniquet
+        ),
+        indoorSchermen,
     };
 }
 
@@ -244,8 +399,13 @@ export function plusPositieHeeftInhoud(p: PlusSchermPositie): boolean {
         || p.beugel
         || p.stroom
         || p.netwerk
+        || p.wcd
         || p.bijzonderheden
         || p.fotoUrl
+        || p.locatieKey
+        || p.lexaan
+        || p.borenVloer
+        || p.obstakels
     );
 }
 
@@ -253,7 +413,16 @@ export function plusNieuweIsScherm(nieuwe: string): boolean {
     const n = nieuwe.trim().toLowerCase();
     if (!n) return false;
     if (n.startsWith("geen scherm")) return false;
+    if (n.startsWith("geen actie")) return false;
     return true;
+}
+
+export function plusIndoorLocatieLabel(key: string, anders?: string): string {
+    const loc = PLUS_INDOOR_LOCATIES.find((item) => item.key === key);
+    if (key === "anders" && anders?.trim()) {
+        return anders.trim();
+    }
+    return loc?.label || key || "Indoor scherm";
 }
 
 export function plusIntakeAantallen(data: PlusIntakeData): {
@@ -262,13 +431,85 @@ export function plusIntakeAantallen(data: PlusIntakeData): {
     indoor: number;
     totaal: number;
 } {
-    const etalage = plusNieuweIsScherm(data.etalage.nieuwe) ? 1 : 0;
-    const tourniquet = plusNieuweIsScherm(data.tourniquet.nieuwe) ? 1 : 0;
-    let indoor = 0;
-    for (const loc of PLUS_INDOOR_LOCATIES) {
-        if (plusNieuweIsScherm(data.indoor[loc.key]?.nieuwe || "")) {
-            indoor += 1;
-        }
+    const etalage = (data.etalageSchermen || []).filter(plusPositieHeeftInhoud).length;
+    const tourniquet = (data.tourniquetSchermen || []).filter(plusPositieHeeftInhoud).length;
+    const indoor = (data.indoorSchermen || []).filter(plusPositieHeeftInhoud).length;
+    return {
+        etalage,
+        tourniquet,
+        indoor,
+        totaal: etalage + tourniquet + indoor,
+    };
+}
+
+export type PlusIntakeSamenvattingRij = {
+    type: string;
+    locatie: string;
+    bestaande: string;
+    nieuwe: string;
+    beugel: string;
+    stroom: string;
+    netwerk: string;
+};
+
+function beugelTekst(p: PlusSchermPositie): string {
+    if (p.beugel === "anders") {
+        return p.beugelAnders || "anders";
     }
-    return { etalage, tourniquet, indoor, totaal: etalage + tourniquet + indoor };
+    return p.beugel;
+}
+
+export function plusIntakeSamenvatting(
+    data: PlusIntakeData
+): PlusIntakeSamenvattingRij[] {
+    const rijen: PlusIntakeSamenvattingRij[] = [];
+
+    (data.etalageSchermen || []).forEach((p, i) => {
+        if (!plusPositieHeeftInhoud(p)) return;
+        rijen.push({
+            type: "Etalage",
+            locatie: `Etalage ${i + 1}`,
+            bestaande:
+                p.bestaande === "anders"
+                    ? p.bestaandeAnders || "anders"
+                    : p.bestaande,
+            nieuwe: p.nieuwe,
+            beugel: beugelTekst(p),
+            stroom: p.wcd,
+            netwerk: p.netwerk,
+        });
+    });
+
+    (data.tourniquetSchermen || []).forEach((p, i) => {
+        if (!plusPositieHeeftInhoud(p)) return;
+        rijen.push({
+            type: "Tourniquet",
+            locatie: `Tourniquet ${i + 1}`,
+            bestaande:
+                p.bestaande === "anders"
+                    ? p.bestaandeAnders || "anders"
+                    : p.bestaande,
+            nieuwe: p.nieuwe,
+            beugel: beugelTekst(p),
+            stroom: p.wcd,
+            netwerk: p.netwerk,
+        });
+    });
+
+    (data.indoorSchermen || []).forEach((p, i) => {
+        if (!plusPositieHeeftInhoud(p)) return;
+        rijen.push({
+            type: "Indoor",
+            locatie:
+                plusIndoorLocatieLabel(p.locatieKey, p.locatieAnders)
+                || `Indoor ${i + 1}`,
+            bestaande: p.bestaande,
+            nieuwe: p.nieuwe,
+            beugel: beugelTekst(p),
+            stroom: p.stroom,
+            netwerk: p.netwerk,
+        });
+    });
+
+    return rijen;
 }

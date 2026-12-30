@@ -57,8 +57,9 @@ import {
 } from "@/lib/pdf/werkzaamhedenOverzicht";
 import { alleOpleverSerienummers } from "@/lib/pdf/opleverSerienummers";
 import {
-    PLUS_INDOOR_LOCATIES,
     plusIntakeAantallen,
+    plusIntakeSamenvatting,
+    plusIndoorLocatieLabel,
     plusPositieHeeftInhoud,
     type PlusIntakeData,
     type PlusSchermPositie,
@@ -584,94 +585,159 @@ function textAnswer(
 
 
 
+function plusFotoRij(label:string, url:string):string {
+    if(!url){
+        return "";
+    }
+    return `<tr><td colspan="2"><div class="info-label">${esc(label)}</div><img src="${esc(url)}" alt="${esc(label)}" style="max-height:180px;max-width:100%;border-radius:8px" /></td></tr>`;
+}
+
+function plusKeuze(
+    value:string,
+    anders:string,
+    trigger = "anders"
+):string {
+    if(value === trigger){
+        return anders || trigger;
+    }
+    return value;
+}
+
 function plusPositieRows(p:PlusSchermPositie, outdoor:boolean):string {
-    const beugel =
-        p.beugel === "anders" ? (p.beugelAnders || "anders") : p.beugel;
-    const verlenging =
-        p.verlenging === "anders"
-            ? (p.verlengingAnders || "anders")
-            : p.verlenging;
+    const beugel = plusKeuze(p.beugel, p.beugelAnders);
+    const bestaande = plusKeuze(p.bestaande, p.bestaandeAnders);
+    const vloer = plusKeuze(p.materiaalVloer, p.materiaalVloerAnders);
+    const plafond = plusKeuze(p.materiaalPlafond, p.materiaalPlafondAnders);
+    const meerwerkPlafond = plusKeuze(
+        p.meerwerkPlafond,
+        p.meerwerkPlafondAnders
+    );
     const meerwerk =
-        p.meerwerk === "Meerwerk (toelichten)"
-            ? (p.meerwerkToelichting || p.meerwerk)
+        p.meerwerk === "Ja"
+            ? (p.meerwerkToelichting || "Ja")
             : p.meerwerk;
     return [
-        p.bestaande ? row("Bestaande situatie", textAnswer(p.bestaande)) : "",
-        p.bestaandeOrientatie ? row("Oriëntatie", textAnswer(p.bestaandeOrientatie)) : "",
-        p.bestaandeFormaat ? row("Formaat scherm", textAnswer(p.bestaandeFormaat)) : "",
+        bestaande ? row("Bestaande situatie", textAnswer(bestaande)) : "",
+        p.lexaan ? row("Lexaan-element aanwezig?", textAnswer(p.lexaan)) : "",
         p.nieuwe ? row("Nieuwe situatie", textAnswer(p.nieuwe)) : "",
-        p.nieuweOrientatie ? row("Oriëntatie", textAnswer(p.nieuweOrientatie)) : "",
-        p.nieuweFormaat ? row("Formaat scherm", textAnswer(p.nieuweFormaat)) : "",
-        p.lijnkassa ? row("Lijnkassa of zelfscan", textAnswer(p.lijnkassa)) : "",
         p.mogelijk75 ? row('75" in behuizing mogelijk?', textAnswer(p.mogelijk75)) : "",
-        outdoor && verlenging ? row("Verlenging of sprong", textAnswer(verlenging)) : "",
         beugel ? row("Nieuwe beugel nodig?", textAnswer(beugel)) : "",
-        p.demontage ? row("Demontage gewenst?", textAnswer(p.demontage)) : "",
-        p.afvoeren ? row("Afvoeren bestaande schermen gewenst?", textAnswer(p.afvoeren)) : "",
-        meerwerk ? row("Meerwerk boven standaardkosten?", textAnswer(meerwerk)) : "",
-        outdoor && p.voorzieningen ? row("Voorzieningen (stroom en netwerk)", textAnswer(p.voorzieningen)) : "",
+        outdoor && vloer ? row("Materiaal vloer", textAnswer(vloer)) : "",
+        outdoor && p.borenVloer ? row("Boren in vloer toegestaan?", textAnswer(p.borenVloer)) : "",
+        outdoor && p.vloerverwarming ? row("Vloerverwarming aanwezig?", textAnswer(p.vloerverwarming)) : "",
+        outdoor && p.hoogteSysteemPlafond ? row("Hoogte tot systeemplafond", textAnswer(`${p.hoogteSysteemPlafond} cm`)) : "",
+        outdoor && p.hoogteBouwkundigPlafond ? row("Hoogte tot bouwkundig plafond", textAnswer(`${p.hoogteBouwkundigPlafond} cm`)) : "",
+        outdoor && plafond ? row("Materiaal bouwkundig plafond", textAnswer(plafond)) : "",
+        outdoor && meerwerkPlafond ? row("Meerwerk (plafond)", textAnswer(meerwerkPlafond)) : "",
+        outdoor && p.wcd ? row("Vrije WCD binnen 3 m?", textAnswer(p.wcd)) : "",
+        outdoor ? plusFotoRij("Foto markering WCD", p.wcdFotoUrl) : "",
+        outdoor && p.netwerk ? row("Vrije netwerkaansluiting binnen 3 m?", textAnswer(p.netwerk)) : "",
+        outdoor ? plusFotoRij("Foto markering netwerk", p.netwerkFotoUrl) : "",
+        outdoor && p.obstakels ? row("Obstakels op plaats van scherm?", textAnswer(p.obstakels)) : "",
+        outdoor ? plusFotoRij("Foto obstakel", p.obstakelFotoUrl) : "",
+        !outdoor && p.demontage ? row("Demontage gewenst?", textAnswer(p.demontage)) : "",
+        !outdoor && p.afvoeren ? row("Afvoeren bestaande schermen gewenst?", textAnswer(p.afvoeren)) : "",
+        !outdoor && meerwerk ? row("Meerwerk?", textAnswer(meerwerk)) : "",
         !outdoor && p.stroom ? row("1× stroom aanwezig?", textAnswer(p.stroom)) : "",
+        !outdoor ? plusFotoRij("Foto geen stroom", p.stroomFotoUrl) : "",
         !outdoor && p.netwerk ? row("1× netwerk aanwezig?", textAnswer(p.netwerk)) : "",
+        !outdoor ? plusFotoRij("Foto geen netwerk", p.netwerkFotoUrl) : "",
         p.bijzonderheden ? row("Opmerkingen", textAnswer(p.bijzonderheden)) : "",
-        p.fotoUrl
-            ? `<tr><td colspan="2"><img src="${esc(p.fotoUrl)}" alt="Foto scherm" style="max-height:180px;max-width:100%;border-radius:8px" /></td></tr>`
-            : "",
+        plusFotoRij("Foto locatie", p.fotoUrl),
     ].join("");
+}
+
+function plusSchermBlokken(
+    titel:string,
+    schermen:PlusSchermPositie[],
+    outdoor:boolean,
+    indoor?:boolean
+):string {
+    return schermen
+        .map((p, i)=>{
+            if(!plusPositieHeeftInhoud(p)){
+                return "";
+            }
+            const naam = indoor
+                ? plusIndoorLocatieLabel(p.locatieKey, p.locatieAnders)
+                    || `Indoor scherm ${i + 1}`
+                : `${titel} ${i + 1}`;
+            return qaBlock(naam, plusPositieRows(p, outdoor));
+        })
+        .join("");
 }
 
 function plusIntakePdf(data:PlusIntakeData):string {
     const a = plusIntakeAantallen(data);
+    const samenvatting = plusIntakeSamenvatting(data);
     const algemeen = [
         data.winkelnummer ? row("Winkelnummer", textAnswer(data.winkelnummer)) : "",
         data.winkelnaam ? row("Winkelnaam", textAnswer(data.winkelnaam)) : "",
         data.adres ? row("Adres", textAnswer(data.adres)) : "",
-        data.format ? row("Format", textAnswer(data.format)) : "",
         data.locatieObject ? row("Locatie object", textAnswer(data.locatieObject)) : "",
-        data.datumIntake ? row("Datum intake", textAnswer(data.datumIntake)) : "",
-        data.contactpersoon ? row("Contactpersoon tijdens intake", textAnswer(data.contactpersoon)) : "",
-        data.uitgevoerdMet ? row("Intake uitgevoerd met", textAnswer(data.uitgevoerdMet)) : "",
         data.uitgevoerdDoor ? row("Intake uitgevoerd door", textAnswer(data.uitgevoerdDoor)) : "",
-        data.rolsteiger ? row("Rolsteiger nodig?", textAnswer(data.rolsteiger)) : "",
-        data.bijzonderMeerwerk ? row("Ander bijzonder meerwerk", textAnswer(data.bijzonderMeerwerk)) : "",
-        data.bijzondereSituaties ? row("Bijzondere situaties", textAnswer(data.bijzondereSituaties)) : "",
-        data.fotoEntreeUrl
-            ? `<tr><td colspan="2"><div class="info-label">Foto winkel — Entree</div><img src="${esc(data.fotoEntreeUrl)}" alt="Entree" style="max-height:180px;max-width:100%;border-radius:8px" /></td></tr>`
-            : "",
+        data.contactpersoon ? row("Contactpersoon tijdens intake", textAnswer(data.contactpersoon)) : "",
+        data.datumIntake ? row("Datum intake", textAnswer(data.datumIntake)) : "",
+        plusFotoRij("Foto winkel — Entree", data.fotoEntreeUrl),
     ].join("");
 
-    const indoor = PLUS_INDOOR_LOCATIES.map((loc)=>{
-        const p = data.indoor[loc.key];
-        if(!p || !plusPositieHeeftInhoud(p)){
-            return "";
-        }
-        return qaBlock(`Scherm locatie ${loc.label}`, plusPositieRows(p, false));
-    }).join("");
-
-    const etalage = plusPositieHeeftInhoud(data.etalage)
-        ? qaBlock("1. Etalage scherm", plusPositieRows(data.etalage, true))
-        : "";
-    const tourniquet = plusPositieHeeftInhoud(data.tourniquet)
-        ? qaBlock("2. Tourniquet scherm", plusPositieRows(data.tourniquet, true))
-        : "";
+    const etalage = plusSchermBlokken(
+        "Etalage scherm",
+        data.etalageSchermen || [],
+        true
+    );
+    const tourniquet = plusSchermBlokken(
+        "Tourniquetscherm",
+        data.tourniquetSchermen || [],
+        true
+    );
+    const indoor = plusSchermBlokken(
+        "Indoor scherm",
+        data.indoorSchermen || [],
+        false,
+        true
+    );
 
     if(!algemeen && !etalage && !tourniquet && !indoor){
         return "";
     }
 
+    const tabel = samenvatting.length
+        ? dataTable(
+            ["Type","Locatie","Bestaand","Nieuw","Beugel","Stroom","Netwerk"],
+            samenvatting.map((rij)=>[
+                rij.type,
+                rij.locatie,
+                rij.bestaande,
+                rij.nieuwe,
+                rij.beugel,
+                rij.stroom,
+                rij.netwerk,
+            ])
+        )
+        : "";
+
     return `
   <div class="section">
-    <div class="section-title">Intake PLUS schermen plaatsbepalingen</div>
+    <div class="section-title">PLUS intake werkbon</div>
     ${algemeen ? `<table class="qa">${algemeen}</table>` : ""}
   </div>
-  ${etalage}
-  ${tourniquet}
-  ${indoor ? `<div class="section-title section-title-sm">3. Indoor schermen</div>${indoor}` : ""}
-  ${data.plattegrondUrl ? `<div class="section"><div class="section-title">Plattegrond ingetekend</div><img src="${esc(data.plattegrondUrl)}" alt="Plattegrond" style="max-width:100%;border-radius:8px" /></div>` : ""}
-  ${qaBlock("Akkoord", `
-      ${row("Etalage schermen", textAnswer(String(a.etalage)))}
-      ${row("Tourniquet schermen", textAnswer(String(a.tourniquet)))}
-      ${row("Indoor schermen", textAnswer(String(a.indoor)))}
-      ${row("Totaal aantal schermen", textAnswer(String(a.totaal)))}
+  ${etalage ? `<div class="page-break"></div><div class="section-title">1. Etalage scherm</div>${etalage}` : ""}
+  ${tourniquet ? `<div class="section-title">2. Tourniquetscherm</div>${tourniquet}` : ""}
+  ${indoor ? `<div class="section-title">3. Indoor schermen</div>${indoor}` : ""}
+  ${data.plattegrondUrl ? `<div class="section"><div class="section-title">Plattegrond</div><img src="${esc(data.plattegrondUrl)}" alt="Plattegrond" style="max-width:100%;border-radius:8px" /></div>` : ""}
+  ${qaBlock("Totaal", `
+      ${row("Ingevulde schermen", textAnswer(String(a.totaal)))}
+      ${row("Etalage", textAnswer(String(a.etalage)))}
+      ${row("Tourniquet", textAnswer(String(a.tourniquet)))}
+      ${row("Indoor", textAnswer(String(a.indoor)))}
+  `)}
+  ${tabel ? `<div class="section">${tabel}</div>` : ""}
+  ${qaBlock("Ondertekend door", `
+      ${data.naamCp ? row("Naam CP", textAnswer(data.naamCp)) : ""}
+      ${data.handtekening
+          ? `<tr><td colspan="2"><img src="${esc(data.handtekening)}" alt="Handtekening" style="max-height:90px" /></td></tr>`
+          : ""}
   `)}
     `;
 }
@@ -1890,48 +1956,85 @@ function generateHtml(
 
 
 
+async function embedNasUrl(url: string): Promise<string> {
+    if (!url || !nasPathFromStored(url)) {
+        return url;
+    }
+
+    try {
+        const buffer = await downloadStoredFileFromUrl(url);
+
+        if (!buffer?.length) {
+            return url;
+        }
+
+        const lower = url.toLowerCase();
+        const mime = lower.includes(".png")
+            ? "image/png"
+            : lower.includes(".webp")
+                ? "image/webp"
+                : "image/jpeg";
+
+        return `data:${mime};base64,${buffer.toString("base64")}`;
+    } catch (error) {
+        console.error("PDF NAS FOTO", error);
+        return url;
+    }
+}
+
 async function embedNasPhotos(
     photos: WorkorderHtmlPdfInput["photos"]
 ): Promise<WorkorderHtmlPdfInput["photos"]> {
     return Promise.all(
-        photos.map(async (foto) => {
-            if (!nasPathFromStored(foto.url)) {
-                return foto;
-            }
-
-            try {
-                const buffer = await downloadStoredFileFromUrl(foto.url);
-
-                if (!buffer?.length) {
-                    return foto;
-                }
-
-                const lower = foto.url.toLowerCase();
-                const mime = lower.includes(".png")
-                    ? "image/png"
-                    : lower.includes(".webp")
-                        ? "image/webp"
-                        : "image/jpeg";
-
-                return {
-                    ...foto,
-                    url: `data:${mime};base64,${buffer.toString("base64")}`,
-                };
-            } catch (error) {
-                console.error("PDF NAS FOTO", error);
-                return foto;
-            }
-        })
+        photos.map(async (foto) => ({
+            ...foto,
+            url: await embedNasUrl(foto.url),
+        }))
     );
+}
+
+async function embedPlusIntakeNas(
+    data: PlusIntakeData
+): Promise<PlusIntakeData> {
+    async function pos(p: PlusSchermPositie): Promise<PlusSchermPositie> {
+        return {
+            ...p,
+            fotoUrl: await embedNasUrl(p.fotoUrl),
+            wcdFotoUrl: await embedNasUrl(p.wcdFotoUrl),
+            stroomFotoUrl: await embedNasUrl(p.stroomFotoUrl),
+            netwerkFotoUrl: await embedNasUrl(p.netwerkFotoUrl),
+            obstakelFotoUrl: await embedNasUrl(p.obstakelFotoUrl),
+        };
+    }
+
+    return {
+        ...data,
+        fotoEntreeUrl: await embedNasUrl(data.fotoEntreeUrl),
+        plattegrondUrl: await embedNasUrl(data.plattegrondUrl),
+        etalageSchermen: await Promise.all(
+            (data.etalageSchermen || []).map(pos)
+        ),
+        tourniquetSchermen: await Promise.all(
+            (data.tourniquetSchermen || []).map(pos)
+        ),
+        indoorSchermen: await Promise.all(
+            (data.indoorSchermen || []).map(pos)
+        ),
+    };
 }
 
 export async function generateWorkorderHtmlPdf(
     data:WorkorderHtmlPdfInput,
     appUrl:string
 ):Promise<Buffer> {
+    const mergedOplever = mergeOpleverData(data.formData);
     const withPhotos: WorkorderHtmlPdfInput = {
         ...data,
         photos: await embedNasPhotos(data.photos),
+        formData: {
+            ...mergedOplever,
+            plusIntake: await embedPlusIntakeNas(mergedOplever.plusIntake),
+        },
     };
 
     try {
