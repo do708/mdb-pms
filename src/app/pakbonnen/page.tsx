@@ -456,7 +456,7 @@ export default function PakbonnenPage() {
                                         onClick={() => {
                                             if (
                                                 !window.confirm(
-                                                    `Pakbon ${naam} verwijderen?`
+                                                    `Pakbon ${naam} verwijderen? Het bestand wordt ook van de NAS gehaald.`
                                                 )
                                             ) {
                                                 return;
@@ -636,7 +636,7 @@ export default function PakbonnenPage() {
                                             onClick={() => {
                                                 if (
                                                     !window.confirm(
-                                                        `Pakbon ${naam} verwijderen?`
+                                                        `Pakbon ${naam} verwijderen? Het bestand wordt ook van de NAS gehaald.`
                                                     )
                                                 ) {
                                                     return;

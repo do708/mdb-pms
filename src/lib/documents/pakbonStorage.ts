@@ -1,4 +1,6 @@
 import { archiveSlug } from "@/lib/archive/formatArchiveLocationName";
+import { supabaseStoragePathFromUrl } from "@/lib/documents/documentenboxStorage";
+import { supabase } from "@/lib/supabase/admin";
 import {
     isNasConfigured,
     joinNasPath,
@@ -59,12 +61,34 @@ export async function downloadPakbonFromNas(storedUrl: string): Promise<Buffer> 
     return synologyDownloadFile(nasPath);
 }
 
+function isMissingNasFile(error: unknown): boolean {
+    const message = error instanceof Error ? error.message : String(error);
+    return /\b408\b/.test(message);
+}
+
 export async function deletePakbonFromNas(storedUrl: string): Promise<void> {
     const nasPath = nasPathFromStored(storedUrl);
 
-    if (!nasPath) {
+    if (nasPath) {
+        try {
+            await synologyDeleteFile(nasPath);
+        } catch (error) {
+            if (!isMissingNasFile(error)) {
+                throw error;
+            }
+        }
         return;
     }
 
-    await synologyDeleteFile(nasPath).catch(() => {});
+    const supabasePath = supabaseStoragePathFromUrl(storedUrl);
+    if (!supabasePath) {
+        throw new Error("Geen opslagpad voor deze pakbon");
+    }
+
+    const removed = await supabase.storage
+        .from("workorder-files")
+        .remove([supabasePath]);
+    if (removed.error) {
+        throw new Error("Pakbon verwijderen uit opslag mislukt");
+    }
 }

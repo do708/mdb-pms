@@ -3,7 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/auth/guard";
 import { ensurePakbonTables } from "@/lib/prismaEnsure";
-import { linkPakbonToWorkorders } from "@/lib/documents/attachPakbon";
+import {
+    linkPakbonToWorkorders,
+    pakbonUrlFromFormData,
+} from "@/lib/documents/attachPakbon";
 import { deletePakbonFromNas } from "@/lib/documents/pakbonStorage";
 import { servePakbonFile } from "@/lib/documents/servePakbon";
 import { scanStoredPakbon } from "@/lib/pakbon/scanPakbon";
@@ -67,7 +70,11 @@ export async function DELETE(
         const { id } = await context.params;
         const pakbon = await prisma.pakbon.findUnique({
             where: { id },
-            select: { id: true, url: true },
+            select: {
+                id: true,
+                url: true,
+                workorders: { select: { workorderId: true } },
+            },
         });
         if (!pakbon) {
             return NextResponse.json(
@@ -77,13 +84,48 @@ export async function DELETE(
         }
 
         await deletePakbonFromNas(pakbon.url);
+
+        for (const link of pakbon.workorders) {
+            const workorder = await prisma.workorder.findUnique({
+                where: { id: link.workorderId },
+                select: { formData: true },
+            });
+            if (!workorder) continue;
+            if (pakbonUrlFromFormData(workorder.formData) !== pakbon.url) {
+                continue;
+            }
+            const formData =
+                workorder.formData
+                && typeof workorder.formData === "object"
+                && !Array.isArray(workorder.formData)
+                    ? { ...(workorder.formData as Record<string, unknown>) }
+                    : {};
+            const klaarzet =
+                formData.klaarzetMateriaal
+                && typeof formData.klaarzetMateriaal === "object"
+                && !Array.isArray(formData.klaarzetMateriaal)
+                    ? {
+                          ...(formData.klaarzetMateriaal as Record<
+                              string,
+                              unknown
+                          >),
+                      }
+                    : {};
+            klaarzet.pakbonUrl = "";
+            formData.klaarzetMateriaal = klaarzet;
+            await prisma.workorder.update({
+                where: { id: link.workorderId },
+                data: { formData: JSON.parse(JSON.stringify(formData)) },
+            });
+        }
+
         await prisma.pakbon.delete({ where: { id } });
 
         return NextResponse.json({ success: true, pakbonId: id });
     } catch (error) {
         console.error("PAKBON DELETE", error);
         return NextResponse.json(
-            { error: "Pakbon verwijderen mislukt" },
+            { error: "Pakbon verwijderen mislukt. Het bestand staat mogelijk nog op de NAS." },
             { status: 500 }
         );
     }

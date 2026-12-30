@@ -170,7 +170,7 @@ export default function VoorraadKlantShell({
                                             onClick={() => {
                                                 if (
                                                     !window.confirm(
-                                                        `Pakbon ${pakbonNaam(gekozen)} verwijderen?`
+                                                        `Pakbon ${pakbonNaam(gekozen)} verwijderen? Het bestand wordt ook van de NAS gehaald.`
                                                     )
                                                 ) {
                                                     return;
@@ -270,7 +270,7 @@ export default function VoorraadKlantShell({
                                                         onClick={() => {
                                                             if (
                                                                 !window.confirm(
-                                                                    `Pakbon ${pakbonNaam(pakbon)} verwijderen?`
+                                                                    `Pakbon ${pakbonNaam(pakbon)} verwijderen? Het bestand wordt ook van de NAS gehaald.`
                                                                 )
                                                             ) {
                                                                 return;

@@ -78,7 +78,7 @@ export default function PakbonnenBlok({
                                     onClick={() => {
                                         if (
                                             !window.confirm(
-                                                `Pakbon ${naam} verwijderen?`
+                                                `Pakbon ${naam} verwijderen? Het bestand wordt ook van de NAS gehaald.`
                                             )
                                         ) {
                                             return;
